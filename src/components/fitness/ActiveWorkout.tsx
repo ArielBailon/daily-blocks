@@ -16,6 +16,7 @@ import { ExerciseCard, type DraftExercise } from "./ExerciseCard";
 import { RestTimerBar } from "./RestTimerBar";
 import { useRestTimer } from "./useRestTimer";
 import { useSessionAutosave } from "./useSessionAutosave";
+import { useWakeLock } from "./useWakeLock";
 
 const MUSCLE_LABELS = Object.fromEntries(
   MUSCLE_GROUPS.map((m) => [m.key, m.label])
@@ -74,6 +75,8 @@ export function ActiveWorkout({
   const autosave = useSessionAutosave(initial.id);
   const { queue, flush, structural, dropExercise } = autosave;
   const elapsed = useElapsed(initial.startedAt);
+  // This screen only exists while the session is IN_PROGRESS: keep it lit.
+  useWakeLock();
 
   const [exercises, setExercises] = useState(() => initial.exercises.map(toDraft));
   const [warmupChecked, setWarmupChecked] = useState(initial.warmupChecked);

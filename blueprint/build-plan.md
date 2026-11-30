@@ -211,7 +211,7 @@
           verifica la firma de QStash y solo envía si el registro sigue
           SCHEDULED con la misma versión. Contador diario con aviso en el log
           al pasar de 500. Botón "Notificación de prueba en 60 s" en `/ajustes`.
-- [ ] 31. Eficiencia en el gym - una sesión completa se registra solo con taps,
+- [x] 31. Eficiencia en el gym - una sesión completa se registra solo con taps,
       y el timer suena o vibra con la pantalla bloqueada (PWA en Android).
     - [x] 31a. Catálogo y rutina con parámetros - migración aditiva: en
           Exercise, categoría, equipo, `restSec`, `loadStep`, `notes`,
@@ -233,7 +233,7 @@
     - [x] 31c. Steppers y notas fijas - ±`loadStep` en kg y ±1 en reps, más el
           input, con áreas táctiles de 48 px o más; notas del ejercicio
           visibles y editables inline con el auto-guardado existente.
-    - [ ] 31d. Wake Lock en Workout - pantalla encendida mientras haya una
+    - [x] 31d. Wake Lock en Workout - pantalla encendida mientras haya una
           sesión IN_PROGRESS; se reactiva con `visibilitychange` y falla en
           silencio si el navegador no lo soporta.
 - [ ] 32. Motor de progresión (doble progresión) - mismas entradas, misma
