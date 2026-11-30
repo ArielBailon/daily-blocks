@@ -23,6 +23,7 @@ async function main() {
       name: e.name,
       muscles: e.muscles,
       isElbowFriendly: e.isElbowFriendly ?? true,
+      active: e.active ?? true,
     };
     const row = await prisma.exercise.upsert({
       where: { slug: e.slug },

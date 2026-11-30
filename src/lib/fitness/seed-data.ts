@@ -49,19 +49,21 @@ export type ExerciseSeed = {
   name: string;
   muscles: MuscleMap;
   isElbowFriendly?: boolean;
+  // false = retired: hidden from "Añadir ejercicio", kept for past sessions.
+  active?: boolean;
 };
 
 // Routine exercises first, then the alternatives offered only in "Añadir ejercicio".
 export const EXERCISES: ExerciseSeed[] = [
   { slug: "press-inclinado-barra", name: "Press inclinado con barra", muscles: { pecho: 1, deltFront: 0.5, triceps: 0.5 } },
-  { slug: "press-plano-mancuernas", name: "Press plano con mancuernas", muscles: { pecho: 1, deltFront: 0.5, triceps: 0.5 } },
+  { slug: "press-plano-barra", name: "Press plano con barra", muscles: { pecho: 1, deltFront: 0.5, triceps: 0.5 } },
   { slug: "aperturas-maquina", name: "Aperturas en máquina", muscles: { pecho: 1 } },
   { slug: "press-hombro-maquina", name: "Press de hombro en máquina", muscles: { deltFront: 1, deltLat: 0.5, triceps: 0.5 } },
   { slug: "elevaciones-laterales-maquina", name: "Elevaciones laterales en máquina", muscles: { deltLat: 1 } },
   { slug: "antebrazo-polea-alta-neutro", name: "Antebrazo en polea alta, agarre neutro", muscles: { antebrazo: 1 } },
   { slug: "curl-inverso-extension-muneca", name: "Curl inverso / extensión de muñeca", muscles: { antebrazo: 1 } },
   { slug: "jalon-triceps-unilateral-polea", name: "Jalón de tríceps unilateral en polea", muscles: { triceps: 1 } },
-  { slug: "extension-triceps-tras-nuca-polea", name: "Extensión de tríceps tras nuca en polea (cuerda)", muscles: { triceps: 1 } },
+  { slug: "rompecraneos-mancuernas", name: "Rompecráneos con mancuernas", muscles: { triceps: 1 } },
   { slug: "elevaciones-piernas-l", name: "Elevaciones de piernas en L", muscles: { abdomen: 1 } },
   { slug: "dominadas", name: "Dominadas", muscles: { espalda: 1, biceps: 0.5 } },
   { slug: "jalon-pecho-maquina", name: "Jalón al pecho en máquina", muscles: { espalda: 1, biceps: 0.5 } },
@@ -78,15 +80,21 @@ export const EXERCISES: ExerciseSeed[] = [
   { slug: "elevacion-talones-de-pie", name: "Elevación de talones de pie", muscles: { pantorrilla: 1 } },
   { slug: "hiperextensiones-banco-45", name: "Hiperextensiones en banco 45°", muscles: { gluteo: 0.5, isquios: 0.5 } },
   { slug: "crunch-polea-arrodillado", name: "Crunch en polea arrodillado", muscles: { abdomen: 1 } },
-  { slug: "remo-en-t", name: "Remo en T", muscles: { espalda: 1, deltPost: 0.5, biceps: 0.5 } },
+  { slug: "remo-sentado-polea-barra-ancha", name: "Remo sentado en polea, barra ancha", muscles: { espalda: 1, deltPost: 0.5, biceps: 0.5 } },
   { slug: "jalon-unilateral-arrodillado-polea", name: "Jalón unilateral arrodillado en polea", muscles: { espalda: 1 } },
   { slug: "face-pull-polea", name: "Face pull en polea", muscles: { deltPost: 1, trapecio: 0.5 } },
-  { slug: "peso-muerto-rumano", name: "Peso muerto rumano", muscles: { isquios: 1, gluteo: 0.5 } },
+  { slug: "pull-through-polea", name: "Pull-through en polea", muscles: { gluteo: 1, isquios: 0.5 } },
   { slug: "prensa-pies-altos-separados", name: "Prensa con pies altos y separados", muscles: { gluteo: 1, cuads: 0.5 } },
-  { slug: "hiperextensiones-45-gluteo", name: "Hiperextensiones 45° con énfasis en glúteo", muscles: { gluteo: 1, isquios: 0.5 } },
   { slug: "abduccion-cadera-maquina", name: "Abducción de cadera en máquina", muscles: { gluteo: 1 } },
-  { slug: "elevacion-talones-sentado", name: "Elevación de talones sentado", muscles: { pantorrilla: 1 } },
-  // Alternatives
+  // Alternatives. Former routine exercises stay (past sessions reference them)
+  // but are marked inactive.
+  { slug: "press-plano-mancuernas", name: "Press plano con mancuernas", muscles: { pecho: 1, deltFront: 0.5, triceps: 0.5 }, active: false },
+  { slug: "extension-triceps-tras-nuca-polea", name: "Extensión de tríceps tras nuca en polea (cuerda)", muscles: { triceps: 1 }, active: false },
+  { slug: "remo-en-t", name: "Remo en T", muscles: { espalda: 1, deltPost: 0.5, biceps: 0.5 }, active: false },
+  { slug: "peso-muerto-rumano", name: "Peso muerto rumano", muscles: { isquios: 1, gluteo: 0.5 }, active: false },
+  { slug: "peso-muerto-rumano-mancuernas", name: "Peso muerto rumano con mancuernas", muscles: { isquios: 1, gluteo: 0.5 } },
+  { slug: "hiperextensiones-45-gluteo", name: "Hiperextensiones 45° con énfasis en glúteo", muscles: { gluteo: 1, isquios: 0.5 } },
+  { slug: "elevacion-talones-sentado", name: "Elevación de talones sentado", muscles: { pantorrilla: 1 }, active: false },
   { slug: "extension-triceps-maquina", name: "Extensión de tríceps en máquina", muscles: { triceps: 1 } },
   { slug: "press-pecho-maquina", name: "Press de pecho en máquina", muscles: { pecho: 1, deltFront: 0.5, triceps: 0.5 } },
   { slug: "elevaciones-laterales-mancuernas", name: "Elevaciones laterales con mancuernas", muscles: { deltLat: 1 } },
@@ -129,12 +137,13 @@ export const ROUTINE: RoutineDaySeed[] = [
     dayOfWeek: 1,
     exercises: [
       { slug: "press-inclinado-barra", sets: 3, reps: "8", rir: 2 },
-      { slug: "press-plano-mancuernas", sets: 3, reps: "8", rir: 2 },
+      { slug: "press-plano-barra", sets: 3, reps: "8", rir: 2 },
       { slug: "aperturas-maquina", sets: 3, reps: "8", rir: 1 },
       { slug: "press-hombro-maquina", sets: 3, reps: "8", rir: 2 },
       { slug: "elevaciones-laterales-maquina", sets: 4, reps: "12", rir: 1 },
       { slug: "jalon-triceps-unilateral-polea", sets: 3, reps: "10", rir: 2, note: "+ isométrico de 30 s al final de cada serie" },
-      { slug: "extension-triceps-tras-nuca-polea", sets: 3, reps: "12–15", rir: 3, note: "Sustituye al rompecráneos. Excéntrica de 3 s, sin rebote abajo. Si molesta el codo, cambia a extensión en máquina." },
+      { slug: "rompecraneos-mancuernas", sets: 2, reps: "12–15", rir: 3, note: "Agarre neutro, bajar hacia los lados de la cabeza, excéntrica de 3 s" },
+      { slug: "encogimientos-barra", sets: 3, reps: "10", rir: 1, note: "Pausa de 1 s arriba" },
       { slug: "elevaciones-piernas-l", sets: 3, reps: "10", rir: 1 },
     ],
     warmup: [
@@ -157,15 +166,15 @@ export const ROUTINE: RoutineDaySeed[] = [
     subtitle: "Espalda · bíceps · antebrazo",
     dayOfWeek: 2,
     exercises: [
-      { slug: "dominadas", sets: 3, reps: "6", rir: 2, note: "Si logras 3×8 limpias, añade lastre" },
+      { slug: "dominadas", sets: 3, reps: "6–8", rir: 2, note: "Si logras 3×8 limpias, añade lastre" },
       { slug: "jalon-pecho-maquina", sets: 3, reps: "10", rir: 2 },
       { slug: "remo-sentado-maquina-neutro", sets: 3, reps: "10", rir: 2 },
       { slug: "pullover-polea-de-pie", sets: 3, reps: "12", rir: 1 },
-      { slug: "pec-deck-inverso", sets: 3, reps: "12–15", rir: 1 },
+      { slug: "pec-deck-inverso", sets: 4, reps: "12–15", rir: 1 },
       { slug: "curl-bayesiano-polea", sets: 3, reps: "10", rir: 1 },
       { slug: "curl-martillo-mancuernas", sets: 3, reps: "10", rir: 1, note: "También trabaja antebrazo" },
-      { slug: "antebrazo-polea-alta-neutro", sets: 3, reps: "12–15", rir: 2, note: "Excéntrica de 2–3 s; carga ligera, prioriza la técnica" },
-      { slug: "curl-inverso-extension-muneca", sets: 3, reps: "12–15", rir: 2, note: "Braquiorradial y extensores de los dedos. Excéntrica de 2–3 s; carga ligera, prioriza la técnica" },
+      { slug: "antebrazo-polea-alta-neutro", sets: 3, reps: "12–15", rir: 2, note: "Excéntrica de 2–3 s; carga ligera" },
+      { slug: "curl-inverso-extension-muneca", sets: 3, reps: "12–15", rir: 2, note: "Excéntrica de 2–3 s; carga ligera" },
     ],
     warmup: [
       "5 min remo ergómetro o elíptica",
@@ -191,7 +200,7 @@ export const ROUTINE: RoutineDaySeed[] = [
       { slug: "prensa-piernas", sets: 4, reps: "12", rir: 2 },
       { slug: "extension-cuadriceps", sets: 4, reps: "12", rir: 1 },
       { slug: "curl-femoral-sentado", sets: 3, reps: "12", rir: 1 },
-      { slug: "aduccion-cadera-maquina", sets: 3, reps: "10", rir: 1 },
+      { slug: "aduccion-cadera-maquina", sets: 4, reps: "10", rir: 1 },
       { slug: "elevacion-talones-de-pie", sets: 6, reps: "12", rir: 1, note: "Pausa de 1 s abajo, en estiramiento" },
       { slug: "elevaciones-laterales-maquina", sets: 4, reps: "12", rir: 1 },
       { slug: "hiperextensiones-banco-45", sets: 3, reps: "8", rir: 2 },
@@ -221,7 +230,7 @@ export const ROUTINE: RoutineDaySeed[] = [
     dayOfWeek: 5,
     exercises: [
       { slug: "press-inclinado-barra", sets: 3, reps: "8–10", rir: 2 },
-      { slug: "remo-en-t", sets: 3, reps: "8", rir: 2 },
+      { slug: "remo-sentado-polea-barra-ancha", sets: 3, reps: "8", rir: 2, note: "Torso fijo, codos a ~45°" },
       { slug: "aperturas-maquina", sets: 3, reps: "10–12", rir: 1 },
       { slug: "jalon-unilateral-arrodillado-polea", sets: 3, reps: "10", rir: 1 },
       { slug: "elevaciones-laterales-maquina", sets: 4, reps: "12–15", rir: 1 },
@@ -250,15 +259,13 @@ export const ROUTINE: RoutineDaySeed[] = [
     subtitle: "Posterior",
     dayOfWeek: 6,
     exercises: [
-      { slug: "peso-muerto-rumano", sets: 3, reps: "8", rir: 2, note: "Barra pegada a las piernas; baja hasta que la cadera deja de ir hacia atrás." },
+      { slug: "pull-through-polea", sets: 3, reps: "12", rir: 2, note: "Cadera atrás, espalda neutra. Alternativa: peso muerto rumano con mancuernas 3×10" },
       { slug: "curl-femoral-sentado", sets: 4, reps: "10–12", rir: 1 },
       { slug: "prensa-pies-altos-separados", sets: 4, reps: "10–12", rir: 2 },
-      { slug: "hiperextensiones-45-gluteo", sets: 2, reps: "10–12", rir: 1 },
       { slug: "extension-cuadriceps", sets: 3, reps: "12–15", rir: 1 },
-      { slug: "abduccion-cadera-maquina", sets: 3, reps: "12", rir: 1 },
-      { slug: "elevacion-talones-sentado", sets: 6, reps: "15", rir: 1 },
+      { slug: "abduccion-cadera-maquina", sets: 4, reps: "12", rir: 1 },
+      { slug: "elevacion-talones-de-pie", sets: 6, reps: "12–15", rir: 1, note: "Pausa de 1 s abajo, en estiramiento" },
       { slug: "elevaciones-laterales-maquina", sets: 4, reps: "12", rir: 1 },
-      { slug: "crunch-polea-arrodillado", sets: 4, reps: "12", rir: 1 },
       { slug: "elevaciones-piernas-l", sets: 3, reps: "10", rir: 1 },
     ],
     warmup: [
@@ -267,7 +274,7 @@ export const ROUTINE: RoutineDaySeed[] = [
       "Puente de glúteo 1×15",
       "Inchworm 1×5",
       "Balanceo de pierna 10/lado",
-      "Aproximación RDL barra vacía × 10 y 60 % × 6",
+      "Aproximación pull-through ligero 1×12",
     ],
     cooldown: [
       "Isquios supino con banda 45 s/lado",
