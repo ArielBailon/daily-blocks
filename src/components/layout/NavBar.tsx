@@ -10,6 +10,7 @@ const links = [
   { href: "/winter-arc", label: "Winter Arc" },
   { href: "/fitness", label: "Fitness" },
   { href: "/plantillas", label: "Plantillas" },
+  { href: "/ajustes", label: "Ajustes" },
 ];
 
 export function NavBar() {

@@ -196,7 +196,7 @@
           (`/api/v1/fitness/*`, `/api/days`, `/api/arc/stats`) acepta
           `Authorization: Bearer <API_READ_TOKEN>` para el agente de fitness.
           Diseño que permita sumar Auth.js después sin reescribir.
-    - [ ] 30b. Web Push - handlers `push` y `notificationclick` en `sw.js`
+    - [x] 30b. Web Push - handlers `push` y `notificationclick` en `sw.js`
           (abre o enfoca la URL del payload), modelo `PushSubscription`,
           `POST`/`DELETE /api/push/subscribe`, página `/ajustes` con
           "Activar notificaciones" (el permiso se pide tras un toque) y

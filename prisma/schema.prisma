@@ -239,6 +239,17 @@ model LoginThrottle {
   lockedUntil DateTime?
 }
 
+// One row per browser/device subscribed to Web Push (VAPID). Deleted when the
+// push service answers 404/410 or the user turns notifications off.
+model PushSubscription {
+  id            Int       @id @default(autoincrement())
+  endpoint      String    @unique
+  p256dh        String
+  auth          String
+  createdAt     DateTime  @default(now())
+  lastSuccessAt DateTime?
+}
+
 model RoutinePreset {
   id        Int     @id @default(autoincrement())
   name      String  @unique
