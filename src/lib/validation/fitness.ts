@@ -105,3 +105,32 @@ export const v1ProgressionQuery = z.object({
   exercise: z.string("Falta el parámetro exercise").min(1, "Falta el parámetro exercise"),
   limit: z.coerce.number("limit debe ser un número").int().min(1, "limit debe ser al menos 1").max(200, "limit no puede superar 200").optional(),
 });
+
+// FitnessSettings (31a): rest in whole seconds, load steps in 0.25 kg steps.
+const restSec = z
+  .number("El descanso debe ser un número")
+  .int("El descanso debe ser un número entero de segundos")
+  .min(0, "El descanso no puede ser negativo")
+  .max(900, "El descanso no puede superar 900 s");
+const loadStepKg = z
+  .number("El escalón debe ser un número")
+  .min(0.25, "El escalón debe ser de al menos 0.25 kg")
+  .max(50, "El escalón no puede superar 50 kg")
+  .refine((kg) => Number.isInteger(kg * 4), "El escalón debe ser múltiplo de 0.25 kg");
+
+export const fitnessSettingsFields = {
+  restCompoundMainSec: restSec,
+  restCompoundSecondarySec: restSec,
+  restIsolationSec: restSec,
+  restSmallSec: restSec,
+  loadStepBarbellKg: loadStepKg,
+  loadStepDumbbellKg: loadStepKg,
+  loadStepMachineKg: loadStepKg,
+  loadStepCableKg: loadStepKg,
+};
+
+export const fitnessSettingsInput = z
+  .object(fitnessSettingsFields)
+  .partial()
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, "No hay cambios");

@@ -1,8 +1,10 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { parseRepRange } from "../src/lib/fitness/params";
 import {
   DEFAULT_GOAL,
+  EXERCISE_PARAMS,
   EXERCISES,
   MUSCLE_GROUPS,
   ROUTINE,
@@ -17,13 +19,30 @@ async function main() {
     await prisma.muscleGroup.upsert({ where: { key: m.key }, create: m, update: m });
   }
 
+  // Exercise-level defaults come from the exercise's first routine slot
+  // (Monday first). Alternatives outside the routine get none.
+  const firstSlot = new Map<string, { reps: string; rir: number }>();
+  for (const d of ROUTINE) {
+    for (const x of d.exercises) if (!firstSlot.has(x.slug)) firstSlot.set(x.slug, x);
+  }
+
   const ids = new Map<string, number>();
   for (const e of EXERCISES) {
+    const params = EXERCISE_PARAMS[e.slug];
+    const slot = firstSlot.get(e.slug);
+    const range = slot ? parseRepRange(slot.reps) : null;
+    // notes, restSec and loadStep are user-owned overrides: never written here.
     const data = {
       name: e.name,
       muscles: e.muscles,
       isElbowFriendly: e.isElbowFriendly ?? true,
       active: e.active ?? true,
+      category: params?.category ?? null,
+      equipment: params?.equipment ?? null,
+      progressionSpeed: params?.speed ?? "NORMAL",
+      repMin: range?.repMin ?? null,
+      repMax: range?.repMax ?? null,
+      targetRir: slot?.rir ?? null,
     };
     const row = await prisma.exercise.upsert({
       where: { slug: e.slug },
@@ -31,6 +50,12 @@ async function main() {
       update: data,
     });
     ids.set(e.slug, row.id);
+  }
+
+  // Substitutes need every id, so they go in a second pass.
+  for (const e of EXERCISES) {
+    const subs = (EXERCISE_PARAMS[e.slug]?.substitutes ?? []).map((slug) => ids.get(slug)!);
+    await prisma.exercise.update({ where: { slug: e.slug }, data: { substituteIds: subs } });
   }
 
   for (const d of ROUTINE) {
@@ -56,8 +81,11 @@ async function main() {
         order: i + 1,
         sets: x.sets,
         reps: x.reps,
+        repMin: parseRepRange(x.reps)?.repMin ?? null,
+        repMax: parseRepRange(x.reps)?.repMax ?? null,
         rir: x.rir,
         note: x.note ?? null,
+        supersetGroup: x.superset ?? null,
       })),
     });
     await prisma.routineDayMobility.createMany({
@@ -77,6 +105,9 @@ async function main() {
       ],
     });
   }
+
+  // Global training defaults: created once, never overwritten (edited in /ajustes).
+  await prisma.fitnessSettings.upsert({ where: { id: 1 }, create: { id: 1 }, update: {} });
 
   if ((await prisma.fitnessGoal.count()) === 0) {
     await prisma.fitnessGoal.create({

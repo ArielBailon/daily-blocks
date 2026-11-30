@@ -3,6 +3,7 @@ import { parseDateKey, toDateKey } from "@/lib/date";
 import { prisma } from "@/lib/prisma";
 import type { z } from "zod";
 import type { sessionUpdateInput } from "@/lib/validation/fitness";
+import { sessionParamsFromExercise, sessionParamsFromRoutine } from "./params";
 import { detectPR, type LoggedSet } from "./records";
 import type { MuscleKey, MuscleMap } from "./seed-data";
 import { localDateKey } from "./week";
@@ -195,6 +196,7 @@ export async function createSession(
             order: x.order,
             target: `${x.sets} × ${x.reps} · RIR ${x.rir}`,
             note: x.note,
+            ...sessionParamsFromRoutine(x),
             sets: {
               create: Array.from({ length: x.sets }, (_, i) => ({
                 setNumber: i + 1,
@@ -258,7 +260,7 @@ export async function updateDraft(
     if (input.addExercise) {
       const exercise = await tx.exercise.findFirst({
         where: { id: input.addExercise.exerciseId, active: true },
-        select: { id: true },
+        select: { id: true, repMin: true, repMax: true, targetRir: true },
       });
       if (!exercise) return { ok: false, reason: "invalid" };
       const last = await tx.sessionExercise.aggregate({
@@ -271,6 +273,7 @@ export async function updateDraft(
           exerciseId: exercise.id,
           order: (last._max.order ?? 0) + 1,
           target: EXTRA_EXERCISE_TARGET,
+          ...sessionParamsFromExercise(exercise),
           sets: {
             create: Array.from({ length: EXTRA_EXERCISE_SETS }, (_, i) => ({
               setNumber: i + 1,

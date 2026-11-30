@@ -213,7 +213,7 @@
           al pasar de 500. Botón "Notificación de prueba en 60 s" en `/ajustes`.
 - [ ] 31. Eficiencia en el gym - una sesión completa se registra solo con taps,
       y el timer suena o vibra con la pantalla bloqueada (PWA en Android).
-    - [ ] 31a. Catálogo y rutina con parámetros - migración aditiva: en
+    - [x] 31a. Catálogo y rutina con parámetros - migración aditiva: en
           Exercise, categoría, equipo, `restSec`, `loadStep`, `notes`,
           `progressionSpeed`, `primaryMuscle` y sustitutos; en la rutina del
           día, `repMin`, `repMax`, `targetRir` y grupo de superserie, con una

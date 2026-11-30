@@ -1,5 +1,7 @@
-// Fitness catalog and routine. Pure data, no imports: prisma/seed.ts upserts it
-// and the weekly-volume logic reads the planned sets from ROUTINE.
+// Fitness catalog and routine. Pure data (type-only imports): prisma/seed.ts
+// upserts it and the weekly-volume logic reads the planned sets from ROUTINE.
+
+import type { Equipment, ExerciseCategory, ProgressionSpeed } from "./params";
 
 export type MuscleKey =
   | "pecho"
@@ -107,12 +109,92 @@ export const EXERCISES: ExerciseSeed[] = [
   { slug: "press-pallof", name: "Press Pallof", muscles: { abdomen: 1 } },
 ];
 
+// Workout Engine parameters per exercise (feature 31a). Category picks the
+// default rest, equipment the default load step (FitnessSettings). Routine
+// exercises follow the master plan; alternatives are inferred from the name.
+export type ExerciseParamsSeed = {
+  category: ExerciseCategory;
+  equipment: Equipment;
+  speed?: ProgressionSpeed; // default NORMAL
+  substitutes?: string[]; // slugs
+};
+
+export const EXERCISE_PARAMS: Record<string, ExerciseParamsSeed> = {
+  // Routine
+  "press-inclinado-barra": { category: "COMPOUND_MAIN", equipment: "BARBELL" },
+  "press-plano-barra": { category: "COMPOUND_MAIN", equipment: "BARBELL" },
+  dominadas: { category: "COMPOUND_MAIN", equipment: "BODYWEIGHT" },
+  "prensa-piernas": { category: "COMPOUND_MAIN", equipment: "MACHINE", speed: "FAST" },
+  "jalon-pecho-maquina": { category: "COMPOUND_SECONDARY", equipment: "MACHINE", speed: "FAST" },
+  "remo-sentado-maquina-neutro": { category: "COMPOUND_SECONDARY", equipment: "MACHINE", speed: "FAST" },
+  "remo-sentado-polea-barra-ancha": { category: "COMPOUND_SECONDARY", equipment: "CABLE", speed: "FAST" },
+  "jalon-unilateral-arrodillado-polea": { category: "COMPOUND_SECONDARY", equipment: "CABLE", speed: "FAST" },
+  "press-hombro-maquina": { category: "COMPOUND_SECONDARY", equipment: "MACHINE" },
+  "prensa-pies-altos-separados": { category: "COMPOUND_SECONDARY", equipment: "MACHINE" },
+  "pull-through-polea": {
+    category: "COMPOUND_SECONDARY",
+    equipment: "CABLE",
+    substitutes: ["peso-muerto-rumano-mancuernas"],
+  },
+  "hiperextensiones-banco-45": { category: "COMPOUND_SECONDARY", equipment: "BODYWEIGHT" },
+  "aperturas-maquina": { category: "ISOLATION", equipment: "MACHINE" },
+  "elevaciones-laterales-maquina": { category: "ISOLATION", equipment: "MACHINE", speed: "SLOW" },
+  "pullover-polea-de-pie": { category: "ISOLATION", equipment: "CABLE" },
+  "pec-deck-inverso": { category: "ISOLATION", equipment: "MACHINE", speed: "SLOW" },
+  "face-pull-polea": { category: "ISOLATION", equipment: "CABLE", speed: "SLOW" },
+  "curl-bayesiano-polea": { category: "ISOLATION", equipment: "CABLE" },
+  "curl-martillo-mancuernas": { category: "ISOLATION", equipment: "DUMBBELL" },
+  "encogimientos-barra": { category: "ISOLATION", equipment: "BARBELL" },
+  "extension-cuadriceps": { category: "ISOLATION", equipment: "MACHINE", speed: "FAST" },
+  "curl-femoral-sentado": { category: "ISOLATION", equipment: "MACHINE", speed: "FAST" },
+  "aduccion-cadera-maquina": { category: "ISOLATION", equipment: "MACHINE" },
+  "abduccion-cadera-maquina": { category: "ISOLATION", equipment: "MACHINE" },
+  "jalon-triceps-unilateral-polea": {
+    category: "ISOLATION",
+    equipment: "CABLE",
+    speed: "PROTECTED",
+    substitutes: ["extension-triceps-maquina"],
+  },
+  "rompecraneos-mancuernas": {
+    category: "ISOLATION",
+    equipment: "DUMBBELL",
+    speed: "PROTECTED",
+    substitutes: ["extension-triceps-maquina"],
+  },
+  "elevacion-talones-de-pie": { category: "SMALL", equipment: "MACHINE" },
+  "elevaciones-piernas-l": { category: "SMALL", equipment: "BODYWEIGHT" },
+  "crunch-polea-arrodillado": { category: "SMALL", equipment: "CABLE" },
+  "antebrazo-polea-alta-neutro": { category: "SMALL", equipment: "CABLE", speed: "SLOW" },
+  "curl-inverso-extension-muneca": { category: "SMALL", equipment: "DUMBBELL", speed: "SLOW" },
+  // Alternatives (inferred from the name)
+  "extension-triceps-maquina": { category: "ISOLATION", equipment: "MACHINE" },
+  "peso-muerto-rumano-mancuernas": { category: "COMPOUND_SECONDARY", equipment: "DUMBBELL" },
+  "hiperextensiones-45-gluteo": { category: "COMPOUND_SECONDARY", equipment: "BODYWEIGHT" },
+  "press-pecho-maquina": { category: "COMPOUND_SECONDARY", equipment: "MACHINE" },
+  "elevaciones-laterales-mancuernas": { category: "ISOLATION", equipment: "DUMBBELL", speed: "SLOW" },
+  "elevacion-lateral-polea": { category: "ISOLATION", equipment: "CABLE", speed: "SLOW" },
+  "remo-mancuerna-una-mano": { category: "COMPOUND_SECONDARY", equipment: "DUMBBELL", speed: "FAST" },
+  "curl-inclinado-mancuernas": { category: "ISOLATION", equipment: "DUMBBELL" },
+  "sentadilla-hack": { category: "COMPOUND_MAIN", equipment: "MACHINE" },
+  "sentadilla-bulgara": { category: "COMPOUND_SECONDARY", equipment: "DUMBBELL" },
+  "curl-femoral-acostado": { category: "ISOLATION", equipment: "MACHINE", speed: "FAST" },
+  "press-pallof": { category: "SMALL", equipment: "CABLE" },
+  // Retired (inactive), kept for past sessions
+  "press-plano-mancuernas": { category: "COMPOUND_MAIN", equipment: "DUMBBELL" },
+  "extension-triceps-tras-nuca-polea": { category: "ISOLATION", equipment: "CABLE" },
+  "remo-en-t": { category: "COMPOUND_SECONDARY", equipment: "BARBELL", speed: "FAST" },
+  "peso-muerto-rumano": { category: "COMPOUND_SECONDARY", equipment: "BARBELL" },
+  "elevacion-talones-sentado": { category: "SMALL", equipment: "MACHINE" },
+};
+
 export type RoutineExerciseSeed = {
   slug: string;
   sets: number;
   reps: string;
   rir: number;
   note?: string;
+  // Superset group; slots sharing it are done back to back, in order.
+  superset?: string;
 };
 
 export type RoutineDaySeed = {
@@ -236,8 +318,8 @@ export const ROUTINE: RoutineDaySeed[] = [
       { slug: "elevaciones-laterales-maquina", sets: 4, reps: "12–15", rir: 1 },
       { slug: "face-pull-polea", sets: 3, reps: "12–15", rir: 1 },
       { slug: "encogimientos-barra", sets: 3, reps: "10", rir: 1 },
-      { slug: "curl-bayesiano-polea", sets: 3, reps: "10", rir: 1, note: "Superserie A1 con el tríceps" },
-      { slug: "jalon-triceps-unilateral-polea", sets: 3, reps: "10", rir: 2, note: "Superserie A2 · + isométrico de 30 s" },
+      { slug: "curl-bayesiano-polea", sets: 3, reps: "10", rir: 1, note: "Superserie A1 con el tríceps", superset: "A" },
+      { slug: "jalon-triceps-unilateral-polea", sets: 3, reps: "10", rir: 2, note: "Superserie A2 · + isométrico de 30 s", superset: "A" },
     ],
     warmup: [
       "5 min elíptica",

@@ -104,14 +104,53 @@ model MuscleGroup {
   mavHigh Int
 }
 
+enum ExerciseCategory {
+  COMPOUND_MAIN
+  COMPOUND_SECONDARY
+  ISOLATION
+  SMALL
+}
+
+enum Equipment {
+  BARBELL
+  DUMBBELL
+  MACHINE
+  CABLE
+  BODYWEIGHT
+}
+
+enum ProgressionSpeed {
+  FAST
+  NORMAL
+  SLOW
+  PROTECTED
+}
+
 model Exercise {
-  id              Int     @id @default(autoincrement())
-  slug            String  @unique
-  name            String
-  // { muscleKey: 1 | 0.5 }, 1 = direct, 0.5 = indirect
-  muscles         Json
-  isElbowFriendly Boolean @default(true)
-  active          Boolean @default(true)
+  id               Int               @id @default(autoincrement())
+  slug             String            @unique
+  name             String
+  // { muscleKey: 1 | 0.5 }, 1 = direct, 0.5 = indirect. The primary muscle is
+  // derived from this map, not stored.
+  muscles          Json
+  // Unused; superseded by progressionSpeed PROTECTED.
+  isElbowFriendly  Boolean           @default(true)
+  active           Boolean           @default(true)
+  // Category picks the default rest, equipment the default load step
+  // (FitnessSettings); restSec / loadStep override them per exercise.
+  category         ExerciseCategory?
+  equipment        Equipment?
+  progressionSpeed ProgressionSpeed  @default(NORMAL)
+  restSec          Int?
+  loadStep         Decimal?          @db.Decimal(5, 2)
+  // Defaults for when the exercise is done outside the routine.
+  repMin           Int?
+  repMax           Int?
+  targetRir        Int?
+  // Fixed notes: seat, grip, plate...
+  notes            String?
+  // Equivalent exercises (no FK: Postgres int array).
+  substituteIds    Int[]             @default([])
 
   routineExercises RoutineExercise[]
   sessionExercises SessionExercise[]
@@ -132,16 +171,23 @@ model RoutineDay {
 }
 
 model RoutineExercise {
-  id           Int        @id @default(autoincrement())
-  routineDayId Int
-  routineDay   RoutineDay @relation(fields: [routineDayId], references: [id], onDelete: Cascade)
-  exerciseId   Int
-  exercise     Exercise   @relation(fields: [exerciseId], references: [id])
-  order        Int
-  sets         Int
-  reps         String
-  rir          Int
-  note         String?
+  id            Int        @id @default(autoincrement())
+  routineDayId  Int
+  routineDay    RoutineDay @relation(fields: [routineDayId], references: [id], onDelete: Cascade)
+  exerciseId    Int
+  exercise      Exercise   @relation(fields: [exerciseId], references: [id])
+  order         Int
+  sets          Int
+  // As written in the routine ("8", "12–15"); repMin/repMax are the parsed
+  // double-progression range (a single N becomes N..N+2).
+  reps          String
+  repMin        Int?
+  repMax        Int?
+  // Target RIR for this day.
+  rir           Int
+  note          String?
+  // Superset group ("A"): slots sharing it are done back to back, in order.
+  supersetGroup String?
 
   @@unique([routineDayId, order])
 }
@@ -178,18 +224,24 @@ model WorkoutSession {
 }
 
 model SessionExercise {
-  id         Int            @id @default(autoincrement())
-  sessionId  Int
-  session    WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  exerciseId Int
-  exercise   Exercise       @relation(fields: [exerciseId], references: [id])
-  order      Int
+  id            Int            @id @default(autoincrement())
+  sessionId     Int
+  session       WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exerciseId    Int
+  exercise      Exercise       @relation(fields: [exerciseId], references: [id])
+  order         Int
   // Snapshot of the routine target, e.g. "3 × 8 · RIR 2"
-  target     String
-  note       String?
-  isPR       Boolean        @default(false)
-  bestWeight Decimal?       @db.Decimal(6, 2)
-  bestReps   Int?
+  target        String
+  note          String?
+  // Snapshot of the day's parameters when the session started (null in
+  // sessions created before 31a), so suggestions stay reproducible.
+  repMin        Int?
+  repMax        Int?
+  targetRir     Int?
+  supersetGroup String?
+  isPR          Boolean        @default(false)
+  bestWeight    Decimal?       @db.Decimal(6, 2)
+  bestReps      Int?
 
   sets SetLog[]
 
@@ -209,6 +261,20 @@ model SetLog {
   completedAt       DateTime?
 
   @@unique([sessionExerciseId, setNumber])
+}
+
+// Single row (id 1) of global training defaults, editable in /ajustes. The
+// seed creates it only when missing.
+model FitnessSettings {
+  id                       Int     @id @default(1)
+  restCompoundMainSec      Int     @default(180)
+  restCompoundSecondarySec Int     @default(150)
+  restIsolationSec         Int     @default(90)
+  restSmallSec             Int     @default(60)
+  loadStepBarbellKg        Decimal @default(2.5) @db.Decimal(5, 2)
+  loadStepDumbbellKg       Decimal @default(2) @db.Decimal(5, 2)
+  loadStepMachineKg        Decimal @default(5) @db.Decimal(5, 2)
+  loadStepCableKg          Decimal @default(2.5) @db.Decimal(5, 2)
 }
 
 model BodyWeightEntry {
