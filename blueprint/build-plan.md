@@ -183,7 +183,7 @@
       *Parcialmente retirada el 2026-11-25 por el fix "Panel de tiempo en la
       PC": la mitad de Ahora (app en vivo, título, minutos de distracción)
       desaparece; el banner de distracción en Hoy se conserva.*
-- [ ] 30. Base técnica: auth, push y scheduler - prerrequisito de las fases
+- [x] 30. Base técnica: auth, push y scheduler - prerrequisito de las fases
       siguientes. Un solo usuario; nada fijo en código que deba ser ajuste.
     - [x] 30a. Auth de un solo usuario - contraseña única con hash en
           `APP_PASSWORD_HASH` (script para generarlo), `/login` y cookie de
@@ -203,7 +203,7 @@
           servicio `sendPush` con `web-push` y VAPID (`urgency: high`, TTL
           configurable; borra la suscripción si el endpoint responde 404 o 410).
           Script para generar las claves VAPID. Sin SDK ni cuenta de Firebase.
-    - [ ] 30c. Scheduler de pushes diferidos - interfaz `PushScheduler`
+    - [x] 30c. Scheduler de pushes diferidos - interfaz `PushScheduler`
           (`schedule`, `cancel`) con implementación en Upstash QStash
           (`Upstash-Not-Before`) y otra para desarrollo local. Tabla
           `ScheduledPush` (key, sendAt, payload, providerMessageId, status

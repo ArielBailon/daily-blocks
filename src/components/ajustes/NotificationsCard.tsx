@@ -136,6 +136,18 @@ export function NotificationsCard({ publicKey }: { publicKey: string | null }) {
       );
     });
 
+  const scheduleTest = () =>
+    run(async () => {
+      const res = await fetch("/api/push/test-scheduled", { method: "POST" });
+      const body = (await res.json().catch(() => ({}))) as { sendAt?: string; error?: string };
+      if (!res.ok || !body.sendAt) {
+        setError(body.error ?? "No se pudo programar la notificación.");
+        return;
+      }
+      const time = new Date(body.sendAt).toLocaleTimeString("es", { hour12: false });
+      setInfo(`Programada para las ${time}.`);
+    });
+
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-muted bg-surface p-4">
       <h2 className="text-xl font-semibold">Notificaciones</h2>
@@ -182,6 +194,9 @@ export function NotificationsCard({ publicKey }: { publicKey: string | null }) {
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={sendTest} disabled={pending} className={BUTTON}>
               Enviar notificación de prueba
+            </button>
+            <button type="button" onClick={scheduleTest} disabled={pending} className={SECONDARY}>
+              Notificación de prueba en 60 s
             </button>
             <button type="button" onClick={disable} disabled={pending} className={SECONDARY}>
               Desactivar en este dispositivo

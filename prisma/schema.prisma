@@ -250,6 +250,33 @@ model PushSubscription {
   lastSuccessAt DateTime?
 }
 
+enum ScheduledPushStatus {
+  SCHEDULED
+  SENT
+  CANCELLED
+}
+
+// A deferred push, one row per key (e.g. "rest-timer:12"). Every reschedule or
+// cancel bumps `version`; delivery only sends when the message's version
+// still matches and the row is SCHEDULED, so a stale message never rings.
+model ScheduledPush {
+  id                Int                 @id @default(autoincrement())
+  key               String              @unique
+  sendAt            DateTime
+  payload           Json
+  ttlSec            Int                 @default(60)
+  providerMessageId String?
+  status            ScheduledPushStatus
+  version           Int                 @default(1)
+  updatedAt         DateTime            @updatedAt
+}
+
+// QStash messages published per UTC day (free tier: 1,000/day).
+model PushDailyCount {
+  day   DateTime @id @db.Date
+  count Int      @default(0)
+}
+
 model RoutinePreset {
   id        Int     @id @default(autoincrement())
   name      String  @unique
