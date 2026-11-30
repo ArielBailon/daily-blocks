@@ -1,10 +1,11 @@
 # daily-blocks - Project Overview
 
-<!-- blueprint:source-hash ba25cd6dbec3f4e0dff391cb51b885e7a29403ce171b1cfd2cb39256d76506d1 -->
+<!-- blueprint:source-hash 57302f820aadcb81117ce8b92fd037d192d3927b66d3f5bbbcc4fda0b82c2a36 -->
 
 > A personal day planner that splits the day into 30-minute blocks, each with
-> a free-text activity, an optional tag and a completion checkbox, plus a small
-> log of misc tasks, and keeps an immutable, browsable history of each day.
+> a free-text activity, an optional tag and a completion checkbox, keeps an
+> immutable, browsable history of each day, and adds a Winter Arc challenge,
+> workout tracking and Pomodoro focus sessions on top.
 
 ## Problem
 
@@ -15,20 +16,23 @@ done.
 ## Users
 
 Personal use only (Ariel). Single user, no multi-tenancy, no roles or
-accounts, no authentication. Used from desktop and mobile browsers through the
-deployed URL; mobile is the primary surface for the daily view.
+accounts. Today the app has no authentication: every page and API route is
+public at the deployed URL. Used from desktop and mobile browsers; mobile is
+the primary surface for the daily view.
 
 ## Features
 
-Features 1-26 are built; 27-29 are planned. 1-10 were the original
-template-based checklist; 11-16 moved the app to the block planner and retired
-the template model. The headline is **"Hoy" as block planning (13)**. 17 made
-the app installable. 18-21 add the **Winter Arc**: a 90-day challenge measured
-only from block tags and checks, with no check-in form. 22 adds Fitness. 23-26
-add the **Pomodoro**: focus sessions that live inside the blocks and mark them
-done automatically. 27-29 add **ActivityWatch**: what really happened on the PC
-during each block, read by the browser straight from the local ActivityWatch
+Features 1-29 are built. 1-10 were the original template-based checklist;
+11-16 moved the app to the block planner and retired the template model. The
+headline is **"Hoy" as block planning (13)**. 17 made the app installable.
+18-21 add the **Winter Arc**: a 90-day challenge measured only from block tags
+and checks. 22 adds **Fitness**. 23-26 add the **Pomodoro**: focus sessions
+that live inside the blocks and mark them done automatically. 27-29 add
+**ActivityWatch**, read by the browser straight from the local ActivityWatch
 server and never stored by daily-blocks.
+
+The fix "Panel de tiempo en la PC" (2026-11-25) retired 14 and 25, replaced the
+per-block bars of 28 with a whole-day panel, and removed the Ahora half of 29.
 
 1. **Layout and navigation** - app shell with navigation.
 2. **Prisma data schema** - original models on Postgres.
@@ -50,169 +54,127 @@ server and never stored by daily-blocks.
     from start to end, both included, keeping what's written, and confirms
     before deleting blocks with text outside the range. "Vaciar" clears the
     day after confirmation. Each block has a free-text activity and an
-    auto-saved checkbox, disabled on future days. Built as 13a (today's block
-    screen), 13b (edit blocks), 13c (date and Vaciar).
-14. **Tareas varias** - side panel for the day's small tasks as a text list
-    (add/remove), auto-saved, no checkbox.
-15. **History by date** - pick a past date and see its blocks, checks and misc
-    tasks read-only.
-16. **Retire templates and the old model** - remove Plantillas, its routes and
-    template-based generation; drop Template, TemplateTask,
+    auto-saved checkbox, disabled on future days. Built as 13a-13c.
+14. **Tareas varias** - *retired 2026-11-25.* No panel or save route; the
+    `miscTasks` column and its field in `GET /api/days` stay.
+15. **History by date** - pick a past date and see its blocks and checks
+    read-only.
+16. **Retire templates and the old model** - dropped Template, TemplateTask,
     TemplateRecurrence and DailyTask with their data.
-17. **Installable app (PWA)** - manifest (name, dark-theme colors, icons) to
-    install on the phone and open full screen. Offline shows a simple "Sin
-    conexión" screen; no offline reading or editing.
+17. **Installable app (PWA)** - manifest (`src/app/manifest.ts`: name,
+    `#171512` theme, `standalone`, icons from `src/app/icon.tsx`) and a minimal
+    service worker (`public/sw.js`) that only serves `/offline.html` when a
+    navigation fails. No offline reading or editing.
 18. **Etiquetas de bloque** - optional tag per block, chosen in "Hoy" with a
-    compact auto-saved selector; shown read-only in Historial. Additive
-    migration.
-19. **Bloques por defecto al generar el día** - "Generar día" preloads a fixed
-    routine by weekday (normal: Mon, Tue, Wed, Fri, Sat; Thursday; Sunday)
-    only into empty blocks inside the range. Default range 06:30-23:30 every
-    day. A constant in code: templates do not return.
-20. **Motor de reglas y vista Winter Arc** - built in three steps. 20a: tag
-    and routine adjustments (APPLY -> JOB_HUNTING; INTERVIEW, LINKEDIN and BED
-    removed; Job
-    Applying, Protein shake and SCREENS_OFF blocks in the default routine).
-    20b: pure rule engine. Daily: DEEP (Mon-Sat, 8 checked blocks in runs of
-    2+) and SCREENS_OFF (every day, 2+ checked blocks). Weekly, full weeks
-    only (Mon-Sun): GYM (5 days), WALK (2 days), JOB_HUNTING (4+ blocks).
-    Day status green/yellow/red/gray, "never fail twice in a row" streak,
-    arc start 2026-10-03, 90 days. 20c: the "Winter Arc" view with "Día X de
-    90", streaks, current week, 90-day grid and % per rule.
+    compact auto-saved selector; read-only in Historial.
+19. **Bloques por defecto al generar el día** - "Generar día" preloads a
+    routine by weekday only into empty blocks inside the range. Default range
+    06:30-23:30 every day.
+20. **Motor de reglas y vista Winter Arc** - 20a: tag and routine adjustments
+    (APPLY -> JOB_HUNTING; INTERVIEW, LINKEDIN, BED removed). 20b: pure rule
+    engine. Daily: DEEP (Mon-Sat, 8 checked blocks in runs of 2+) and
+    SCREENS_OFF (every day, 2+ checked blocks). Weekly, full Mon-Sun weeks
+    only: GYM (5 days), WALK (2 days), JOB_HUNTING (4+ blocks). Day status
+    green/yellow/red/gray, "never fail twice in a row" streak, arc start
+    2026-10-03, 90 days. 20c: the `/winter-arc` view.
 21. **API de lectura** - read-only `GET /api/days?from&to` (days with blocks,
-    tags and misc tasks, max 120 days) and `GET /api/arc/stats` (same
-    calculation as the Winter Arc view).
-
+    tags and misc tasks, max 120 days) and `GET /api/arc/stats`.
 22. **Fitness** - workout tracking in `/fitness` (Dashboard, Workout, History,
-    Progress) and a read API under `/api/v1/fitness/*`; documented in
-    `docs/fitness-api.md`.
-23. **Sesiones de foco: modelo y API** - `FocusSession` model and
+    Progress), built as 22a-22h: schema and idempotent seed
+    (`npm run db:seed`), pure logic with tests (e1RM, PRs, weekly volume,
+    streak, projection, Mon-Sun week), module shell, internal API with zod,
+    Workout with routine accordion and auto-saved active session, and the read
+    API `/api/v1/fitness/*` documented in `docs/fitness-api.md`. Calendar
+    dates in America/Guayaquil.
+23. **Sesiones de foco: modelo y API** - `FocusSession` and
     `POST /api/focus/sessions`, `GET /api/focus/active`,
     `PATCH /api/focus/sessions/[id]` (pause, resume, finish, abandon,
-    skipBreak). One active session at a time; the server decides every
-    timestamp; only today's blocks of an open day. Presets are code constants in
-    `src/lib/focus/config.ts`: Clasico 25/5 (1 block), Deep 2 bloques 50/10
-    (2), Deep 3 bloques 80/10 (3), Personalizado (work 5-120, break 0-30,
-    covers `ceil((work + break) / 30)` blocks). Effective state, remaining
-    time, coverage and the 80% rule are pure functions with tests. Phase
-    changes are computed lazily from `now`, no background jobs. When work ends
-    (or on a manual finish) with at least 80% of the planned work done, the
-    covered blocks get `completed = true` in the same transaction, only if the
-    day is still open. Abandon marks nothing.
-24. **Timer de foco en Hoy** - a play button on each of today's blocks opens a
-    preset picker (suggested: Deep 2 bloques for a DEEP-tagged block, otherwise
-    by the run of consecutive blocks with the same activity). A fixed bar shows
-    phase, remaining time, covered blocks, Pausar/Reanudar, Terminar and
-    Abandonar. Remaining time is always `workEndsAt - now`; the interval only
-    repaints. The session is restored from the server on load. The break is a
-    full-screen countdown that disables the other play buttons; "Saltar
-    descanso" asks for confirmation and sets `breakSkipped`. Sound and
-    `navigator.vibrate` only while the app is open; auto-marked blocks show as
-    done without a reload. No push, Notification API or service worker changes.
-25. **Modo "Ahora"** - `/ahora` with a NavBar entry: the current block by time
-    (America/Guayaquil), the active session with large remaining time, the next
-    block and a play button for the current one. Screen Wake Lock while a
-    session is active, when supported. With no plan for today, a link to Hoy.
-26. **Metricas de foco** - Historial shows per day the real focus minutes,
+    skipBreak). One active session; the server decides every timestamp; only
+    today's blocks of an open day. Presets in `src/lib/focus/config.ts`.
+    Reaching 80% of planned work marks the covered blocks completed in the
+    same transaction. Phase changes computed lazily from `now`.
+24. **Timer de foco en Hoy** - play button per block of today with a preset
+    picker, fixed timer bar (Pausar/Reanudar, Terminar, Abandonar), remaining
+    time as `workEndsAt - now`, full-screen break with confirmed "Saltar
+    descanso", sound and `navigator.vibrate` only while the app is open.
+25. **Modo "Ahora"** - *retired 2026-11-25:* no `/ahora`, no NavBar entry, no
+    Screen Wake Lock.
+26. **Metricas de foco** - Historial shows per day real focus minutes,
     completed/abandoned sessions and skipped breaks; `/winter-arc` shows focus
-    minutes per day and the current week total, without changing the arc rules;
-    `GET /api/days` includes each day's sessions.
+    minutes per day and the week total; `GET /api/days` includes sessions.
 27. **Cliente de ActivityWatch y estado de conexion** - client-side only: the
-    browser on the PC calls ActivityWatch (Python `aw-server` v0.13.2 at
-    `http://localhost:5600`); Vercel cannot reach it. No schema, migration,
-    endpoint or local script; nothing from ActivityWatch is persisted.
-    `src/lib/activitywatch/config.ts`: `AW_URL` (`NEXT_PUBLIC_AW_URL`, default
-    `http://localhost:5600`), `DISTRACTION_CATEGORIES` as full category paths
-    (`Media > Games | Video | Social Media | Music`; `Work > Video` also
-    exists, so names alone are ambiguous), `DISTRACTION_ALERT_MINUTES = 5`.
-    Thin `fetch` client with a ~2 s timeout: `GET /api/0/info`,
-    `GET /api/0/buckets/` (found by prefix `aw-watcher-window_`,
-    `aw-watcher-afk_`, optional `aw-watcher-web-`, since names end in the
-    hostname), `GET /api/0/buckets/{id}/events?limit=1`, and
-    `POST /api/0/query/` with one timeperiod per block in a single call
-    (window events intersected with `not-afk`, then `categorize`). Categories
-    come from `GET /api/0/settings` (`classes`), falling back to ActivityWatch's
-    defaults in code. Idle time is block length minus active time, because
-    query events are not clipped to the period. Pure logic with Vitest tests.
-    Connection state `connected | unavailable | checking` from a light
-    provider like `FocusProvider`; one "No disponible" state (off and CORS look
-    the same) with a link to the guide. Polling: current activity every 10 s,
-    block summaries every 60 s, paused while `document.hidden`; finished blocks
-    cached in memory. `docs/activitywatch.md` explains the `cors_origins` setup.
-    Desktop only for now: narrow (phone) viewports render nothing, hidden with
-    CSS breakpoints, no device detection; the mobile version is on hold.
-28. **Plan vs. realidad en Hoy e Historial** - past and current blocks show a
-    compact stacked bar by category plus idle time, and the top 3 apps when
-    expanded; future blocks show nothing. Historial does the same for the
-    chosen date. A DEEP block with more than 20% of its active time in
-    `DISTRACTION_CATEGORIES` gets a subtle highlight. Nothing renders unless
-    the state is `connected`.
-29. **En vivo en Ahora y alerta de distraccion** - `/ahora` shows the current
-    app, time in it, active/idle, and the window title only behind a "mostrar
-    titulo" toggle saved in `localStorage`. During a WORKING focus session,
-    distraction minutes since `startedAt`. An in-app, dismissible banner in Hoy
-    and Ahora when the active session or the current DEEP block passes
-    `DISTRACTION_ALERT_MINUTES`; it returns only after crossing the threshold
-    again. No push, Notification API or service worker changes; `FocusSession`,
-    the Pomodoro and the Winter Arc engine stay untouched.
+    browser on the PC calls ActivityWatch (`aw-server` at
+    `http://localhost:5600`); nothing is persisted. Config in
+    `src/lib/activitywatch/config.ts` (`NEXT_PUBLIC_AW_URL`, distraction
+    categories by full path, 5-minute alert). Thin `fetch` client with ~2 s
+    timeout; state `connected | unavailable | checking` with a NavBar status;
+    polling paused while the tab is hidden. `docs/activitywatch.md` explains
+    `cors_origins`. Desktop only.
+28. **Plan vs. realidad** - *replaced 2026-11-25:* instead of per-block bars,
+    Hoy and Historial show an "Actividad en la PC" panel for the whole day
+    (total active time, bar by category, top apps with per-app detail), desktop
+    only, with a muted note while ActivityWatch is unavailable.
+29. **Alerta de distraccion** - a dismissible banner in Hoy when the active
+    focus session or the current DEEP block passes the distraction threshold.
+    The `/ahora` live view of the original item is *retired.*
 
 ## Data model
 
 ### DailyPlan
 
 - `id` (int) - primary key
-- `date` (date, unique) - one plan per calendar day
-- `closed` (bool, default false) - true once the day is past; closed days are
-  read-only
-- `startTime` (string `HH:MM`) - start of the day's range
-- `endTime` (string `HH:MM`) - end of the range, inclusive: blocks cover
-  `[startTime, endTime]` in 30-minute steps, so the last block starts at
-  `endTime`
-- `miscTasks` (string list, default empty) - the "Tareas varias" log, in
-  insertion order
-- has many `Block`
+- `date` (date, unique) - one plan per calendar day, stored as UTC midnight of
+  the America/Guayaquil day
+- `closed` (bool, default false) - closed days are read-only
+- `startTime`, `endTime` (string `HH:MM`, defaults 06:30 and 23:30) - blocks
+  cover `[startTime, endTime]` in 30-minute steps
+- `miscTasks` (string list, default empty) - unused by the UI since 14 was
+  retired; still returned by `GET /api/days`
+- has many `Block`, `FocusSession`
 
 ### Block
 
-- `id` (int) - primary key
-- `dailyPlanId` (int) - FK -> DailyPlan, cascade on delete
-- `startTime` (string `HH:MM`) - start of the 30-minute block; unique per
-  `dailyPlanId`
-- `activity` (string, may be empty) - free-text activity
-- `completed` (bool, default false) - whether the block was done
-- `tag` (enum `BlockTag`, nullable) - `DEEP | LINKEDIN | GYM | WALK | PROTEIN | APPLY | INTERVIEW |
-  SCREENS_OFF | BED`; added in 18. 20a renames APPLY to JOB_HUNTING and
-  removes INTERVIEW, LINKEDIN and BED.
+- `id` (int), `dailyPlanId` (FK -> DailyPlan, cascade)
+- `startTime` (string `HH:MM`) - unique per `dailyPlanId`
+- `activity` (string, may be empty), `completed` (bool, default false)
+- `tag` (enum `BlockTag`, nullable) - `DEEP | GYM | WALK | JOB_HUNTING |
+  SCREENS_OFF`
 
 ### FocusSession
 
-- `id` (int) - primary key
-- `dailyPlanId` (int) - FK -> DailyPlan
-- `blockIds` (int list) - the covered blocks
-- `preset` (string) - preset key used to start the session
-- `workMinutes`, `breakMinutes` (int) - planned durations
-- `startedAt`, `workEndsAt`, `breakEndsAt` (timestamps) - all set by the server
-- `pausedAt` (timestamp, nullable), `pausedSeconds` (int) - pausing shifts
-  `workEndsAt` and `breakEndsAt` by the paused time
-- `status` (enum `WORKING | PAUSED | BREAK | COMPLETED | ABANDONED`)
-- `breakSkipped` (bool, default false)
-- `actualWorkSeconds` (int)
-- `endedAt` (timestamp, nullable)
+- `id`, `dailyPlanId` (FK), `blockIds` (int list, no FK)
+- `preset` (string), `workMinutes`, `breakMinutes` (int)
+- `startedAt`, `workEndsAt`, `breakEndsAt`, `pausedAt?`, `endedAt?`
+  (timestamps, set by the server), `pausedSeconds` (int)
+- `status` (`WORKING | PAUSED | BREAK | COMPLETED | ABANDONED`),
+  `breakSkipped` (bool), `actualWorkSeconds` (int)
+- At most one session WORKING, PAUSED or BREAK (partial unique index).
 
-Added in 23. At most one session is WORKING, PAUSED or BREAK at a time,
-validated inside a transaction.
+### Fitness (22)
 
-> ActivityWatch (27-29) adds no tables: its data stays in ActivityWatch on the
-> PC. Window titles and URLs never leave the browser (not sent to the
-> daily-blocks API, not logged, not persisted).
+- `MuscleGroup` - `key`, `label`, volume landmarks `mev`, `mavLow`, `mavHigh`.
+- `Exercise` - `slug` (unique), `name`, `muscles` (JSON `{ muscleKey: 1 | 0.5 }`),
+  `isElbowFriendly`, `active` (inactive exercises stay for past sessions but
+  are hidden from "Añadir ejercicio").
+- `RoutineDay` - `key`, `label`, `subtitle`, `dayOfWeek` (1 = Monday), `order`;
+  has many `RoutineExercise` (`order`, `sets`, `reps` as text such as
+  `"12–15"`, `rir`, `note?`) and `RoutineDayMobility` (WARMUP/COOLDOWN text).
+- `WorkoutSession` - `routineDayId?`, `name`, `date`, `status`
+  (`IN_PROGRESS | COMPLETED | DISCARDED`, one IN_PROGRESS at a time),
+  `startedAt`, `finishedAt?`, `durationMin?`, warmup/cooldown checks,
+  `cardioDone`; has many `SessionExercise` (`exerciseId`, `order`, `target`
+  text snapshot, `note?`, `isPR`, `bestWeight?`, `bestReps?`), each with
+  `SetLog` rows (`setNumber`, `weightKg?` where 0 = bodyweight, `reps?`,
+  `completed`, `completedAt?`).
+- `BodyWeightEntry` (`date` unique, `kg`) and `FitnessGoal` (start and goal
+  weights, rate per week, `CUT | BULK` phase, `startedOn`).
+
+> The routine and catalog live in `src/lib/fitness/seed-data.ts`; the seed
+> upserts exercises by slug and replaces each day's routine wholesale.
 >
-> Winter Arc adds no tables: its state is derived from `DailyPlan` + `Block`;
-> the default blocks of 19 are a code constant.
->
-> `DailyPlan` and `Block` are the day's source of truth. Once `closed` is true
-> they are an immutable snapshot that history (15) and the Winter Arc (20, 21)
-> read. Template, TemplateTask, TemplateRecurrence and DailyTask were dropped
-> in 16.
+> Winter Arc and ActivityWatch add no tables. `DailyPlan` and `Block` are the
+> day's source of truth; once `closed` they are an immutable snapshot read by
+> Historial, the Winter Arc and the read API.
 
 ## Tech stack
 
@@ -222,6 +184,7 @@ validated inside a transaction.
 - **Prisma** - ORM for all database access.
 - **PostgreSQL on Prisma Postgres, free tier** - provisioned from Vercel
   Storage; reachable from desktop and mobile.
+- **Vitest** - unit tests next to source (`src/**/*.test.ts`).
 
 ## Monetization
 
@@ -235,36 +198,27 @@ work well on a narrow mobile viewport.
 
 Design reference: `blueprint/reference/planificacion-por-bloques.png`.
 
-- `/` (Hoy) - title and short description; a form with date, start and end,
-  plus "Generar día" and "Vaciar"; a grid with one row per block: 24-hour time
-  (on-the-hour bold, half-hours muted), the activity, a tag selector and a
-  completion checkbox; a "Tareas varias" side panel with "+ Añadir tarea"; a
-  footer saying "Se guarda automáticamente".
-- `/historial` - pick a past date and see that day read-only.
-- Winter Arc section (20) - route not specified in the plans.
-- `/ahora` (25) - minimal full-screen view of the current block and the active
-  focus session; with ActivityWatch connected (29), the current app and the
-  distraction minutes of the session.
-- ActivityWatch (27-29) is desktop only for now: invisible on narrow (phone)
-  viewports, and when ActivityWatch does not answer only a discreet "No
-  disponible" notice with a link to the guide; no noisy placeholders.
-- Navigation: Hoy, Historial, Winter Arc (`/winter-arc`), Fitness, Plantillas,
-  and Ahora once 25 lands.
-- Installable as a PWA (17): home-screen icon, opens full screen. Offline
-  shows only a "Sin conexión" screen; no offline data.
+- `/` (Hoy) - date, start and end with "Generar día" and "Vaciar"; one row per
+  block with 24-hour time (on-the-hour bold, half-hours muted), activity, tag
+  selector, checkbox and focus play button; side panel "Actividad en la PC"
+  (desktop only); footer "Se guarda automáticamente".
+- `/historial` - pick a past date and see that day read-only, with focus
+  metrics and the PC activity panel.
+- `/winter-arc` - "Día X de 90", streaks, current week, 90-day grid, % per rule.
+- `/fitness` - Dashboard, Workout, History, Progress.
+- Navigation: Hoy, Historial, Winter Arc, Fitness, Plantillas.
+- Installable as a PWA; offline shows only a "Sin conexión" screen.
 
 ## Deployment
 
 - **Host:** Vercel.
-- **Database:** Prisma Postgres, free tier, via Vercel Storage, connected with
-  `DATABASE_URL`.
-- **Env vars:** `DATABASE_URL`; optional `NEXT_PUBLIC_AW_URL` (27, defaults to
+- **Database:** Prisma Postgres, free tier, via Vercel Storage, `DATABASE_URL`.
+- **Env vars:** `DATABASE_URL`; optional `NEXT_PUBLIC_AW_URL` (defaults to
   `http://localhost:5600`).
-- **ActivityWatch (27-29):** runs only on the PC; the user adds
-  `https://daily-blocks-mu.vercel.app` and `http://localhost:3000` to
-  `cors_origins` in ActivityWatch's config by hand, per `docs/activitywatch.md`.
-- **Build:** `npm run vercel-build` (runs `prisma migrate deploy`, then
-  `next build`), per AGENTS.md.
+- **ActivityWatch:** runs only on the PC; its `cors_origins` must include the
+  Vercel URL and `http://localhost:3000`, per `docs/activitywatch.md`.
+- **Build:** `npm run vercel-build` (`prisma migrate deploy`, then
+  `next build`).
 - **PWA:** installation requires HTTPS, which the Vercel URL provides.
 
 > TODO: health checks and domain are not decided; revisit in `/release`.
@@ -273,9 +227,10 @@ Design reference: `blueprint/reference/planificacion-por-bloques.png`.
 
 > Resolve these in the plans, then re-run /overview.
 
-- `project-plan.md` never mentions the Winter Arc, tags, default blocks or the
-  read API (features 18-21 exist only in `build-plan.md`). Its section 3, 4
-  and 7 are out of date.
-- Feature 12 still says the default range is 07:30-18:00; the real default
-  is 06:30-23:30 (feature 19).
-- The Winter Arc route and its nav label are not specified.
+- `project-plan.md` never mentions the Winter Arc, tags, default blocks, the
+  read API, Fitness, the Pomodoro or ActivityWatch (18-29 exist only in
+  `build-plan.md`). Its navigation still lists only Hoy and Historial.
+- `/plantillas` (routine presets for "Generar día", model `RoutinePreset`)
+  exists in the code and the NavBar, but neither plan describes it; feature 19
+  still says the default blocks are a code constant and that templates do not
+  return.

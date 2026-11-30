@@ -17,19 +17,20 @@ Uso personal (Ariel). Un solo usuario, sin multi-tenancy ni roles por ahora.
 - Cada bloque tiene una actividad de texto libre y un checkbox para marcar si
   se completó, con guardado automático. En días futuros el checkbox está
   deshabilitado hasta que llegue el día.
-- "Tareas varias": registro de texto del día (añadir y quitar tareas
-  pequeñas), sin checkbox, con guardado automático.
+- "Tareas varias" se retiró el 2026-11-25 (ya no está en Hoy ni en
+  Historial); sus datos se conservan en la base.
 - Cierre de día: al terminar el día (o al entrar al día siguiente), el día
   queda como snapshot inmutable; los días pasados no se pueden editar.
-- Historial: elegir una fecha pasada y ver sus bloques, checks y tareas
-  varias en solo lectura.
+- Historial: elegir una fecha pasada y ver sus bloques y checks en solo
+  lectura.
 - Se retiran las plantillas (con su recurrencia y predeterminada) y la lista
   de tareas anterior de Hoy.
 
 ## 4. Datos
 - **DailyPlan**: id, fecha (única por día), cerrado (bool), hora de inicio y
   hora de fin (HH:MM; por defecto 06:30 y 23:30), tareas varias (lista
-  ordenada de textos, vacía por defecto).
+  ordenada de textos, vacía por defecto; sin uso en la interfaz desde
+  2026-11-25, solo se expone en la API de lectura).
 - **Block**: id, dailyPlanId, hora de inicio (HH:MM, única dentro de su día),
   actividad (texto, puede estar vacía), completado (bool).
 - Se eliminan Template, TemplateTask, TemplateRecurrence y DailyTask, con sus
@@ -53,7 +54,7 @@ y texto sans. Navegación: Hoy e Historial. Hoy replica la referencia
 `blueprint/reference/planificacion-por-bloques.png`: formulario de fecha,
 inicio y fin con "Generar día" y "Vaciar"; grilla de bloques con la hora en
 24 h (las en punto en negrita, las medias atenuadas), la actividad y un
-checkbox por fila; panel lateral "Tareas varias"; pie "Se guarda
+checkbox por fila; panel lateral "Actividad en la PC" (solo escritorio); pie "Se guarda
 automáticamente". Debe verse bien en móvil (viewport angosto) — es el uso
 principal desde el celular.
 Instalable como PWA en el celular (ícono en la pantalla de inicio, se abre a

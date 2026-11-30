@@ -46,6 +46,9 @@
           "Vaciar" con confirmación.
 - [x] 14. Tareas varias — panel lateral para anotar tareas del día como lista
       de texto (añadir y quitar), con guardado automático.
+      *Retirada el 2026-11-25 por el fix "Panel de tiempo en la PC": sin panel
+      ni ruta de guardado en Hoy e Historial; la columna `miscTasks` y su
+      campo en `GET /api/days` se conservan.*
 - [x] 15. Historial por fecha — elegir una fecha pasada y ver sus bloques,
       checks y tareas varias en solo lectura.
 - [x] 16. Retirar plantillas y el modelo viejo — quitar la sección Plantillas,
@@ -131,6 +134,8 @@
       según la hora (America/Guayaquil), sesión activa con tiempo restante
       grande, siguiente bloque y ▶ para iniciar el actual. Screen Wake Lock
       mientras hay sesión activa, si el navegador lo soporta.
+      *Retirada el 2026-11-25 por el fix "Panel de tiempo en la PC": sin
+      `/ahora`, sin entrada en el NavBar y sin Wake Lock.*
 - [x] 26. Métricas de foco - en Historial, por día: minutos de foco reales,
       sesiones completadas/abandonadas y descansos saltados; en `/winter-arc`,
       minutos de foco por día y total de la semana actual; `GET /api/days`
@@ -162,6 +167,10 @@
       bloque DEEP con más del 20% del tiempo activo en categorías de
       distracción resalta su barra de forma sutil. Sin conexión no se
       renderiza nada.
+      *Reemplazada el 2026-11-25 por el fix "Panel de tiempo en la PC": sin
+      barras por bloque; Hoy e Historial muestran un panel "Actividad en la PC"
+      del día completo (tiempo activo, barra por categoría y top apps con
+      detalle), solo escritorio.*
 - [x] 29. En vivo en Ahora y alerta de distracción - `/ahora` muestra la app
       actual, el tiempo que llevo en ella, si estoy activo o inactivo y el
       título de la ventana solo con el toggle "mostrar título" (preferencia en
@@ -171,3 +180,6 @@
       en Ahora que no vuelve hasta cruzar de nuevo el umbral. Sin push,
       Notification API ni cambios al service worker; sin tocar `FocusSession`,
       el Pomodoro ni el motor del Winter Arc.
+      *Parcialmente retirada el 2026-11-25 por el fix "Panel de tiempo en la
+      PC": la mitad de Ahora (app en vivo, título, minutos de distracción)
+      desaparece; el banner de distracción en Hoy se conserva.*
