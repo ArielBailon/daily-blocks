@@ -1,6 +1,6 @@
 # daily-blocks - Project Overview
 
-<!-- blueprint:source-hash 57302f820aadcb81117ce8b92fd037d192d3927b66d3f5bbbcc4fda0b82c2a36 -->
+<!-- blueprint:source-hash f09e19fc599370352ea3e7c17592f3034a2a947a12b53164ced340ce49348b7c -->
 
 > A personal day planner that splits the day into 30-minute blocks, each with
 > a free-text activity, an optional tag and a completion checkbox, keeps an
@@ -16,13 +16,30 @@ done.
 ## Users
 
 Personal use only (Ariel). Single user, no multi-tenancy, no roles or
-accounts. Today the app has no authentication: every page and API route is
-public at the deployed URL. Used from desktop and mobile browsers; mobile is
-the primary surface for the daily view.
+accounts. Until 30a lands the app has no authentication: every page and API
+route is public at the deployed URL. From 30a on, a single-password login
+(signed session cookie) protects everything, and the read API also accepts a
+Bearer `API_READ_TOKEN` for the user's personal fitness agent. The project will
+be open source, one instance per user. Used from desktop and mobile browsers;
+mobile is the primary surface for the daily view and the gym.
+
+## Usage model
+
+- One user per instance; no multi-tenancy (explicit non-requirement).
+- Every default must be configurable (per exercise or in `/ajustes`), never
+  hard-coded.
+- Migrations are additive with nullable fields and safe defaults; old workout
+  sessions without the new data must keep working.
+- Business logic lives in `src/lib/fitness/` and `src/lib/notifications/` as
+  pure functions with tests; UI and route handlers only orchestrate.
+- Out of scope: automatic warm-up sets, Firebase SDK or accounts,
+  local-first/Capacitor, an in-app routine editor (on hold).
 
 ## Features
 
-Features 1-29 are built. 1-10 were the original template-based checklist;
+Features 1-29 are built; 30-36 are planned (the Workout Engine master plan:
+technical base, gym efficiency, progression, return/readiness/elbow, summary
+and data, block notifications, open source, in that order). 1-10 were the original template-based checklist;
 11-16 moved the app to the block planner and retired the template model. The
 headline is **"Hoy" as block planning (13)**. 17 made the app installable.
 18-21 add the **Winter Arc**: a 90-day challenge measured only from block tags
@@ -117,6 +134,35 @@ per-block bars of 28 with a whole-day panel, and removed the Ahora half of 29.
 29. **Alerta de distraccion** - a dismissible banner in Hoy when the active
     focus session or the current DEEP block passes the distraction threshold.
     The `/ahora` live view of the original item is *retired.*
+30. **Base técnica** - 30a single-user auth (`APP_PASSWORD_HASH`, `/login`,
+    cookie signed with `SESSION_SECRET`, `proxy.ts` guarding everything except
+    `/login`, `/api/push/deliver`, `/manifest.webmanifest`, `/sw.js`,
+    `/offline.html`, `/icon/*`, `/apple-icon`; constant-time compare; lockout
+    after 5 failures stored in the DB; Bearer `API_READ_TOKEN` on the read
+    API). 30b Web Push with VAPID (`sw.js` push/click handlers,
+    `PushSubscription`, `/api/push/subscribe`, `/ajustes` opt-in, `sendPush`
+    dropping 404/410 endpoints). 30c deferred pushes: `PushScheduler`
+    interface with QStash and local-dev implementations, `ScheduledPush`
+    (status + version), signature-checked idempotent `/api/push/deliver`,
+    daily counter, 60 s test push.
+31. **Eficiencia en el gym** - 31a exercise/routine parameters and
+    `FitnessSettings` with reseeded catalog; 31b timestamp-based rest timer
+    with push (`rest-timer:<sessionId>`, versioned), supersets, `restSecActual`;
+    31c steppers and fixed exercise notes; 31d Wake Lock during IN_PROGRESS.
+32. **Motor de progresión** - 32a pure double-progression rules with speed
+    modifiers and load rounding; 32b RIR chips, status chip with explanation,
+    inputs prefilled with the suggestion.
+33. **Retorno, estado y codo** - 33a pure return/readiness/PROTECTED logic
+    with precedence return > protected > readiness > normal; 33b Workout UI.
+34. **Resumen, control y datos** - 34a busy-machine substitutes, 34b plate
+    calculator and estimated finish time, 34c post-session summary, 34d deload
+    detector, 34e extended read API and `progression-status`.
+35. **Notificaciones de bloques** - 35a pure transitions (tag, else text);
+    35b scheduling on generate/edit (`block:<date>:<startTime>`), lead time,
+    muted tags, notification-only time zone.
+36. **Preparación open source** - setup script, README, repository layer,
+    docker-compose with an internal scheduler, generic seed, license (MIT or
+    AGPL, user picks), optional GitHub provider via Auth.js.
 
 ## Data model
 
@@ -185,6 +231,10 @@ per-block bars of 28 with a whole-day panel, and removed the Ahora half of 29.
 - **PostgreSQL on Prisma Postgres, free tier** - provisioned from Vercel
   Storage; reachable from desktop and mobile.
 - **Vitest** - unit tests next to source (`src/**/*.test.ts`).
+- **`web-push` with VAPID** (30b) - standard Web Push, no Firebase SDK.
+- **Upstash QStash** (30c) - deferred messages (`Upstash-Not-Before`), free
+  tier 1,000/day, behind the replaceable `PushScheduler` interface.
+- **Password hash** (30a) - bcrypt or argon2, decided in the 30a spec.
 
 ## Monetization
 
@@ -206,6 +256,8 @@ Design reference: `blueprint/reference/planificacion-por-bloques.png`.
   metrics and the PC activity panel.
 - `/winter-arc` - "Día X de 90", streaks, current week, 90-day grid, % per rule.
 - `/fitness` - Dashboard, Workout, History, Progress.
+- `/login` (30a) and `/ajustes` (30b: notifications, later fitness and
+  block-notification settings).
 - Navigation: Hoy, Historial, Winter Arc, Fitness, Plantillas.
 - Installable as a PWA; offline shows only a "Sin conexión" screen.
 
@@ -214,7 +266,12 @@ Design reference: `blueprint/reference/planificacion-por-bloques.png`.
 - **Host:** Vercel.
 - **Database:** Prisma Postgres, free tier, via Vercel Storage, `DATABASE_URL`.
 - **Env vars:** `DATABASE_URL`; optional `NEXT_PUBLIC_AW_URL` (defaults to
-  `http://localhost:5600`).
+  `http://localhost:5600`). From 30 on: `APP_PASSWORD_HASH`,
+  `SESSION_SECRET`, `API_READ_TOKEN`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
+  `VAPID_SUBJECT`, `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY`,
+  `QSTASH_NEXT_SIGNING_KEY`, `APP_BASE_URL`.
+- **Scheduling:** Vercel Hobby cron runs once a day, so timed pushes go
+  through QStash, which must reach `APP_BASE_URL` (not localhost).
 - **ActivityWatch:** runs only on the PC; its `cors_origins` must include the
   Vercel URL and `http://localhost:3000`, per `docs/activitywatch.md`.
 - **Build:** `npm run vercel-build` (`prisma migrate deploy`, then

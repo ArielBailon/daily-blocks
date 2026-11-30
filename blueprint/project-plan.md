@@ -6,6 +6,10 @@ cada día.
 
 ## 2. Usuarios
 Uso personal (Ariel). Un solo usuario, sin multi-tenancy ni roles por ahora.
+Desde la feature 30 la app pide login con una contraseña única (sesión por
+cookie). La API de lectura la consumirá un agente personal de fitness con un
+token Bearer (`API_READ_TOKEN`). El proyecto será open source, con una
+instancia por usuario.
 
 ## 3. Funcionalidades (MVP)
 - Vista "Hoy" como planificación por bloques: elegir la fecha (hoy o una
@@ -26,6 +30,25 @@ Uso personal (Ariel). Un solo usuario, sin multi-tenancy ni roles por ahora.
 - Se retiran las plantillas (con su recurrencia y predeterminada) y la lista
   de tareas anterior de Hoy.
 
+### Workout Engine y notificaciones (features 30-36)
+- Notificaciones push (Web Push estándar con VAPID) con la PWA instalada,
+  programadas con un scheduler de mensajes diferidos; nunca se entrega un push
+  obsoleto.
+- Gym: timer de descanso automático que suena con la pantalla bloqueada,
+  steppers para registrar una sesión solo con taps, notas fijas por ejercicio
+  y Wake Lock.
+- Motor de doble progresión con sugerencias reproducibles, modo retorno,
+  check de estado, regla de codo (PROTECTED), sustitutos, calculadora de
+  discos, resumen post-sesión y detector de deload.
+- Avisos de bloques del día solo cuando cambia la actividad.
+- Todo valor por defecto es configurable (por ejercicio o en `/ajustes`).
+- Al final, preparación open source: setup, README, Docker y seed genérico.
+
+### Fuera de alcance
+Series de aproximación automáticas, SDK o cuenta de Firebase, multi-tenancy,
+versión local-first con Capacitor y, por ahora, un editor de rutina en la app
+(la rutina se edita en el seed).
+
 ## 4. Datos
 - **DailyPlan**: id, fecha (única por día), cerrado (bool), hora de inicio y
   hora de fin (HH:MM; por defecto 06:30 y 23:30), tareas varias (lista
@@ -43,6 +66,10 @@ Uso personal (Ariel). Un solo usuario, sin multi-tenancy ni roles por ahora.
 - Base de datos: PostgreSQL gestionado en Prisma Postgres, provisionado desde
   el dashboard de Vercel (Storage), plan gratuito — accesible desde PC y
   celular una vez deployado, sin servidor propio que mantener.
+- Push: librería `web-push` con claves VAPID (sin Firebase).
+- Scheduler: Upstash QStash (plan gratuito, 1.000 mensajes al día) con
+  mensajes diferidos, detrás de una interfaz reemplazable.
+- Hash de la contraseña con bcrypt o argon2 (se decide en la spec de 30a).
 
 ## 6. Monetización
 No aplica — herramienta de uso personal.
@@ -65,4 +92,10 @@ simple de "Sin conexión"; no hay lectura ni edición offline.
 Vercel, con Prisma Postgres (provisionado desde el dashboard de Vercel) como
 base de datos — accesible desde PC y celular vía la URL pública una vez
 deployado. La instalación como PWA requiere HTTPS, que la URL de Vercel ya
-provee.
+provee. Plan Hobby de Vercel: su cron (una vez al día) no sirve para avisos
+puntuales, de ahí QStash.
+
+Variables de entorno nuevas (features 30+): `APP_PASSWORD_HASH`,
+`SESSION_SECRET`, `API_READ_TOKEN`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
+`VAPID_SUBJECT`, `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY`,
+`QSTASH_NEXT_SIGNING_KEY` y `APP_BASE_URL`.

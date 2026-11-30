@@ -183,3 +183,115 @@
       *Parcialmente retirada el 2026-11-25 por el fix "Panel de tiempo en la
       PC": la mitad de Ahora (app en vivo, título, minutos de distracción)
       desaparece; el banner de distracción en Hoy se conserva.*
+- [ ] 30. Base técnica: auth, push y scheduler - prerrequisito de las fases
+      siguientes. Un solo usuario; nada fijo en código que deba ser ajuste.
+    - [ ] 30a. Auth de un solo usuario - contraseña única con hash en
+          `APP_PASSWORD_HASH` (script para generarlo), `/login` y cookie de
+          sesión firmada con `SESSION_SECRET` (httpOnly, secure, sameSite=lax,
+          ~30 días), y cerrar sesión. `proxy.ts` protege todas las páginas y
+          API routes, excepto `/login`, `/api/push/deliver`,
+          `/manifest.webmanifest`, `/sw.js`, `/offline.html`, `/icon/*` y
+          `/apple-icon`. Comparación en tiempo constante y bloqueo temporal
+          tras 5 intentos fallidos, guardado en la base. La API de lectura
+          (`/api/v1/fitness/*`, `/api/days`, `/api/arc/stats`) acepta
+          `Authorization: Bearer <API_READ_TOKEN>` para el agente de fitness.
+          Diseño que permita sumar Auth.js después sin reescribir.
+    - [ ] 30b. Web Push - handlers `push` y `notificationclick` en `sw.js`
+          (abre o enfoca la URL del payload), modelo `PushSubscription`,
+          `POST`/`DELETE /api/push/subscribe`, página `/ajustes` con
+          "Activar notificaciones" (el permiso se pide tras un toque) y
+          servicio `sendPush` con `web-push` y VAPID (`urgency: high`, TTL
+          configurable; borra la suscripción si el endpoint responde 404 o 410).
+          Script para generar las claves VAPID. Sin SDK ni cuenta de Firebase.
+    - [ ] 30c. Scheduler de pushes diferidos - interfaz `PushScheduler`
+          (`schedule`, `cancel`) con implementación en Upstash QStash
+          (`Upstash-Not-Before`) y otra para desarrollo local. Tabla
+          `ScheduledPush` (key, sendAt, payload, providerMessageId, status
+          SCHEDULED/SENT/CANCELLED, version). `POST /api/push/deliver`
+          verifica la firma de QStash y solo envía si el registro sigue
+          SCHEDULED con la misma versión. Contador diario con aviso en el log
+          al pasar de 500. Botón "Notificación de prueba en 60 s" en `/ajustes`.
+- [ ] 31. Eficiencia en el gym - una sesión completa se registra solo con taps,
+      y el timer suena o vibra con la pantalla bloqueada (PWA en Android).
+    - [ ] 31a. Catálogo y rutina con parámetros - migración aditiva: en
+          Exercise, categoría, equipo, `restSec`, `loadStep`, `notes`,
+          `progressionSpeed`, `primaryMuscle` y sustitutos; en la rutina del
+          día, `repMin`, `repMax`, `targetRir` y grupo de superserie, con una
+          copia en `SessionExercise` para que las sugerencias sean
+          reproducibles; `FitnessSettings` con descansos por categoría y
+          escalones de carga por equipo. Seed idempotente con categorías,
+          equipos, velocidades y sustitutos de la rutina (un solo número N se
+          siembra como N a N+2).
+    - [ ] 31b. Timer de descanso automático - arranca al marcar ✓ una serie
+          (en superserie, después de A2), con `restTimerEndsAt` y
+          `restTimerVersion` en la sesión. Barra flotante con +30 s, −30 s y
+          Saltar; push programado con la key `rest-timer:<sessionId>`, que se
+          cancela y reprograma con cada cambio. Con la app abierta, vibración y
+          `showNotification` con el mismo `tag`. Sin permiso de push, aviso en
+          la app que explica la limitación. Guarda `restSecActual` en la serie
+          siguiente.
+    - [ ] 31c. Steppers y notas fijas - ±`loadStep` en kg y ±1 en reps, más el
+          input, con áreas táctiles de 48 px o más; notas del ejercicio
+          visibles y editables inline con el auto-guardado existente.
+    - [ ] 31d. Wake Lock en Workout - pantalla encendida mientras haya una
+          sesión IN_PROGRESS; se reactiva con `visibilitychange` y falla en
+          silencio si el navegador no lo soporta.
+- [ ] 32. Motor de progresión (doble progresión) - mismas entradas, misma
+      sugerencia.
+    - [ ] 32a. Reglas puras con tests - UP_WEIGHT, ADD_REP, HOLD, DELOAD_LOAD
+          y STALLED (e1RM con Epley); modificadores FAST/NORMAL/SLOW/PROTECTED;
+          redondeo al `loadStep`. Casos sin historial y sesiones viejas sin RIR.
+          Usa el rango y el RIR de la rutina del día.
+    - [ ] 32b. RIR y sugerencias en Workout - chips 0 · 1 · 2 · 3+ tras la
+          última serie de cada ejercicio (`SetLog.rir`), chip de estado con una
+          línea que explica la sugerencia, inputs prellenados con la sugerencia
+          y la columna "Anterior" sin cambios.
+- [ ] 33. Retorno, estado y codo - precedencia retorno > protegido > estado >
+      progresión normal, cubierta con tests.
+    - [ ] 33a. Lógica pura con tests - modo retorno (80–85 %, 90 % y 100 % del
+          último peso; targetRir +1), ajustes por estado y regla PROTECTED con
+          el dolor de codo, y la precedencia entre ellos.
+    - [ ] 33b. Interfaz en Workout - check de estado opcional al iniciar
+          (sueño, energía, dolor, de 1 a 5), retorno automático tras N días
+          (default 10, en ajustes) o manual, chip "Retorno 1/3" y pregunta de
+          dolor de codo (0–10) al terminar una sesión con ejercicios PROTECTED.
+- [ ] 34. Resumen, control y datos
+    - [ ] 34a. Máquina ocupada - sustitutos con el mismo músculo principal que
+          reemplazan el ejercicio en la sesión (`replacedFromExerciseId`).
+    - [ ] 34b. Calculadora de discos y hora de salida - desglose por lado para
+          BARBELL con barra y discos configurables; hora estimada de salida
+          según los promedios reales, con aviso suave por encima de 75 min
+          (configurable).
+    - [ ] 34c. Resumen post-sesión - duración, series, PRs, volumen frente a
+          la última sesión del mismo día, descanso promedio frente al objetivo
+          y objetivos de la próxima sesión.
+    - [ ] 34d. Detector de deload - sugiere una semana de descarga (3 o más
+          ejercicios STALLED, o estado medio de 2 o menos durante 2 semanas),
+          con un botón para aplicarla a la semana siguiente.
+    - [ ] 34e. API v1 ampliada - campos nuevos en las respuestas,
+          `GET /api/v1/fitness/progression-status` y `docs/fitness-api.md`
+          actualizado.
+- [ ] 35. Notificaciones de bloques del día - reutiliza `PushScheduler` y
+      `sendPush`, sin cron externo.
+    - [ ] 35a. Transiciones puras con tests - un aviso solo cuando cambia la
+          actividad entre bloques seguidos: compara la etiqueta si el bloque la
+          tiene y el texto si no. Cubre días vacíos, la misma actividad seguida,
+          cambios de inicio y fin, e idempotencia.
+    - [ ] 35b. Programación y ajustes - al generar o editar el día, cancela y
+          reprograma los avisos pendientes (key `block:<fecha>:<hora de
+          inicio>`). Antelación configurable (default 5 min, 0 = al empezar),
+          silenciar etiquetas y zona horaria de las notificaciones (default
+          America/Guayaquil; el resto de la app no cambia).
+- [ ] 36. Preparación open source (al final)
+    - [ ] 36a. `.env.example` documentado y script `setup` (SESSION_SECRET,
+          hash de la contraseña, claves VAPID, API_READ_TOKEN).
+    - [ ] 36b. README con instalación en unos 5 minutos (Vercel + Postgres +
+          QStash, o `docker compose up`).
+    - [ ] 36c. Capa de repositorio - interfaces de almacenamiento y de
+          notificaciones, sin cambiar el comportamiento.
+    - [ ] 36d. `docker-compose` oficial (app + Postgres) con un `PushScheduler`
+          interno, sin QStash.
+    - [ ] 36e. Seed de ejemplo genérico, separado del seed personal.
+    - [ ] 36f. Licencia: se elige entre MIT y AGPL antes de añadirla.
+    - [ ] 36g. Opcional: provider de GitHub con Auth.js, restringido a
+          `ALLOWED_EMAIL`.
