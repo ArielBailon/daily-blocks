@@ -298,6 +298,7 @@ checks do not make the Blueprint unusable.
 - Vercel build: `npm run vercel-build` (runs `prisma migrate deploy`, then `next build`; Vercel uses it automatically)
 - Test: `npm test` (Vitest, single run; test files live next to source as `src/**/*.test.ts`)
 - Test watch: `npm run test:watch`
+- Password hash: `npm run auth:hash` (prints an `APP_PASSWORD_HASH` value for a password read from stdin)
 
 Browser testing is also opt-in. Run `/tests browser` or `$tests browser` to add
 or normalize a browser harness and document its exact command as `Browser

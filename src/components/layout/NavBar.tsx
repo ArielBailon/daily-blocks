@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ActivityWatchStatus } from "@/components/activitywatch/ActivityWatchStatus";
 
 const links = [
@@ -14,6 +14,18 @@ const links = [
 
 export function NavBar() {
   const pathname = usePathname();
+  const router = useRouter();
+  if (pathname === "/login") return null;
+
+  async function logout() {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      // Even if the request failed, the login page is the right place to land.
+      router.replace("/login");
+      router.refresh();
+    }
+  }
 
   return (
     <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 border-b border-muted px-4 py-4">
@@ -35,6 +47,13 @@ export function NavBar() {
         );
       })}
       <ActivityWatchStatus />
+      <button
+        type="button"
+        onClick={logout}
+        className="text-foreground/70 hover:text-foreground"
+      >
+        Salir
+      </button>
     </nav>
   );
 }

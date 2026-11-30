@@ -185,7 +185,7 @@
       desaparece; el banner de distracción en Hoy se conserva.*
 - [ ] 30. Base técnica: auth, push y scheduler - prerrequisito de las fases
       siguientes. Un solo usuario; nada fijo en código que deba ser ajuste.
-    - [ ] 30a. Auth de un solo usuario - contraseña única con hash en
+    - [x] 30a. Auth de un solo usuario - contraseña única con hash en
           `APP_PASSWORD_HASH` (script para generarlo), `/login` y cookie de
           sesión firmada con `SESSION_SECRET` (httpOnly, secure, sameSite=lax,
           ~30 días), y cerrar sesión. `proxy.ts` protege todas las páginas y

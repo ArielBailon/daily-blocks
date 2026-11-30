@@ -5,10 +5,18 @@ consultar el progreso desde otra herramienta (por ejemplo, un agente que
 analice los datos).
 
 - Prefijo: `/api/v1/fitness`
-- Solo `GET`. Cualquier otro método responde `405`.
-- Sin autenticación (la app es personal). No se envían cabeceras CORS, así que
-  los navegadores de otros orígenes no pueden leerla; se consume desde un
-  servidor o un cliente HTTP.
+- Solo `GET`.
+- Autenticación: cabecera `Authorization: Bearer <API_READ_TOKEN>` (variable de
+  entorno de la app; si no está definida, el acceso por token está apagado). En
+  el navegador también vale la sesión de `/login`. Sin credenciales válidas
+  responde `401 { "error": "No autorizado" }`. El token solo sirve para `GET`
+  aquí y en `GET /api/days` y `GET /api/arc/stats`; con él no se puede escribir.
+- No se envían cabeceras CORS, así que los navegadores de otros orígenes no
+  pueden leerla; se consume desde un servidor o un cliente HTTP.
+
+```bash
+curl -H "Authorization: Bearer $API_READ_TOKEN" https://<tu-app>/api/v1/fitness/summary
+```
 - Respuestas en JSON. Errores: `{ "error": "mensaje en español" }` con `400`
   (parámetros inválidos), `404` (ejercicio inexistente) o `500`.
 

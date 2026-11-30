@@ -230,6 +230,15 @@ model FitnessGoal {
 // Routine presets that "Generar día" preloads into empty blocks. `blocks` is
 // [{ startTime: "HH:MM", activity, tag }]; times not listed stay empty.
 // Exactly one preset is the default (enforced in code, not in the database).
+// Failed logins per client key (first x-forwarded-for entry). Serverless
+// instances share no memory, so the rate limit lives here. Deleted on success.
+model LoginThrottle {
+  key         String    @id
+  failures    Int       @default(0)
+  windowStart DateTime
+  lockedUntil DateTime?
+}
+
 model RoutinePreset {
   id        Int     @id @default(autoincrement())
   name      String  @unique
