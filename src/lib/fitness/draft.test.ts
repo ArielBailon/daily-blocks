@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   addSet,
+  currentSetIndex,
+  stepReps,
+  stepWeight,
   normalizeSearch,
   parseReps,
   parseWeight,
@@ -92,5 +95,43 @@ describe("normalizeSearch", () => {
   it("ignores accents and case", () => {
     expect(normalizeSearch("  Extensión de TRÍCEPS ")).toBe("extension de triceps");
     expect(normalizeSearch("bíceps")).toBe("biceps");
+  });
+});
+
+describe("steppers", () => {
+  it("steps a typed weight by the load step, with two decimals", () => {
+    expect(stepWeight("52.5", null, 2.5, 1)).toBe("55");
+    expect(stepWeight("20", null, 1.25, 1)).toBe("21.25");
+    expect(stepWeight("62,5", null, 2.5, -1)).toBe("60");
+    expect(stepWeight("0.1", null, 0.2, 1)).toBe("0.3");
+  });
+
+  it("steps an empty weight from the placeholder, else from 0", () => {
+    expect(stepWeight("", 60, 2.5, 1)).toBe("62.5");
+    expect(stepWeight("  ", 60, 5, -1)).toBe("55");
+    expect(stepWeight("", null, 5, 1)).toBe("5");
+  });
+
+  it("clamps the weight to 0..1000", () => {
+    expect(stepWeight("1", null, 2.5, -1)).toBe("0");
+    expect(stepWeight("999", null, 5, 1)).toBe("1000");
+  });
+
+  it("steps reps by one from the typed value or the placeholder", () => {
+    expect(stepReps("8", null, 1)).toBe("9");
+    expect(stepReps("", 10, -1)).toBe("9");
+    expect(stepReps("", null, 1)).toBe("1");
+    expect(stepReps("0", null, -1)).toBe("0");
+    expect(stepReps("1000", null, 1)).toBe("1000");
+  });
+
+  it("picks the current set", () => {
+    const done = { weight: "50", reps: "10", completed: true };
+    const todo = { weight: "", reps: "", completed: false };
+    expect(currentSetIndex([done, todo, todo], null)).toBe(1);
+    expect(currentSetIndex([done, todo, todo], 2)).toBe(2);
+    expect(currentSetIndex([done, todo], 0)).toBe(0);
+    expect(currentSetIndex([done, done], null)).toBeNull();
+    expect(currentSetIndex([done, todo], 7)).toBe(1);
   });
 });

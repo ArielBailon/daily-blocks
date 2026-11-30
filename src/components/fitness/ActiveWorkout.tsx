@@ -24,6 +24,7 @@ const MUSCLE_LABELS = Object.fromEntries(
 function toDraft(e: SessionDto["exercises"][number]): DraftExercise {
   return {
     id: e.id,
+    exerciseId: e.exerciseId,
     name: e.name,
     muscleLabel: e.primaryMuscle ? MUSCLE_LABELS[e.primaryMuscle] : null,
     target: e.target,
@@ -31,6 +32,8 @@ function toDraft(e: SessionDto["exercises"][number]): DraftExercise {
     order: e.order,
     supersetGroup: e.supersetGroup,
     restSec: e.restSec,
+    loadStep: e.loadStep,
+    fixedNotes: e.fixedNotes,
     previous: e.previous,
     sets: e.sets.map(fromServer),
   };
@@ -101,6 +104,14 @@ export function ActiveWorkout({
       prev.map((e) => (e.id === exerciseId ? { ...e, sets } : e))
     );
     queue({ exercises: { [exerciseId]: sets.map(toPayload) } });
+  }
+
+  // Fixed notes belong to the exercise: every card of it shows the same text.
+  function changeNotes(exerciseId: number, notes: string) {
+    setExercises((prev) =>
+      prev.map((e) => (e.exerciseId === exerciseId ? { ...e, fixedNotes: notes } : e))
+    );
+    queue({ exerciseNotes: { [exerciseId]: notes } });
   }
 
   function changeWarmup(next: number[]) {
@@ -234,6 +245,7 @@ export function ActiveWorkout({
               exercise={exercise}
               onSetsChange={(sets) => changeSets(exercise.id, sets)}
               onSetDone={(setNumber) => rest.done(exercise.id, setNumber)}
+              onNotesChange={(notes) => changeNotes(exercise.exerciseId, notes)}
               onRemove={() => removeExercise(exercise.id)}
             />
           ))}

@@ -230,7 +230,7 @@
           `showNotification` con el mismo `tag`. Sin permiso de push, aviso en
           la app que explica la limitación. Guarda `restSecActual` en la serie
           siguiente.
-    - [ ] 31c. Steppers y notas fijas - ±`loadStep` en kg y ±1 en reps, más el
+    - [x] 31c. Steppers y notas fijas - ±`loadStep` en kg y ±1 en reps, más el
           input, con áreas táctiles de 48 px o más; notas del ejercicio
           visibles y editables inline con el auto-guardado existente.
     - [ ] 31d. Wake Lock en Workout - pantalla encendida mientras haya una

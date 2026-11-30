@@ -30,6 +30,15 @@ const checklist = z
   .array(z.number().int().min(0).max(50), "El checklist debe ser una lista")
   .max(50);
 
+// Fixed exercise notes (31c): trimmed, at most 500 characters, "" -> null.
+export const NOTES_MAX = 500;
+const fixedNotes = z
+  .string("Las notas deben ser texto")
+  .trim()
+  .max(NOTES_MAX, `Las notas no pueden superar ${NOTES_MAX} caracteres`)
+  .nullable()
+  .transform((v) => (v === "" ? null : v));
+
 // `sets` replaces the whole set list of that exercise; setNumber is the position + 1.
 export const sessionUpdateInput = z
   .object({
@@ -49,6 +58,10 @@ export const sessionUpdateInput = z
       .max(40)
       .optional(),
     addExercise: z.object({ exerciseId: z.number().int() }).optional(),
+    exerciseNotes: z
+      .array(z.object({ exerciseId: z.number().int(), notes: fixedNotes }))
+      .max(40)
+      .optional(),
     removeExercise: z.object({ id: z.number().int() }).optional(),
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), {

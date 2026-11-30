@@ -70,6 +70,36 @@ export function addSet(sets: DraftSet[]): DraftSet[] {
   return [...sets, { weight: last?.weight ?? "", reps: "", completed: false }];
 }
 
+// Steppers (31c). The same limits as the set validation: 0..1000.
+const STEP_MAX = 1000;
+const clampStep = (n: number) => Math.min(STEP_MAX, Math.max(0, n));
+
+// ± one load step. An empty input steps from the previous session's value of
+// this set (the placeholder), else from 0. Two decimals, no trailing zeros.
+export function stepWeight(
+  raw: string,
+  placeholder: number | null,
+  step: number,
+  direction: 1 | -1
+): string {
+  const base = parseWeight(raw) ?? placeholder ?? 0;
+  return String(clampStep(Math.round((base + direction * step) * 100) / 100));
+}
+
+// ± one rep, with the same base rule as stepWeight.
+export function stepReps(raw: string, placeholder: number | null, direction: 1 | -1): string {
+  const base = parseReps(raw) ?? placeholder ?? 0;
+  return String(clampStep(base + direction));
+}
+
+// The set that shows the steppers: the one the user picked (even if
+// completed), else the first without ✓; null when all are done.
+export function currentSetIndex(sets: DraftSet[], picked: number | null): number | null {
+  if (picked !== null && picked >= 0 && picked < sets.length) return picked;
+  const first = sets.findIndex((s) => !s.completed);
+  return first === -1 ? null : first;
+}
+
 export function removeLastSet(sets: DraftSet[]): DraftSet[] {
   return sets.length > 1 ? sets.slice(0, -1) : sets;
 }

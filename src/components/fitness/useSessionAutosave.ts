@@ -16,6 +16,8 @@ type Pending = {
   cooldownChecked?: number[];
   cardioDone?: boolean;
   exercises?: Record<number, SetPayload[]>;
+  // Fixed notes by exerciseId (31c); null clears them.
+  exerciseNotes?: Record<number, string | null>;
 };
 
 type SaveResponse = { exercises?: SessionDto["exercises"] };
@@ -33,6 +35,12 @@ function toBody(pending: Pending) {
         sets,
       })),
     }),
+    ...(pending.exerciseNotes && {
+      exerciseNotes: Object.entries(pending.exerciseNotes).map(([exerciseId, notes]) => ({
+        exerciseId: Number(exerciseId),
+        notes,
+      })),
+    }),
   };
 }
 
@@ -40,7 +48,13 @@ const isEmpty = (p: Pending) =>
   !p.warmupChecked &&
   !p.cooldownChecked &&
   p.cardioDone === undefined &&
-  !p.exercises;
+  !p.exercises &&
+  !p.exerciseNotes;
+
+function pruneEmpty(p: Pending) {
+  if (Object.keys(p.exercises ?? {}).length === 0) delete p.exercises;
+  if (Object.keys(p.exerciseNotes ?? {}).length === 0) delete p.exerciseNotes;
+}
 
 // Debounced, strictly serialized saves for one workout session: a slow response
 // can never overwrite a newer one, and a failed batch is retried with the next change.
@@ -99,10 +113,9 @@ export function useSessionAutosave(sessionId: number) {
                 ...batch,
                 ...pending.current,
                 exercises: { ...batch.exercises, ...pending.current.exercises },
+                exerciseNotes: { ...batch.exerciseNotes, ...pending.current.exerciseNotes },
               };
-              if (Object.keys(pending.current.exercises ?? {}).length === 0) {
-                delete pending.current.exercises;
-              }
+              pruneEmpty(pending.current);
               ok = false;
               break;
             }
@@ -123,10 +136,9 @@ export function useSessionAutosave(sessionId: number) {
         ...pending.current,
         ...change,
         exercises: { ...pending.current.exercises, ...change.exercises },
+        exerciseNotes: { ...pending.current.exerciseNotes, ...change.exerciseNotes },
       };
-      if (Object.keys(pending.current.exercises ?? {}).length === 0) {
-        delete pending.current.exercises;
-      }
+      pruneEmpty(pending.current);
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => {
         timer.current = null;

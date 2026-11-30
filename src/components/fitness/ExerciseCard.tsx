@@ -3,21 +3,33 @@
 import { useState } from "react";
 import {
   addSet,
+  currentSetIndex,
   removeLastSet,
+  stepReps,
+  stepWeight,
   toggleComplete,
   type DraftSet,
 } from "@/lib/fitness/draft";
 import { formatSet } from "@/lib/fitness/format";
 import type { PreviousSet } from "@/lib/fitness/sessions";
+import { NOTES_MAX } from "@/lib/validation/fitness";
 
 const GRID = "grid grid-cols-[1.75rem_1fr_4.5rem_4rem_2.75rem] items-center gap-2";
 const INPUT_CLASS =
   "h-11 w-full rounded-lg border border-muted bg-background px-2 text-center tabular-nums outline-none placeholder:text-foreground/30 focus:border-accent";
+const STEP_INPUT_CLASS =
+  "h-12 min-w-0 flex-1 rounded-lg border border-muted bg-background px-1 text-center text-lg tabular-nums outline-none placeholder:text-foreground/30 focus:border-accent";
+// Steppers: at least 48 × 48 px touch targets.
+const STEP_BUTTON =
+  "flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-muted text-xl font-semibold transition-colors hover:border-accent active:bg-accent/20";
 const SECONDARY_BUTTON =
   "min-h-11 rounded-lg border border-muted px-4 text-sm transition-colors hover:border-accent";
+const LINK_BUTTON =
+  "min-h-11 px-1 text-sm text-foreground/60 underline underline-offset-4 hover:text-foreground";
 
 export type DraftExercise = {
   id: number;
+  exerciseId: number;
   name: string;
   muscleLabel: string | null;
   target: string;
@@ -26,26 +38,128 @@ export type DraftExercise = {
   order: number;
   supersetGroup: string | null;
   restSec: number;
+  // Steppers and fixed notes (31c).
+  loadStep: number | null;
+  fixedNotes: string | null;
   previous: PreviousSet[];
   sets: DraftSet[];
 };
+
+function CheckButton({
+  label,
+  checked,
+  onClick,
+}: {
+  label: string;
+  checked: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={onClick}
+      className={`flex h-11 w-11 items-center justify-center rounded-lg border text-lg ${
+        checked
+          ? "border-status-green bg-status-green text-accent-foreground"
+          : "border-muted text-foreground/30"
+      }`}
+    >
+      ✓
+    </button>
+  );
+}
+
+function FixedNotes({
+  inputId,
+  exerciseName,
+  notes,
+  onChange,
+}: {
+  inputId: string;
+  exerciseName: string;
+  notes: string | null;
+  onChange: (notes: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const text = notes?.trim() ?? "";
+
+  if (editing) {
+    const id = inputId;
+    return (
+      <div className="flex flex-col gap-2">
+        <label htmlFor={id} className="text-xs uppercase tracking-wide text-foreground/60">
+          Notas fijas de {exerciseName}
+        </label>
+        <textarea
+          id={id}
+          autoFocus
+          rows={2}
+          maxLength={NOTES_MAX}
+          value={notes ?? ""}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setEditing(false);
+          }}
+          placeholder="Asiento, agarre, placa…"
+          className="w-full rounded-lg border border-muted bg-background px-3 py-2 text-sm outline-none focus:border-accent"
+        />
+        <button type="button" onClick={() => setEditing(false)} className={`${SECONDARY_BUTTON} self-start`}>
+          Listo
+        </button>
+      </div>
+    );
+  }
+
+  if (!text) {
+    return (
+      <button type="button" onClick={() => setEditing(true)} className={`${LINK_BUTTON} self-start`}>
+        + Nota fija
+      </button>
+    );
+  }
+
+  return (
+    <div className="flex items-start gap-2 text-sm">
+      <p className="min-w-0 flex-1 whitespace-pre-line text-foreground/80">
+        <span className="mr-1 text-xs uppercase tracking-wide text-foreground/50">Notas</span>
+        {text}
+      </p>
+      <button
+        type="button"
+        onClick={() => setEditing(true)}
+        aria-label={`Editar notas fijas de ${exerciseName}`}
+        className={`${LINK_BUTTON} shrink-0`}
+      >
+        Editar
+      </button>
+    </div>
+  );
+}
 
 export function ExerciseCard({
   exercise,
   onSetsChange,
   onSetDone,
+  onNotesChange,
   onRemove,
 }: {
   exercise: DraftExercise;
   onSetsChange: (sets: DraftSet[]) => void;
   // A set went from not completed to completed (starts the rest timer).
   onSetDone: (setNumber: number) => void;
+  onNotesChange: (notes: string) => void;
   onRemove: () => void;
 }) {
   const [hint, setHint] = useState<{ index: number; text: string } | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
-  const { sets, previous } = exercise;
+  // The set the user touched last; null = first set without ✓.
+  const [picked, setPicked] = useState<number | null>(null);
+  const { sets, previous, loadStep } = exercise;
   const done = sets.filter((s) => s.completed).length;
+  const current = currentSetIndex(sets, picked);
 
   function update(index: number, patch: Partial<DraftSet>) {
     setHint(null);
@@ -56,7 +170,15 @@ export function ExerciseCard({
     const { set, error } = toggleComplete(sets[index], index + 1, previous);
     setHint(error ? { index, text: error } : null);
     onSetsChange(sets.map((s, i) => (i === index ? set : s)));
-    if (!sets[index].completed && set.completed) onSetDone(index + 1);
+    if (!sets[index].completed && set.completed) {
+      setPicked(null);
+      onSetDone(index + 1);
+    }
+  }
+
+  function removeLast() {
+    if (picked !== null && picked >= sets.length - 1) setPicked(null);
+    onSetsChange(removeLastSet(sets));
   }
 
   return (
@@ -83,6 +205,13 @@ export function ExerciseCard({
         </span>
       </header>
 
+      <FixedNotes
+        inputId={`fixed-notes-${exercise.id}`}
+        exerciseName={exercise.name}
+        notes={exercise.fixedNotes}
+        onChange={onNotesChange}
+      />
+
       <div className="flex flex-col gap-2">
         <div
           className={`${GRID} text-xs uppercase tracking-wide text-foreground/50`}
@@ -96,54 +225,126 @@ export function ExerciseCard({
 
         {sets.map((set, i) => {
           const prev = previous.find((p) => p.setNumber === i + 1);
+          const label = `${exercise.name} serie ${i + 1}`;
+          const kgInput = (className: string) => (
+            <input
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              aria-label={`${label} kg`}
+              placeholder={prev ? String(prev.weightKg) : ""}
+              value={set.weight}
+              onFocus={() => setPicked(i)}
+              onChange={(e) => update(i, { weight: e.target.value })}
+              className={className}
+            />
+          );
+          const repsInput = (className: string) => (
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              aria-label={`${label} repeticiones`}
+              placeholder={prev ? String(prev.reps) : ""}
+              value={set.reps}
+              onFocus={() => setPicked(i)}
+              onChange={(e) => update(i, { reps: e.target.value })}
+              className={className}
+            />
+          );
+          const setNumber = (
+            <button
+              type="button"
+              onClick={() => setPicked(i)}
+              aria-label={`Editar ${label}`}
+              className="h-11 text-center tabular-nums text-foreground/70"
+            >
+              {i + 1}
+            </button>
+          );
+          const check = (
+            <CheckButton label={`${label} completada`} checked={set.completed} onClick={() => toggle(i)} />
+          );
+
           return (
             <div key={i} className="flex flex-col gap-1">
-              <div
-                className={`${GRID} rounded-lg ${
-                  set.completed ? "bg-status-green/20" : ""
-                }`}
-              >
-                <span className="text-center tabular-nums text-foreground/70">
-                  {i + 1}
-                </span>
-                <span className="truncate text-sm tabular-nums text-foreground/60">
-                  {prev ? formatSet(prev.weightKg, prev.reps) : "—"}
-                </span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  aria-label={`${exercise.name} serie ${i + 1} kg`}
-                  placeholder={prev ? String(prev.weightKg) : ""}
-                  value={set.weight}
-                  onChange={(e) => update(i, { weight: e.target.value })}
-                  className={INPUT_CLASS}
-                />
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  aria-label={`${exercise.name} serie ${i + 1} repeticiones`}
-                  placeholder={prev ? String(prev.reps) : ""}
-                  value={set.reps}
-                  onChange={(e) => update(i, { reps: e.target.value })}
-                  className={INPUT_CLASS}
-                />
-                <button
-                  type="button"
-                  role="checkbox"
-                  aria-checked={set.completed}
-                  aria-label={`${exercise.name} serie ${i + 1} completada`}
-                  onClick={() => toggle(i)}
-                  className={`flex h-11 w-11 items-center justify-center rounded-lg border text-lg ${
-                    set.completed
-                      ? "border-status-green bg-status-green text-accent-foreground"
-                      : "border-muted text-foreground/30"
+              {i === current ? (
+                <div
+                  className={`flex flex-col gap-2 rounded-lg p-1 ring-1 ring-accent/40 ${
+                    set.completed ? "bg-status-green/20" : "bg-accent/5"
                   }`}
                 >
-                  ✓
-                </button>
-              </div>
+                  <div className="grid grid-cols-[1.75rem_1fr_2.75rem] items-center gap-2">
+                    {setNumber}
+                    <span className="truncate text-sm tabular-nums text-foreground/60">
+                      Anterior: {prev ? formatSet(prev.weightKg, prev.reps) : "—"}
+                    </span>
+                    {check}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-1">
+                      {loadStep !== null && (
+                        <button
+                          type="button"
+                          aria-label={`${label}: menos ${loadStep} kg`}
+                          onClick={() =>
+                            update(i, { weight: stepWeight(set.weight, prev?.weightKg ?? null, loadStep, -1) })
+                          }
+                          className={STEP_BUTTON}
+                        >
+                          −
+                        </button>
+                      )}
+                      {kgInput(STEP_INPUT_CLASS)}
+                      {loadStep !== null && (
+                        <button
+                          type="button"
+                          aria-label={`${label}: más ${loadStep} kg`}
+                          onClick={() =>
+                            update(i, { weight: stepWeight(set.weight, prev?.weightKg ?? null, loadStep, 1) })
+                          }
+                          className={STEP_BUTTON}
+                        >
+                          +
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex min-w-0 flex-1 items-center gap-1">
+                      <button
+                        type="button"
+                        aria-label={`${label}: menos 1 repetición`}
+                        onClick={() => update(i, { reps: stepReps(set.reps, prev?.reps ?? null, -1) })}
+                        className={STEP_BUTTON}
+                      >
+                        −
+                      </button>
+                      {repsInput(STEP_INPUT_CLASS)}
+                      <button
+                        type="button"
+                        aria-label={`${label}: más 1 repetición`}
+                        onClick={() => update(i, { reps: stepReps(set.reps, prev?.reps ?? null, 1) })}
+                        className={STEP_BUTTON}
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div
+                  className={`${GRID} rounded-lg ${
+                    set.completed ? "bg-status-green/20" : ""
+                  }`}
+                >
+                  {setNumber}
+                  <span className="truncate text-sm tabular-nums text-foreground/60">
+                    {prev ? formatSet(prev.weightKg, prev.reps) : "—"}
+                  </span>
+                  {kgInput(INPUT_CLASS)}
+                  {repsInput(INPUT_CLASS)}
+                  {check}
+                </div>
+              )}
               {hint?.index === i && (
                 <p role="alert" className="pl-9 text-xs text-status-red">
                   {hint.text}
@@ -165,7 +366,7 @@ export function ExerciseCard({
         <button
           type="button"
           disabled={sets.length <= 1}
-          onClick={() => onSetsChange(removeLastSet(sets))}
+          onClick={removeLast}
           aria-label="Quitar la última serie"
           className={`${SECONDARY_BUTTON} disabled:opacity-40`}
         >

@@ -3,7 +3,7 @@ import { parseDateKey, toDateKey } from "@/lib/date";
 import { prisma } from "@/lib/prisma";
 import type { z } from "zod";
 import type { sessionUpdateInput } from "@/lib/validation/fitness";
-import { restSecFor, sessionParamsFromExercise, sessionParamsFromRoutine } from "./params";
+import { loadStepFor, restSecFor, sessionParamsFromExercise, sessionParamsFromRoutine } from "./params";
 import type { RestError, RestPlan, RestState, RestTimerDto } from "./rest-timer";
 import { getFitnessSettings } from "./settings";
 import { detectPR, type LoggedSet } from "./records";
@@ -74,6 +74,9 @@ export type SessionDto = {
     // Rest after a ✓ (exercise override, else category default) and superset group.
     restSec: number;
     supersetGroup: string | null;
+    // Steppers and fixed notes (31c): kg step (null = no kg steppers) and Exercise.notes.
+    loadStep: number | null;
+    fixedNotes: string | null;
     isPR: boolean;
     bestWeight: number | null;
     bestReps: number | null;
@@ -156,6 +159,11 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
       note: e.note,
       restSec: restSecFor(e.exercise, settings),
       supersetGroup: e.supersetGroup,
+      loadStep: loadStepFor(
+        { loadStep: num(e.exercise.loadStep), equipment: e.exercise.equipment },
+        settings
+      ),
+      fixedNotes: e.exercise.notes,
       isPR: e.isPR,
       bestWeight: num(e.bestWeight),
       bestReps: e.bestReps,
@@ -258,6 +266,25 @@ export async function updateDraft(
     });
     if (!session) return { ok: false, reason: "not-found" };
     if (session.status !== "IN_PROGRESS") return { ok: false, reason: "closed" };
+
+    // Fixed notes belong to the Exercise, so only exercises of this session may
+    // be edited. Checked before any write so a bad request changes nothing.
+    if (input.exerciseNotes) {
+      const inSession = new Set(
+        (
+          await tx.sessionExercise.findMany({
+            where: { sessionId: id },
+            select: { exerciseId: true },
+          })
+        ).map((e) => e.exerciseId)
+      );
+      if (input.exerciseNotes.some((n) => !inSession.has(n.exerciseId))) {
+        return { ok: false, reason: "invalid" };
+      }
+      for (const { exerciseId, notes } of input.exerciseNotes) {
+        await tx.exercise.update({ where: { id: exerciseId }, data: { notes } });
+      }
+    }
 
     if (
       input.warmupChecked ||
