@@ -204,18 +204,24 @@ model RoutineDayMobility {
 }
 
 model WorkoutSession {
-  id              Int           @id @default(autoincrement())
-  routineDayId    Int?
-  routineDay      RoutineDay?   @relation(fields: [routineDayId], references: [id], onDelete: SetNull)
-  name            String
-  date            DateTime      @db.Date
-  status          SessionStatus @default(IN_PROGRESS)
-  startedAt       DateTime      @default(now())
-  finishedAt      DateTime?
-  durationMin     Int?
-  warmupChecked   Int[]         @default([])
-  cooldownChecked Int[]         @default([])
-  cardioDone      Boolean       @default(false)
+  id                 Int           @id @default(autoincrement())
+  routineDayId       Int?
+  routineDay         RoutineDay?   @relation(fields: [routineDayId], references: [id], onDelete: SetNull)
+  name               String
+  date               DateTime      @db.Date
+  status             SessionStatus @default(IN_PROGRESS)
+  startedAt          DateTime      @default(now())
+  finishedAt         DateTime?
+  durationMin        Int?
+  warmupChecked      Int[]         @default([])
+  cooldownChecked    Int[]         @default([])
+  cardioDone         Boolean       @default(false)
+  // Rest timer (31b), server-authoritative timestamps. startedAt is the ✓ that
+  // started the current rest (measures restSecActual); endsAt null = no timer;
+  // version +1 on every change so stale responses and pushes are ignored.
+  restTimerStartedAt DateTime?
+  restTimerEndsAt    DateTime?
+  restTimerVersion   Int           @default(0)
 
   exercises SessionExercise[]
 
@@ -259,6 +265,8 @@ model SetLog {
   reps              Int?
   completed         Boolean         @default(false)
   completedAt       DateTime?
+  // Seconds from the ✓ that started the rest to this set's ✓ (31b).
+  restSecActual     Int?
 
   @@unique([sessionExerciseId, setNumber])
 }

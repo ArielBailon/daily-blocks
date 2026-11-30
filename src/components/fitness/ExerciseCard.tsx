@@ -22,6 +22,10 @@ export type DraftExercise = {
   muscleLabel: string | null;
   target: string;
   note: string | null;
+  // Rest timer inputs (31b): session order, superset group, resolved rest.
+  order: number;
+  supersetGroup: string | null;
+  restSec: number;
   previous: PreviousSet[];
   sets: DraftSet[];
 };
@@ -29,10 +33,13 @@ export type DraftExercise = {
 export function ExerciseCard({
   exercise,
   onSetsChange,
+  onSetDone,
   onRemove,
 }: {
   exercise: DraftExercise;
   onSetsChange: (sets: DraftSet[]) => void;
+  // A set went from not completed to completed (starts the rest timer).
+  onSetDone: (setNumber: number) => void;
   onRemove: () => void;
 }) {
   const [hint, setHint] = useState<{ index: number; text: string } | null>(null);
@@ -49,6 +56,7 @@ export function ExerciseCard({
     const { set, error } = toggleComplete(sets[index], index + 1, previous);
     setHint(error ? { index, text: error } : null);
     onSetsChange(sets.map((s, i) => (i === index ? set : s)));
+    if (!sets[index].completed && set.completed) onSetDone(index + 1);
   }
 
   return (

@@ -222,7 +222,7 @@
           escalones de carga por equipo. Seed idempotente con categorías,
           equipos, velocidades y sustitutos de la rutina (un solo número N se
           siembra como N a N+2).
-    - [ ] 31b. Timer de descanso automático - arranca al marcar ✓ una serie
+    - [x] 31b. Timer de descanso automático - arranca al marcar ✓ una serie
           (en superserie, después de A2), con `restTimerEndsAt` y
           `restTimerVersion` en la sesión. Barra flotante con +30 s, −30 s y
           Saltar; push programado con la key `rest-timer:<sessionId>`, que se

@@ -3,7 +3,9 @@ import { parseDateKey, toDateKey } from "@/lib/date";
 import { prisma } from "@/lib/prisma";
 import type { z } from "zod";
 import type { sessionUpdateInput } from "@/lib/validation/fitness";
-import { sessionParamsFromExercise, sessionParamsFromRoutine } from "./params";
+import { restSecFor, sessionParamsFromExercise, sessionParamsFromRoutine } from "./params";
+import type { RestError, RestPlan, RestState, RestTimerDto } from "./rest-timer";
+import { getFitnessSettings } from "./settings";
 import { detectPR, type LoggedSet } from "./records";
 import type { MuscleKey, MuscleMap } from "./seed-data";
 import { localDateKey } from "./week";
@@ -12,6 +14,12 @@ const EXTRA_EXERCISE_TARGET = "3 series · RIR 1–2";
 const EXTRA_EXERCISE_SETS = 3;
 // The database is remote, so the default 5 s interactive transaction limit is tight.
 const TX_OPTIONS = { timeout: 15_000 };
+// Finishing or discarding ends any rest; the caller cancels its push.
+const CLEAR_REST_TIMER = {
+  restTimerStartedAt: null,
+  restTimerEndsAt: null,
+  restTimerVersion: { increment: 1 },
+};
 
 const sessionInclude = {
   routineDay: {
@@ -52,6 +60,8 @@ export type SessionDto = {
   warmupChecked: number[];
   cooldownChecked: number[];
   cardioDone: boolean;
+  // Active rest (31b); null when none.
+  restTimer: RestTimerDto;
   exercises: {
     id: number;
     exerciseId: number;
@@ -61,6 +71,9 @@ export type SessionDto = {
     order: number;
     target: string;
     note: string | null;
+    // Rest after a ✓ (exercise override, else category default) and superset group.
+    restSec: number;
+    supersetGroup: string | null;
     isPR: boolean;
     bestWeight: number | null;
     bestReps: number | null;
@@ -108,9 +121,11 @@ async function loadPrevious(
 }
 
 async function toDto(row: SessionRow): Promise<SessionDto> {
-  const previous = await Promise.all(
-    row.exercises.map((e) => loadPrevious(row.id, e.exerciseId))
-  );
+  const [previous, settings] = await Promise.all([
+    Promise.all(row.exercises.map((e) => loadPrevious(row.id, e.exerciseId))),
+    getFitnessSettings(),
+  ]);
+  const now = new Date();
   const mobility = row.routineDay?.mobility ?? [];
   return {
     id: row.id,
@@ -126,6 +141,10 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
     warmupChecked: row.warmupChecked,
     cooldownChecked: row.cooldownChecked,
     cardioDone: row.cardioDone,
+    restTimer:
+      row.restTimerEndsAt && row.restTimerEndsAt > now
+        ? { endsAt: row.restTimerEndsAt.toISOString(), version: row.restTimerVersion }
+        : null,
     exercises: row.exercises.map((e, i) => ({
       id: e.id,
       exerciseId: e.exerciseId,
@@ -135,6 +154,8 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
       order: e.order,
       target: e.target,
       note: e.note,
+      restSec: restSecFor(e.exercise, settings),
+      supersetGroup: e.supersetGroup,
       isPR: e.isPR,
       bestWeight: num(e.bestWeight),
       bestReps: e.bestReps,
@@ -298,11 +319,9 @@ export async function updateDraft(
 
       const existing = await tx.setLog.findMany({
         where: { sessionExerciseId: entry.id },
-        select: { setNumber: true, completedAt: true },
+        select: { setNumber: true, completedAt: true, restSecActual: true },
       });
-      const completedAtBySet = new Map(
-        existing.map((s) => [s.setNumber, s.completedAt])
-      );
+      const existingBySet = new Map(existing.map((s) => [s.setNumber, s]));
 
       await tx.setLog.deleteMany({ where: { sessionExerciseId: entry.id } });
       await tx.setLog.createMany({
@@ -313,7 +332,11 @@ export async function updateDraft(
           reps: set.reps,
           completed: set.completed,
           completedAt: set.completed
-            ? (completedAtBySet.get(i + 1) ?? new Date())
+            ? (existingBySet.get(i + 1)?.completedAt ?? new Date())
+            : null,
+          // Written by the rest timer's "done" op; kept only while completed.
+          restSecActual: set.completed
+            ? (existingBySet.get(i + 1)?.restSecActual ?? null)
             : null,
         })),
       });
@@ -388,6 +411,7 @@ export async function finishSession(id: number): Promise<FinishResult> {
       data: {
         status: "COMPLETED",
         finishedAt: now,
+        ...CLEAR_REST_TIMER,
         durationMin: Math.max(
           1,
           Math.round((now.getTime() - session.startedAt.getTime()) / 60_000)
@@ -403,7 +427,7 @@ export async function discardSession(
 ): Promise<"ok" | "not-found" | "closed"> {
   const { count } = await prisma.workoutSession.updateMany({
     where: { id, status: "IN_PROGRESS" },
-    data: { status: "DISCARDED" },
+    data: { status: "DISCARDED", ...CLEAR_REST_TIMER },
   });
   if (count > 0) return "ok";
   const exists = await prisma.workoutSession.findUnique({
@@ -411,4 +435,66 @@ export async function discardSession(
     select: { id: true },
   });
   return exists ? "closed" : "not-found";
+}
+
+// Reads the rest state, applies the plan and writes it in one transaction. The
+// row lock serializes concurrent ops on the same session (two quick ✓ taps).
+export async function applyRestOp(
+  sessionId: number,
+  plan: (state: RestState) => RestPlan | RestError
+): Promise<{ plan: RestPlan; version: number } | RestError> {
+  const settings = await getFitnessSettings();
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT 1 FROM "WorkoutSession" WHERE id = ${sessionId} FOR UPDATE`;
+    const session = await tx.workoutSession.findUnique({
+      where: { id: sessionId },
+      select: {
+        status: true,
+        restTimerStartedAt: true,
+        restTimerEndsAt: true,
+        exercises: {
+          select: {
+            id: true,
+            order: true,
+            supersetGroup: true,
+            exercise: { select: { restSec: true, category: true } },
+          },
+        },
+      },
+    });
+    if (!session) return "not-found";
+
+    const result = plan({
+      status: session.status,
+      startedAt: session.restTimerStartedAt,
+      endsAt: session.restTimerEndsAt,
+      exercises: session.exercises.map((e) => ({
+        id: e.id,
+        order: e.order,
+        supersetGroup: e.supersetGroup,
+        restSec: restSecFor(e.exercise, settings),
+      })),
+    });
+    if (typeof result === "string") return result;
+
+    const { restTimerVersion } = await tx.workoutSession.update({
+      where: { id: sessionId },
+      data: {
+        restTimerStartedAt: result.startedAt,
+        restTimerEndsAt: result.endsAt,
+        restTimerVersion: { increment: 1 },
+      },
+      select: { restTimerVersion: true },
+    });
+    if (result.actual) {
+      const { sessionExerciseId, setNumber, restSec } = result.actual;
+      // Upsert: the ✓ can arrive before the autosave that creates a new set's row.
+      await tx.setLog.upsert({
+        where: { sessionExerciseId_setNumber: { sessionExerciseId, setNumber } },
+        create: { sessionExerciseId, setNumber, restSecActual: restSec },
+        update: { restSecActual: restSec },
+      });
+    }
+    return { plan: result, version: restTimerVersion };
+  }, TX_OPTIONS);
 }

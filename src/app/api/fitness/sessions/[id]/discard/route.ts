@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { jsonError, parseId } from "@/lib/fitness/http";
+import { cancelRestPush } from "@/lib/fitness/rest-push";
 import { discardSession, loadSessionDto } from "@/lib/fitness/sessions";
 
 export async function POST(
@@ -15,6 +16,8 @@ export async function POST(
     if (result === "closed") {
       return jsonError("Esta sesión ya no está en curso.", 409);
     }
+    // The timer was cleared with the session; its push must not ring.
+    await cancelRestPush(id);
     return NextResponse.json(await loadSessionDto(id));
   } catch {
     return jsonError("Error al descartar la sesión", 500);

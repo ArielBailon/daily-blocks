@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   fromServer,
   toPayload,
@@ -13,6 +13,8 @@ import type { SessionDto } from "@/lib/fitness/sessions";
 import { AddExerciseSheet, type CatalogExercise } from "./AddExerciseSheet";
 import { Checklist } from "./Checklist";
 import { ExerciseCard, type DraftExercise } from "./ExerciseCard";
+import { RestTimerBar } from "./RestTimerBar";
+import { useRestTimer } from "./useRestTimer";
 import { useSessionAutosave } from "./useSessionAutosave";
 
 const MUSCLE_LABELS = Object.fromEntries(
@@ -26,6 +28,9 @@ function toDraft(e: SessionDto["exercises"][number]): DraftExercise {
     muscleLabel: e.primaryMuscle ? MUSCLE_LABELS[e.primaryMuscle] : null,
     target: e.target,
     note: e.note,
+    order: e.order,
+    supersetGroup: e.supersetGroup,
+    restSec: e.restSec,
     previous: e.previous,
     sets: e.sets.map(fromServer),
   };
@@ -76,6 +81,17 @@ export function ActiveWorkout({
   const [actionError, setActionError] = useState<string | null>(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [working, setWorking] = useState(false);
+
+  const restExercises = useMemo(
+    () =>
+      exercises.map(({ id, order, supersetGroup, restSec }) => ({ id, order, supersetGroup, restSec })),
+    [exercises]
+  );
+  const rest = useRestTimer({
+    sessionId: initial.id,
+    initial: initial.restTimer,
+    exercises: restExercises,
+  });
 
   const allSets = exercises.flatMap((e) => e.sets);
   const doneSets = allSets.filter((s) => s.completed).length;
@@ -191,6 +207,10 @@ export function ActiveWorkout({
             <p role="alert" className="mt-1 text-xs text-status-red">
               {autosave.error}
             </p>
+          ) : rest.syncError && !rest.active ? (
+            <p role="alert" className="mt-1 text-xs text-status-red">
+              {rest.syncError}
+            </p>
           ) : (
             <p aria-live="polite" className="mt-1 h-4 text-xs text-foreground/40">
               {autosave.status === "saving" ? "Guardando…" : ""}
@@ -199,7 +219,7 @@ export function ActiveWorkout({
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col px-4 py-6 sm:px-6">
+      <main className={`flex flex-1 flex-col px-4 py-6 sm:px-6 ${rest.active ? "pb-44" : ""}`}>
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
           <Checklist
             title="Calentamiento"
@@ -213,6 +233,7 @@ export function ActiveWorkout({
               key={exercise.id}
               exercise={exercise}
               onSetsChange={(sets) => changeSets(exercise.id, sets)}
+              onSetDone={(setNumber) => rest.done(exercise.id, setNumber)}
               onRemove={() => removeExercise(exercise.id)}
             />
           ))}
@@ -309,6 +330,16 @@ export function ActiveWorkout({
           </section>
         </div>
       </main>
+
+      {rest.active && (
+        <RestTimerBar
+          remainingMs={rest.remainingMs}
+          pushOff={rest.pushOff}
+          syncError={rest.syncError}
+          onAdjust={rest.adjust}
+          onSkip={rest.skip}
+        />
+      )}
 
       <AddExerciseSheet
         open={sheetOpen}

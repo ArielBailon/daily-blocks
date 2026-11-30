@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { jsonError, parseId } from "@/lib/fitness/http";
+import { cancelRestPush } from "@/lib/fitness/rest-push";
 import { finishSession, loadSessionDto } from "@/lib/fitness/sessions";
 
 export async function POST(
@@ -20,6 +21,8 @@ export async function POST(
       }
       return jsonError("Completa al menos una serie para terminar", 400);
     }
+    // The timer was cleared with the session; its push must not ring.
+    await cancelRestPush(id);
     return NextResponse.json(await loadSessionDto(id));
   } catch {
     return jsonError("Error al terminar la sesión", 500);

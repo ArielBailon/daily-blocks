@@ -55,6 +55,28 @@ export const sessionUpdateInput = z
     message: "No hay cambios que guardar",
   });
 
+// Rest timer (31b) operations.
+export const restTimerInput = z.discriminatedUnion(
+  "op",
+  [
+    z.object({
+      op: z.literal("done"),
+      sessionExerciseId: z.number("Ejercicio inválido").int("Ejercicio inválido"),
+      setNumber: z
+        .number("Serie inválida")
+        .int("Serie inválida")
+        .min(1, "Serie inválida")
+        .max(30, "Serie inválida"),
+    }),
+    z.object({
+      op: z.literal("adjust"),
+      deltaSec: z.union([z.literal(30), z.literal(-30)], "El ajuste debe ser de 30 o -30 s"),
+    }),
+    z.object({ op: z.literal("skip") }),
+  ],
+  "Operación de descanso inválida"
+);
+
 export const bodyWeightInput = z.object({
   date: dateKey.optional(),
   kg: z
