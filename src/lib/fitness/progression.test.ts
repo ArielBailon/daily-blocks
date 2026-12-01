@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { suggestProgression, type HistorySession, type ProgressionParams } from "./progression";
+import { progressionInputs, suggestProgression, type HistorySession, type ProgressionParams } from "./progression";
 
 const P = (over: Partial<ProgressionParams> = {}): ProgressionParams => ({
   repMin: 8,
@@ -236,5 +236,57 @@ describe("suggestProgression - modifiers and STALLED", () => {
     expect(suggestProgression(P(), [sess(60, [9, 8, 7]), sess(60, [8, 7, 7])]).reason).toBe(
       "Dos sesiones por debajo de 8 reps con 60 kg: baja a 52.5 kg y vuelve a 8 reps.",
     );
+  });
+});
+
+describe("progressionInputs", () => {
+  const exercise = { repMin: 6, repMax: 10, targetRir: 1, progressionSpeed: "SLOW" as const };
+
+  it("maps rows to engine inputs", () => {
+    const out = progressionInputs({
+      session: { repMin: 8, repMax: 12, targetRir: 2 },
+      exercise,
+      loadStep: 2.5,
+      plannedSets: 4,
+      history: [
+        {
+          sets: [
+            { weightKg: null, reps: 10, completed: true, rir: 2 },
+            { weightKg: 60, reps: 0, completed: true, rir: null },
+            { weightKg: 60, reps: 9, completed: false, rir: null },
+            { weightKg: 60, reps: null, completed: true, rir: null },
+            { weightKg: 60, reps: 8, completed: true, rir: null },
+          ],
+        },
+      ],
+    });
+    expect(out.params).toEqual({
+      repMin: 8,
+      repMax: 12,
+      targetRir: 2,
+      loadStep: 2.5,
+      speed: "SLOW",
+      plannedSets: 4,
+    });
+    expect(out.history).toEqual([
+      {
+        sets: [
+          { weightKg: 0, reps: 10, rir: 2 },
+          { weightKg: 60, reps: 8, rir: null },
+        ],
+      },
+    ]);
+  });
+
+  it("falls back per field to the exercise defaults", () => {
+    const out = progressionInputs({
+      session: { repMin: null, repMax: 15, targetRir: null },
+      exercise,
+      loadStep: null,
+      plannedSets: 3,
+      history: [],
+    });
+    expect([out.params.repMin, out.params.repMax, out.params.targetRir]).toEqual([6, 15, 1]);
+    expect(out.params.plannedSets).toBe(3);
   });
 });

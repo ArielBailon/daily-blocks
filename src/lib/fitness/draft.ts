@@ -1,4 +1,5 @@
-export type DraftSet = { weight: string; reps: string; completed: boolean };
+// rir (32b): reps in reserve after the set, 0..3 (3 = "3+"); null = not recorded.
+export type DraftSet = { weight: string; reps: string; completed: boolean; rir: number | null };
 
 export type PreviousSetLike = {
   setNumber: number;
@@ -25,6 +26,7 @@ export function toPayload(set: DraftSet) {
     weightKg: parseWeight(set.weight),
     reps: parseReps(set.reps),
     completed: set.completed,
+    rir: set.completed ? set.rir : null,
   };
 }
 
@@ -32,11 +34,13 @@ export function fromServer(set: {
   weightKg: number | null;
   reps: number | null;
   completed: boolean;
+  rir: number | null;
 }): DraftSet {
   return {
     weight: set.weightKg === null ? "" : String(set.weightKg),
     reps: set.reps === null ? "" : String(set.reps),
     completed: set.completed,
+    rir: set.rir,
   };
 }
 
@@ -46,7 +50,7 @@ export function toggleComplete(
   setNumber: number,
   previous: PreviousSetLike[]
 ): { set: DraftSet; error: string | null } {
-  if (set.completed) return { set: { ...set, completed: false }, error: null };
+  if (set.completed) return { set: { ...set, completed: false, rir: null }, error: null };
 
   const prev = previous.find((p) => p.setNumber === setNumber);
   const next = {
@@ -67,7 +71,35 @@ export function toggleComplete(
 // A new set copies the weight of the last one, not its reps.
 export function addSet(sets: DraftSet[]): DraftSet[] {
   const last = sets[sets.length - 1];
-  return [...sets, { weight: last?.weight ?? "", reps: "", completed: false }];
+  return [...sets, { weight: last?.weight ?? "", reps: "", completed: false, rir: null }];
+}
+
+// RIR chips (32b) appear once the last set of the list is completed.
+export function showRirChips(sets: DraftSet[]): boolean {
+  return sets.length > 0 && sets[sets.length - 1].completed;
+}
+
+// Tapping the selected chip clears it; any other chip selects it.
+export function setLastRir(sets: DraftSet[], rir: number): DraftSet[] {
+  if (!showRirChips(sets)) return sets;
+  const last = sets.length - 1;
+  return sets.map((s, i) => (i === last ? { ...s, rir: s.rir === rir ? null : rir } : s));
+}
+
+type SuggestedSetLike = { weightKg: number | null; reps: number };
+
+// Prefill (32b): every set not completed with both inputs empty takes the
+// suggestion's set i. Anything typed or saved is kept; a null weight stays empty.
+export function prefillSets(sets: DraftSet[], suggested: SuggestedSetLike[]): DraftSet[] {
+  return sets.map((s, i) => {
+    const sug = suggested[i];
+    if (!sug || s.completed || s.weight.trim() !== "" || s.reps.trim() !== "") return s;
+    return {
+      ...s,
+      weight: sug.weightKg === null ? "" : String(sug.weightKg),
+      reps: String(sug.reps),
+    };
+  });
 }
 
 // Steppers (31c). The same limits as the set validation: 0..1000.

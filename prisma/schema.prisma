@@ -267,6 +267,8 @@ model SetLog {
   completedAt       DateTime?
   // Seconds from the ✓ that started the rest to this set's ✓ (31b).
   restSecActual     Int?
+  // Reps in reserve after the set (32b): 0, 1, 2 or 3 (= "3+"); null = unknown.
+  rir               Int?
 
   @@unique([sessionExerciseId, setNumber])
 }

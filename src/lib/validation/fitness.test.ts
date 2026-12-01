@@ -35,3 +35,28 @@ describe("exerciseNotes", () => {
     expect(sessionUpdateInput.safeParse({ exerciseNotes: [{ notes: "x" }] }).success).toBe(false);
   });
 });
+
+const rirSet = (rir?: unknown) =>
+  sessionUpdateInput.safeParse({
+    exercises: [
+      { id: 1, sets: [{ weightKg: 60, reps: 8, completed: true, ...(rir !== undefined && { rir }) }] },
+    ],
+  });
+
+describe("set rir", () => {
+  it("accepts 0..3 and null", () => {
+    for (const value of [0, 1, 2, 3, null]) {
+      const parsed = rirSet(value);
+      expect(parsed.success && parsed.data.exercises?.[0].sets[0].rir).toBe(value);
+    }
+  });
+
+  it("treats an omitted rir as null", () => {
+    const parsed = rirSet();
+    expect(parsed.success && parsed.data.exercises?.[0].sets[0].rir).toBeNull();
+  });
+
+  it("rejects 4, -1 and 1.5", () => {
+    for (const value of [4, -1, 1.5, "2"]) expect(rirSet(value).success).toBe(false);
+  });
+});

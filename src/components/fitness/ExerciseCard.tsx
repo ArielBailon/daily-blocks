@@ -5,12 +5,15 @@ import {
   addSet,
   currentSetIndex,
   removeLastSet,
+  setLastRir,
+  showRirChips,
   stepReps,
   stepWeight,
   toggleComplete,
   type DraftSet,
 } from "@/lib/fitness/draft";
 import { formatSet } from "@/lib/fitness/format";
+import type { Suggestion, SuggestionStatus } from "@/lib/fitness/progression";
 import type { PreviousSet } from "@/lib/fitness/sessions";
 import { NOTES_MAX } from "@/lib/validation/fitness";
 
@@ -42,8 +45,69 @@ export type DraftExercise = {
   loadStep: number | null;
   fixedNotes: string | null;
   previous: PreviousSet[];
+  // Double-progression suggestion (32b).
+  suggestion: Suggestion;
   sets: DraftSet[];
 };
+
+const STATUS_CHIP: Record<SuggestionStatus, { label: string; className: string }> = {
+  UP_WEIGHT: { label: "Subir peso", className: "border-status-green text-status-green" },
+  ADD_REP: { label: "+1 rep", className: "border-status-green text-status-green" },
+  HOLD: { label: "Mantener", className: "border-status-yellow text-status-yellow" },
+  DELOAD_LOAD: { label: "Descarga", className: "border-status-red text-status-red" },
+  STALLED: { label: "Estancado", className: "border-status-red text-status-red" },
+};
+
+// 3 is stored for "3+".
+const RIR_CHIPS = [
+  { value: 0, label: "0" },
+  { value: 1, label: "1" },
+  { value: 2, label: "2" },
+  { value: 3, label: "3+" },
+];
+
+function RirChips({
+  exerciseName,
+  value,
+  onPick,
+}: {
+  exerciseName: string;
+  value: number | null;
+  onPick: (rir: number) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span aria-hidden="true" className="text-sm text-foreground/70">
+        RIR de la última serie
+      </span>
+      <div
+        role="radiogroup"
+        aria-label={`RIR de la última serie de ${exerciseName}`}
+        className="flex gap-2"
+      >
+        {RIR_CHIPS.map((chip) => {
+          const selected = value === chip.value;
+          return (
+            <button
+              key={chip.value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => onPick(chip.value)}
+              className={`flex h-11 min-w-11 items-center justify-center rounded-full border px-3 text-sm tabular-nums transition-colors ${
+                selected
+                  ? "border-accent bg-accent text-accent-foreground"
+                  : "border-muted text-foreground/80 hover:border-accent"
+              }`}
+            >
+              {chip.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function CheckButton({
   label,
@@ -199,6 +263,14 @@ export function ExerciseCard({
           {exercise.note && (
             <p className="text-sm text-foreground/60">{exercise.note}</p>
           )}
+          <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+            <span
+              className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${STATUS_CHIP[exercise.suggestion.status].className}`}
+            >
+              {STATUS_CHIP[exercise.suggestion.status].label}
+            </span>
+            <span className="text-foreground/70">{exercise.suggestion.reason}</span>
+          </p>
         </div>
         <span className="shrink-0 text-sm tabular-nums text-foreground/60">
           {done}/{sets.length}
@@ -354,6 +426,14 @@ export function ExerciseCard({
           );
         })}
       </div>
+
+      {showRirChips(sets) && (
+        <RirChips
+          exerciseName={exercise.name}
+          value={sets[sets.length - 1].rir}
+          onPick={(rir) => onSetsChange(setLastRir(sets, rir))}
+        />
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <button

@@ -236,13 +236,13 @@
     - [x] 31d. Wake Lock en Workout - pantalla encendida mientras haya una
           sesión IN_PROGRESS; se reactiva con `visibilitychange` y falla en
           silencio si el navegador no lo soporta.
-- [ ] 32. Motor de progresión (doble progresión) - mismas entradas, misma
+- [x] 32. Motor de progresión (doble progresión) - mismas entradas, misma
       sugerencia.
     - [x] 32a. Reglas puras con tests - UP_WEIGHT, ADD_REP, HOLD, DELOAD_LOAD
           y STALLED (e1RM con Epley); modificadores FAST/NORMAL/SLOW/PROTECTED;
           redondeo al `loadStep`. Casos sin historial y sesiones viejas sin RIR.
           Usa el rango y el RIR de la rutina del día.
-    - [ ] 32b. RIR y sugerencias en Workout - chips 0 · 1 · 2 · 3+ tras la
+    - [x] 32b. RIR y sugerencias en Workout - chips 0 · 1 · 2 · 3+ tras la
           última serie de cada ejercicio (`SetLog.rir`), chip de estado con una
           línea que explica la sugerencia, inputs prellenados con la sugerencia
           y la columna "Anterior" sin cambios.

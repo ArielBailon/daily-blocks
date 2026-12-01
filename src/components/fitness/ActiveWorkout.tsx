@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
   fromServer,
+  prefillSets,
   toPayload,
   type DraftSet,
 } from "@/lib/fitness/draft";
@@ -36,7 +37,9 @@ function toDraft(e: SessionDto["exercises"][number]): DraftExercise {
     loadStep: e.loadStep,
     fixedNotes: e.fixedNotes,
     previous: e.previous,
-    sets: e.sets.map(fromServer),
+    suggestion: e.suggestion,
+    // Empty sets start with the suggested weight and reps (32b).
+    sets: prefillSets(e.sets.map(fromServer), e.suggestion.sets),
   };
 }
 

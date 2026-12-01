@@ -24,6 +24,15 @@ const setInput = z.object({
     .max(1000, "Las repeticiones son demasiadas")
     .nullable(),
   completed: z.boolean("El estado de la serie debe ser verdadero o falso"),
+  // Reps in reserve (32b): 0..3, 3 = "3+"; omitted = null.
+  rir: z
+    .number("El RIR debe ser un número")
+    .int("El RIR debe ser un entero")
+    .min(0, "El RIR no puede ser negativo")
+    .max(3, "El RIR va de 0 a 3")
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
 });
 
 const checklist = z

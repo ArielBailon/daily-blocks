@@ -9,11 +9,15 @@ import {
   parseWeight,
   removeLastSet,
   toPayload,
+  fromServer,
   toggleComplete,
+  prefillSets,
+  setLastRir,
+  showRirChips,
   type DraftSet,
 } from "./draft";
 
-const empty: DraftSet = { weight: "", reps: "", completed: false };
+const empty: DraftSet = { weight: "", reps: "", completed: false, rir: null };
 const previous = [
   { setNumber: 1, weightKg: 60, reps: 8 },
   { setNumber: 2, weightKg: 62.5, reps: 6 },
@@ -32,12 +36,13 @@ describe("parsing", () => {
   });
 
   it("builds the API payload", () => {
-    expect(toPayload({ weight: "60,5", reps: "8", completed: true })).toEqual({
+    expect(toPayload({ weight: "60,5", reps: "8", completed: true, rir: null })).toEqual({
       weightKg: 60.5,
       reps: 8,
       completed: true,
+      rir: null,
     });
-    expect(toPayload(empty)).toEqual({ weightKg: null, reps: null, completed: false });
+    expect(toPayload(empty)).toEqual({ weightKg: null, reps: null, completed: false, rir: null });
   });
 });
 
@@ -45,12 +50,12 @@ describe("toggleComplete", () => {
   it("autocompletes empty inputs from the same set last time", () => {
     const { set, error } = toggleComplete(empty, 2, previous);
     expect(error).toBeNull();
-    expect(set).toEqual({ weight: "62.5", reps: "6", completed: true });
+    expect(set).toEqual({ weight: "62.5", reps: "6", completed: true, rir: null });
   });
 
   it("keeps what was typed", () => {
-    const { set } = toggleComplete({ weight: "65", reps: "", completed: false }, 1, previous);
-    expect(set).toEqual({ weight: "65", reps: "8", completed: true });
+    const { set } = toggleComplete({ weight: "65", reps: "", completed: false, rir: null }, 1, previous);
+    expect(set).toEqual({ weight: "65", reps: "8", completed: true, rir: null });
   });
 
   it("asks for reps when there is no history", () => {
@@ -60,18 +65,18 @@ describe("toggleComplete", () => {
   });
 
   it("asks for the weight when only reps are known", () => {
-    const { error } = toggleComplete({ weight: "", reps: "8", completed: false }, 1, []);
+    const { error } = toggleComplete({ weight: "", reps: "8", completed: false, rir: null }, 1, []);
     expect(error).toBe("Escribe el peso (0 = peso corporal)");
   });
 
   it("accepts 0 kg as bodyweight", () => {
-    const { set, error } = toggleComplete({ weight: "0", reps: "6", completed: false }, 1, []);
+    const { set, error } = toggleComplete({ weight: "0", reps: "6", completed: false, rir: null }, 1, []);
     expect(error).toBeNull();
     expect(set.completed).toBe(true);
   });
 
   it("un-completes without validating", () => {
-    const { set, error } = toggleComplete({ weight: "", reps: "", completed: true }, 1, []);
+    const { set, error } = toggleComplete({ weight: "", reps: "", completed: true, rir: null }, 1, []);
     expect(error).toBeNull();
     expect(set.completed).toBe(false);
   });
@@ -79,9 +84,9 @@ describe("toggleComplete", () => {
 
 describe("set list edits", () => {
   it("adds a set copying the last weight but not the reps", () => {
-    const sets = addSet([{ weight: "60", reps: "8", completed: true }]);
+    const sets = addSet([{ weight: "60", reps: "8", completed: true, rir: null }]);
     expect(sets).toHaveLength(2);
-    expect(sets[1]).toEqual({ weight: "60", reps: "", completed: false });
+    expect(sets[1]).toEqual({ weight: "60", reps: "", completed: false, rir: null });
   });
 
   it("never removes the last remaining set", () => {
@@ -126,12 +131,82 @@ describe("steppers", () => {
   });
 
   it("picks the current set", () => {
-    const done = { weight: "50", reps: "10", completed: true };
-    const todo = { weight: "", reps: "", completed: false };
+    const done = { weight: "50", reps: "10", completed: true, rir: null };
+    const todo = { weight: "", reps: "", completed: false, rir: null };
     expect(currentSetIndex([done, todo, todo], null)).toBe(1);
     expect(currentSetIndex([done, todo, todo], 2)).toBe(2);
     expect(currentSetIndex([done, todo], 0)).toBe(0);
     expect(currentSetIndex([done, done], null)).toBeNull();
     expect(currentSetIndex([done, todo], 7)).toBe(1);
+  });
+});
+
+describe("rir (32b)", () => {
+  const done = (rir: number | null = null): DraftSet => ({ weight: "60", reps: "8", completed: true, rir });
+
+  it("travels in the payload only while completed", () => {
+    expect(toPayload(done(2)).rir).toBe(2);
+    expect(toPayload({ ...done(2), completed: false }).rir).toBeNull();
+  });
+
+  it("reads rir from the server", () => {
+    expect(fromServer({ weightKg: 60, reps: 8, completed: true, rir: 3 })).toEqual(done(3));
+    expect(fromServer({ weightKg: null, reps: null, completed: false, rir: null }).rir).toBeNull();
+  });
+
+  it("is cleared on uncheck and null on a new set", () => {
+    expect(toggleComplete(done(1), 1, []).set.rir).toBeNull();
+    expect(addSet([done(2)])[1].rir).toBeNull();
+  });
+
+  it("shows the chips only when the last set is completed", () => {
+    expect(showRirChips([done(), done()])).toBe(true);
+    expect(showRirChips([done(), empty])).toBe(false);
+    expect(showRirChips(addSet([done(), done()]))).toBe(false);
+    const sets = [done(), done(1)];
+    const unchecked = [sets[0], toggleComplete(sets[1], 2, []).set];
+    expect(showRirChips(unchecked)).toBe(false);
+    expect(showRirChips([])).toBe(false);
+  });
+
+  it("selects a chip on the last set and clears it on a second tap", () => {
+    const sets = [done(), done()];
+    const picked = setLastRir(sets, 2);
+    expect(picked.map((s) => s.rir)).toEqual([null, 2]);
+    expect(setLastRir(picked, 3)[1].rir).toBe(3);
+    expect(setLastRir(picked, 2)[1].rir).toBeNull();
+    expect(setLastRir([done(), empty], 1)).toEqual([done(), empty]);
+  });
+});
+
+describe("prefillSets", () => {
+  const sug = [
+    { weightKg: 62.5, reps: 8 },
+    { weightKg: 62.5, reps: 8 },
+  ];
+
+  it("fills sets with both inputs empty", () => {
+    expect(prefillSets([empty, empty], sug).map((s) => [s.weight, s.reps])).toEqual([
+      ["62.5", "8"],
+      ["62.5", "8"],
+    ]);
+  });
+
+  it("leaves typed, partly typed and completed sets alone", () => {
+    const typed = { ...empty, weight: "70" };
+    const repsOnly = { ...empty, reps: "5" };
+    const completed = { weight: "", reps: "", completed: true, rir: null };
+    expect(prefillSets([typed, repsOnly], sug)).toEqual([typed, repsOnly]);
+    expect(prefillSets([completed], sug)).toEqual([completed]);
+  });
+
+  it("leaves the weight empty when the suggestion has none", () => {
+    const [s] = prefillSets([empty], [{ weightKg: null, reps: 8 }]);
+    expect([s.weight, s.reps]).toEqual(["", "8"]);
+  });
+
+  it("keeps extra draft sets empty when fewer sets are suggested", () => {
+    const out = prefillSets([empty, empty, empty], sug);
+    expect(out[2]).toEqual(empty);
   });
 });

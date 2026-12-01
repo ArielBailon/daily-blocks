@@ -6,6 +6,7 @@ import type { sessionUpdateInput } from "@/lib/validation/fitness";
 import { loadStepFor, restSecFor, sessionParamsFromExercise, sessionParamsFromRoutine } from "./params";
 import type { RestError, RestPlan, RestState, RestTimerDto } from "./rest-timer";
 import { getFitnessSettings } from "./settings";
+import { progressionInputs, suggestProgression, type Suggestion } from "./progression";
 import { detectPR, type LoggedSet } from "./records";
 import type { MuscleKey, MuscleMap } from "./seed-data";
 import { localDateKey } from "./week";
@@ -81,11 +82,14 @@ export type SessionDto = {
     bestWeight: number | null;
     bestReps: number | null;
     previous: PreviousSet[];
+    // Double-progression suggestion (32b), from past sessions only.
+    suggestion: Suggestion;
     sets: {
       setNumber: number;
       weightKg: number | null;
       reps: number | null;
       completed: boolean;
+      rir: number | null;
     }[];
   }[];
 };
@@ -123,9 +127,34 @@ async function loadPrevious(
   }));
 }
 
+// Progression history (32b): the 5 newest COMPLETED sessions whose entry for
+// this exercise has a completed set with reps > 0, same order as loadPrevious.
+async function loadHistory(sessionId: number, exerciseId: number) {
+  const workingSet = { completed: true, reps: { gt: 0 } };
+  const rows = await prisma.sessionExercise.findMany({
+    where: {
+      exerciseId,
+      session: { status: "COMPLETED", id: { not: sessionId } },
+      sets: { some: workingSet },
+    },
+    orderBy: [{ session: { date: "desc" } }, { session: { startedAt: "desc" } }],
+    take: 5,
+    include: { sets: { where: workingSet, orderBy: { setNumber: "asc" } } },
+  });
+  return rows.map((r) => ({
+    sets: r.sets.map((s) => ({
+      weightKg: num(s.weightKg),
+      reps: s.reps,
+      completed: s.completed,
+      rir: s.rir,
+    })),
+  }));
+}
+
 async function toDto(row: SessionRow): Promise<SessionDto> {
-  const [previous, settings] = await Promise.all([
+  const [previous, history, settings] = await Promise.all([
     Promise.all(row.exercises.map((e) => loadPrevious(row.id, e.exerciseId))),
+    Promise.all(row.exercises.map((e) => loadHistory(row.id, e.exerciseId))),
     getFitnessSettings(),
   ]);
   const now = new Date();
@@ -148,33 +177,45 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
       row.restTimerEndsAt && row.restTimerEndsAt > now
         ? { endsAt: row.restTimerEndsAt.toISOString(), version: row.restTimerVersion }
         : null,
-    exercises: row.exercises.map((e, i) => ({
-      id: e.id,
-      exerciseId: e.exerciseId,
-      slug: e.exercise.slug,
-      name: e.exercise.name,
-      primaryMuscle: primaryMuscle(e.exercise.muscles as MuscleMap),
-      order: e.order,
-      target: e.target,
-      note: e.note,
-      restSec: restSecFor(e.exercise, settings),
-      supersetGroup: e.supersetGroup,
-      loadStep: loadStepFor(
+    exercises: row.exercises.map((e, i) => {
+      const loadStep = loadStepFor(
         { loadStep: num(e.exercise.loadStep), equipment: e.exercise.equipment },
         settings
-      ),
-      fixedNotes: e.exercise.notes,
-      isPR: e.isPR,
-      bestWeight: num(e.bestWeight),
-      bestReps: e.bestReps,
-      previous: previous[i],
-      sets: e.sets.map((s) => ({
-        setNumber: s.setNumber,
-        weightKg: num(s.weightKg),
-        reps: s.reps,
-        completed: s.completed,
-      })),
-    })),
+      );
+      const inputs = progressionInputs({
+        session: e,
+        exercise: e.exercise,
+        loadStep,
+        plannedSets: e.sets.length,
+        history: history[i],
+      });
+      return {
+        id: e.id,
+        exerciseId: e.exerciseId,
+        slug: e.exercise.slug,
+        name: e.exercise.name,
+        primaryMuscle: primaryMuscle(e.exercise.muscles as MuscleMap),
+        order: e.order,
+        target: e.target,
+        note: e.note,
+        restSec: restSecFor(e.exercise, settings),
+        supersetGroup: e.supersetGroup,
+        loadStep,
+        fixedNotes: e.exercise.notes,
+        isPR: e.isPR,
+        bestWeight: num(e.bestWeight),
+        bestReps: e.bestReps,
+        previous: previous[i],
+        suggestion: suggestProgression(inputs.params, inputs.history),
+        sets: e.sets.map((s) => ({
+          setNumber: s.setNumber,
+          weightKg: num(s.weightKg),
+          reps: s.reps,
+          completed: s.completed,
+          rir: s.rir,
+        })),
+      };
+    }),
   };
 }
 
@@ -365,6 +406,8 @@ export async function updateDraft(
           restSecActual: set.completed
             ? (existingBySet.get(i + 1)?.restSecActual ?? null)
             : null,
+          // Reps in reserve (32b): kept only while completed.
+          rir: set.completed ? set.rir : null,
         })),
       });
     }

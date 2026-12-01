@@ -182,3 +182,33 @@ export function suggestProgression(params: ProgressionParams, history: HistorySe
     reason: `Suma una rep por serie con ${fmtWeight(base)} (hasta ${repMax}).`,
   };
 }
+
+// Row-to-input mapping for the Workout DTO (32b). Session params fall back per
+// field to the exercise defaults; only completed sets with reps > 0 count.
+type HistoryRowSet = { weightKg: number | null; reps: number | null; completed: boolean; rir: number | null };
+type ParamsSource = { repMin: number | null; repMax: number | null; targetRir: number | null };
+
+export function progressionInputs(input: {
+  session: ParamsSource;
+  exercise: ParamsSource & { progressionSpeed: ProgressionSpeed };
+  loadStep: number | null;
+  plannedSets: number;
+  history: { sets: HistoryRowSet[] }[];
+}): { params: ProgressionParams; history: HistorySession[] } {
+  const { session, exercise } = input;
+  return {
+    params: {
+      repMin: session.repMin ?? exercise.repMin,
+      repMax: session.repMax ?? exercise.repMax,
+      targetRir: session.targetRir ?? exercise.targetRir,
+      loadStep: input.loadStep,
+      speed: exercise.progressionSpeed,
+      plannedSets: input.plannedSets,
+    },
+    history: input.history.map((h) => ({
+      sets: h.sets
+        .filter((s) => s.completed && s.reps !== null && s.reps > 0)
+        .map((s) => ({ weightKg: s.weightKg ?? 0, reps: s.reps ?? 0, rir: s.rir })),
+    })),
+  };
+}
