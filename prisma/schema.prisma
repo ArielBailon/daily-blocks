@@ -238,24 +238,27 @@ model WorkoutSession {
 }
 
 model SessionExercise {
-  id            Int            @id @default(autoincrement())
-  sessionId     Int
-  session       WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  exerciseId    Int
-  exercise      Exercise       @relation(fields: [exerciseId], references: [id])
-  order         Int
+  id                     Int            @id @default(autoincrement())
+  sessionId              Int
+  session                WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exerciseId             Int
+  exercise               Exercise       @relation(fields: [exerciseId], references: [id])
+  order                  Int
   // Snapshot of the routine target, e.g. "3 × 8 · RIR 2"
-  target        String
-  note          String?
+  target                 String
+  note                   String?
   // Snapshot of the day's parameters when the session started (null in
   // sessions created before 31a), so suggestions stay reproducible.
-  repMin        Int?
-  repMax        Int?
-  targetRir     Int?
-  supersetGroup String?
-  isPR          Boolean        @default(false)
-  bestWeight    Decimal?       @db.Decimal(6, 2)
-  bestReps      Int?
+  repMin                 Int?
+  repMax                 Int?
+  targetRir              Int?
+  supersetGroup          String?
+  // Busy machine (34a): the exercise this slot originally had; null = not
+  // replaced. No FK, like Exercise.substituteIds.
+  replacedFromExerciseId Int?
+  isPR                   Boolean        @default(false)
+  bestWeight             Decimal?       @db.Decimal(6, 2)
+  bestReps               Int?
 
   sets SetLog[]
 

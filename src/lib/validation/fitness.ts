@@ -84,6 +84,10 @@ export const sessionUpdateInput = z
       .max(40)
       .optional(),
     removeExercise: z.object({ id: z.number().int() }).optional(),
+    // Busy machine (34a): replace the slot `id` with exercise `exerciseId`.
+    replaceExercise: z
+      .object({ id: z.number().int(), exerciseId: z.number().int() }, "Sustitución inválida")
+      .optional(),
     readiness: readinessInput.nullable().optional(),
     // Manual return mode (33b): only session 1 can be started by hand.
     returnSession: z.literal(1, "El retorno manual empieza en 1").nullable().optional(),

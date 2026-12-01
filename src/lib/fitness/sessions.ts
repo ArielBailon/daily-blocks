@@ -9,6 +9,7 @@ import { getFitnessSettings } from "./settings";
 import { progressionInputs } from "./progression";
 import { nextReturnSession, suggestWithModifiers, type ModifiedSuggestion, type Readiness } from "./modifiers";
 import { detectPR, type LoggedSet } from "./records";
+import { nextReplacedFrom, substituteCandidates } from "./substitutes";
 import type { MuscleKey, MuscleMap } from "./seed-data";
 import { localDateKey } from "./week";
 
@@ -88,6 +89,10 @@ export type SessionDto = {
     previous: PreviousSet[];
     // progressionSpeed PROTECTED: the elbow question is asked at finish (33b).
     protected: boolean;
+    // Busy machine (34a): the slot's original exercise when replaced, and the
+    // ordered substitute candidates (exercise ids).
+    replacedFrom: { id: number; name: string } | null;
+    substitutes: number[];
     // Double-progression suggestion (32b) adjusted by the day modifiers (33b).
     suggestion: ModifiedSuggestion;
     sets: {
@@ -185,12 +190,25 @@ const returnSessionOf = (n: number | null): 1 | 2 | 3 | null =>
   n === 1 || n === 2 || n === 3 ? n : null;
 
 async function toDto(row: SessionRow): Promise<SessionDto> {
-  const [previous, history, settings, elbowPain] = await Promise.all([
+  const [previous, history, settings, elbowPain, allExercises] = await Promise.all([
     Promise.all(row.exercises.map((e) => loadPrevious(row.id, e.exerciseId))),
     Promise.all(row.exercises.map((e) => loadHistory(row.id, e.exerciseId))),
     getFitnessSettings(),
     loadElbowPain(row.id),
+    // Substitute candidates (34a): the whole catalog is small, one query.
+    prisma.exercise.findMany({
+      select: { id: true, name: true, muscles: true, active: true, substituteIds: true },
+    }),
   ]);
+  const catalog = allExercises.map((x) => ({
+    id: x.id,
+    name: x.name,
+    active: x.active,
+    primaryMuscle: primaryMuscle(x.muscles as MuscleMap),
+    substituteIds: x.substituteIds,
+  }));
+  const catalogById = new Map(catalog.map((x) => [x.id, x]));
+  const inSession = row.exercises.map((e) => e.exerciseId);
   const readiness = readinessOf(row);
   const returnSession = returnSessionOf(row.returnSession);
   const context = { returnSession, readiness, elbowPain };
@@ -246,6 +264,14 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
         bestReps: e.bestReps,
         previous: previous[i],
         protected: e.exercise.progressionSpeed === "PROTECTED",
+        replacedFrom: (() => {
+          const from = e.replacedFromExerciseId === null ? undefined : catalogById.get(e.replacedFromExerciseId);
+          return from ? { id: from.id, name: from.name } : null;
+        })(),
+        substitutes: (() => {
+          const original = catalogById.get(e.replacedFromExerciseId ?? e.exerciseId);
+          return original ? substituteCandidates(original, catalog, inSession) : [];
+        })(),
         suggestion: suggestWithModifiers(inputs.params, inputs.history, context),
         sets: e.sets.map((s) => ({
           setNumber: s.setNumber,
@@ -349,7 +375,7 @@ export async function createSession(
 
 export type UpdateResult =
   | { ok: true }
-  | { ok: false; reason: "not-found" | "closed" | "invalid" };
+  | { ok: false; reason: "not-found" | "closed" | "invalid" | "started" };
 
 type SessionUpdate = z.infer<typeof sessionUpdateInput>;
 
@@ -442,6 +468,43 @@ export async function updateDraft(
     if (input.removeExercise) {
       await tx.sessionExercise.deleteMany({
         where: { id: input.removeExercise.id, sessionId: id },
+      });
+    }
+
+    // Busy machine (34a): only a slot with no completed set can be replaced. It
+    // keeps its order, target and snapshot; its sets come back empty.
+    if (input.replaceExercise) {
+      const { id: slotId, exerciseId } = input.replaceExercise;
+      const slot = await tx.sessionExercise.findFirst({
+        where: { id: slotId, sessionId: id },
+        select: {
+          exerciseId: true,
+          replacedFromExerciseId: true,
+          sets: { select: { completed: true } },
+        },
+      });
+      if (!slot) return { ok: false, reason: "invalid" };
+      if (slot.sets.some((s) => s.completed)) return { ok: false, reason: "started" };
+      const target = await tx.exercise.findFirst({
+        where: { id: exerciseId, active: true },
+        select: { id: true },
+      });
+      if (!target || target.id === slot.exerciseId) return { ok: false, reason: "invalid" };
+      await tx.setLog.deleteMany({ where: { sessionExerciseId: slotId } });
+      await tx.sessionExercise.update({
+        where: { id: slotId },
+        data: {
+          exerciseId: target.id,
+          replacedFromExerciseId: nextReplacedFrom(slot.exerciseId, slot.replacedFromExerciseId, target.id),
+          isPR: false,
+          bestWeight: null,
+          bestReps: null,
+          sets: {
+            create: Array.from({ length: Math.max(1, slot.sets.length) }, (_, i) => ({
+              setNumber: i + 1,
+            })),
+          },
+        },
       });
     }
 

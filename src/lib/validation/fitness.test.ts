@@ -108,3 +108,14 @@ describe("finishSessionInput", () => {
     for (const v of [11, -1, 4.5]) expect(finishSessionInput.safeParse({ elbowPain: v }).success).toBe(false);
   });
 });
+
+describe("replaceExercise", () => {
+  const ok = (v: unknown) => sessionUpdateInput.safeParse({ replaceExercise: v }).success;
+  it("needs integer id and exerciseId", () => {
+    expect(ok({ id: 3, exerciseId: 7 })).toBe(true);
+    expect(ok({ id: 3 })).toBe(false);
+    expect(ok({ exerciseId: 7 })).toBe(false);
+    expect(ok({ id: 1.5, exerciseId: 7 })).toBe(false);
+    expect(ok({ id: "3", exerciseId: 7 })).toBe(false);
+  });
+});

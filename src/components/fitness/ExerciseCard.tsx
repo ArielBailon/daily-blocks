@@ -49,6 +49,9 @@ export type DraftExercise = {
   suggestion: Suggestion;
   // PROTECTED progression: finishing asks for elbow pain (33b).
   protected: boolean;
+  // Busy machine (34a): original exercise when replaced, candidate ids.
+  replacedFrom: { id: number; name: string } | null;
+  substitutes: number[];
   sets: DraftSet[];
 };
 
@@ -211,6 +214,7 @@ export function ExerciseCard({
   onSetDone,
   onNotesChange,
   onRemove,
+  onBusyMachine,
 }: {
   exercise: DraftExercise;
   onSetsChange: (sets: DraftSet[]) => void;
@@ -218,6 +222,8 @@ export function ExerciseCard({
   onSetDone: (setNumber: number) => void;
   onNotesChange: (notes: string) => void;
   onRemove: () => void;
+  // Opens the substitute sheet (34a).
+  onBusyMachine: () => void;
 }) {
   const [hint, setHint] = useState<{ index: number; text: string } | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -262,6 +268,9 @@ export function ExerciseCard({
               {exercise.target}
             </span>
           </div>
+          {exercise.replacedFrom && (
+            <p className="text-sm text-foreground/60">Sustituye a {exercise.replacedFrom.name}</p>
+          )}
           {exercise.note && (
             <p className="text-sm text-foreground/60">{exercise.note}</p>
           )}
@@ -454,6 +463,16 @@ export function ExerciseCard({
         >
           −1
         </button>
+        {/* Busy machine (34a): only before the first completed set. */}
+        {done === 0 && (exercise.substitutes.length > 0 || exercise.replacedFrom) && (
+          <button
+            type="button"
+            onClick={onBusyMachine}
+            className="min-h-11 px-2 text-sm text-foreground/60 underline underline-offset-4 hover:text-foreground"
+          >
+            Máquina ocupada
+          </button>
+        )}
         <div className="ml-auto">
           {confirmRemove ? (
             <span className="flex items-center gap-2 text-sm">

@@ -256,7 +256,7 @@
           (default 10, en ajustes) o manual, chip "Retorno 1/3" y pregunta de
           dolor de codo (0–10) al terminar una sesión con ejercicios PROTECTED.
 - [ ] 34. Resumen, control y datos
-    - [ ] 34a. Máquina ocupada - sustitutos con el mismo músculo principal que
+    - [x] 34a. Máquina ocupada - sustitutos con el mismo músculo principal que
           reemplazan el ejercicio en la sesión (`replacedFromExerciseId`).
     - [ ] 34b. Calculadora de discos y hora de salida - desglose por lado para
           BARBELL con barra y discos configurables; hora estimada de salida

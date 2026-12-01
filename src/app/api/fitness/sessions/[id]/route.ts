@@ -43,6 +43,9 @@ export async function PATCH(
       if (result.reason === "closed") {
         return jsonError("Esta sesión ya no está en curso.", 409);
       }
+      if (result.reason === "started") {
+        return jsonError("Este ejercicio ya tiene series hechas", 409);
+      }
       return jsonError("Ejercicio inválido para esta sesión", 400);
     }
     // Autosaves are frequent and the client already holds the state; a new
@@ -50,6 +53,7 @@ export async function PATCH(
     // state (33b) changes every suggestion.
     const needsDto =
       input.addExercise !== undefined ||
+      input.replaceExercise !== undefined ||
       input.readiness !== undefined ||
       input.returnSession !== undefined;
     return NextResponse.json(needsDto ? await loadSessionDto(id) : { ok: true });

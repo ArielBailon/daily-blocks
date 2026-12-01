@@ -17,6 +17,7 @@ import { AddExerciseSheet, type CatalogExercise } from "./AddExerciseSheet";
 import { Checklist } from "./Checklist";
 import { ExerciseCard, type DraftExercise } from "./ExerciseCard";
 import { RestTimerBar } from "./RestTimerBar";
+import { SubstituteSheet } from "./SubstituteSheet";
 import { TodayState } from "./TodayState";
 import { useRestTimer } from "./useRestTimer";
 import { useSessionAutosave } from "./useSessionAutosave";
@@ -42,6 +43,8 @@ function toDraft(e: SessionDto["exercises"][number]): DraftExercise {
     previous: e.previous,
     suggestion: e.suggestion,
     protected: e.protected,
+    replacedFrom: e.replacedFrom,
+    substitutes: e.substitutes,
     // Empty sets start with the suggested weight and reps (32b).
     sets: prefillSets(e.sets.map(fromServer), e.suggestion.sets),
   };
@@ -98,6 +101,11 @@ export function ActiveWorkout({
   const [returnSession, setReturnSession] = useState(initial.returnSession);
   const [readiness, setReadiness] = useState(initial.readiness);
   const [askingElbow, setAskingElbow] = useState(false);
+  // Busy machine (34a): the slot whose substitute sheet is open.
+  const [replacing, setReplacing] = useState<number | null>(null);
+  const [replaceBusy, setReplaceBusy] = useState(false);
+  const [replaceError, setReplaceError] = useState<string | null>(null);
+  const names = useMemo(() => new Map(catalog.map((c) => [c.id, c.name])), [catalog]);
 
   const restExercises = useMemo(
     () =>
@@ -157,7 +165,12 @@ export function ActiveWorkout({
     if (!session) return;
     // Only the new exercise is taken from the response, so in-flight edits are not overwritten.
     const created = (session.exercises ?? []).filter((e) => !known.has(e.id));
-    setExercises((prev) => [...prev, ...created.map(toDraft)]);
+    // Substitute candidates (34a) exclude exercises in the session: refresh them.
+    const subs = new Map((session.exercises ?? []).map((e) => [e.id, e.substitutes]));
+    setExercises((prev) => [
+      ...prev.map((e) => ({ ...e, substitutes: subs.get(e.id) ?? e.substitutes })),
+      ...created.map(toDraft),
+    ]);
     setSheetOpen(false);
   }
 
@@ -189,6 +202,46 @@ export function ActiveWorkout({
   }
 
   const asksElbow = exercises.some((e) => e.protected);
+
+  const replacingSlot = exercises.find((e) => e.id === replacing) ?? null;
+  const substituteOptions = replacingSlot
+    ? [
+        ...(replacingSlot.replacedFrom
+          ? [{ id: replacingSlot.replacedFrom.id, label: `${replacingSlot.replacedFrom.name} (original)` }]
+          : []),
+        ...replacingSlot.substitutes.map((id) => ({ id, label: names.get(id) ?? `Ejercicio ${id}` })),
+      ]
+    : [];
+
+  function openReplace(slotId: number) {
+    setReplaceError(null);
+    setReplacing(slotId);
+  }
+
+  // The slot comes back with its new exercise and empty sets; every slot's
+  // candidates change because the session's exercises changed.
+  async function replaceExercise(exerciseId: number) {
+    if (replacing === null) return;
+    const slotId = replacing;
+    setReplaceBusy(true);
+    setReplaceError(null);
+    dropExercise(slotId);
+    const session = await structural({ replaceExercise: { id: slotId, exerciseId } });
+    setReplaceBusy(false);
+    if (!session?.exercises) {
+      setReplaceError("No se pudo sustituir el ejercicio. Reintenta.");
+      return;
+    }
+    const fresh = new Map(session.exercises.map((e) => [e.id, e]));
+    setExercises((prev) =>
+      prev.map((e) => {
+        const f = fresh.get(e.id);
+        if (!f) return e;
+        return e.id === slotId ? toDraft(f) : { ...e, substitutes: f.substitutes };
+      })
+    );
+    setReplacing(null);
+  }
 
   async function finish(elbowPain?: number | null) {
     setActionError(null);
@@ -312,6 +365,7 @@ export function ActiveWorkout({
               onSetDone={(setNumber) => rest.done(exercise.id, setNumber)}
               onNotesChange={(notes) => changeNotes(exercise.exerciseId, notes)}
               onRemove={() => removeExercise(exercise.id)}
+              onBusyMachine={() => openReplace(exercise.id)}
             />
           ))}
 
@@ -461,6 +515,14 @@ export function ActiveWorkout({
         busy={adding}
         onPick={addExercise}
         onClose={() => setSheetOpen(false)}
+      />
+      <SubstituteSheet
+        title={replacingSlot ? `Sustituir ${replacingSlot.name}` : null}
+        options={substituteOptions}
+        busy={replaceBusy}
+        error={replaceError}
+        onPick={replaceExercise}
+        onClose={() => setReplacing(null)}
       />
     </>
   );
