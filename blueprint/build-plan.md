@@ -273,7 +273,7 @@
           actualizado.
 - [ ] 35. Notificaciones de bloques del día - reutiliza `PushScheduler` y
       `sendPush`, sin cron externo.
-    - [ ] 35a. Transiciones puras con tests - un aviso solo cuando cambia la
+    - [x] 35a. Transiciones puras con tests - un aviso solo cuando cambia la
           actividad entre bloques seguidos: compara la etiqueta si el bloque la
           tiene y el texto si no. Cubre días vacíos, la misma actividad seguida,
           cambios de inicio y fin, e idempotencia.
