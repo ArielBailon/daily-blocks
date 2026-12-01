@@ -8,7 +8,7 @@ import { readVapidConfig } from "@/lib/notifications/config";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Ajustes · daily-blocks" };
+export const metadata: Metadata = { title: "Ajustes · Depth30" };
 
 export default async function AjustesPage() {
   // Only the public key reaches the browser.

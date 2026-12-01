@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { closePastPlans, getDayPlan } from "@/lib/daily-plan";
 import { redirect } from "next/navigation";
 import { parseDateKey, resolveToday, toDateKey } from "@/lib/date";
@@ -48,7 +49,10 @@ export default async function HoyPage({
     >
     <main className="flex flex-1 flex-col px-4 py-10 sm:px-6">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-        <h1 className="text-3xl font-bold">Daily Blocks</h1>
+        <h1 className="flex items-center gap-3 text-3xl font-bold">
+          <Image src="/icon/192.png" alt="" width={40} height={40} className="rounded-lg" priority />
+          Depth30
+        </h1>
 
         <DistractionAlert dateKey={dateKey} />
 

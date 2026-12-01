@@ -47,8 +47,8 @@ async function showRestNotification(sessionId: number) {
     await reg?.showNotification(title, {
       body,
       tag,
-      icon: "/icon/192",
-      badge: "/icon/192",
+      icon: "/icon/192.png",
+      badge: "/icon/192.png",
       data: { url },
       ...(vibrate && { vibrate }),
     } as NotificationOptions);

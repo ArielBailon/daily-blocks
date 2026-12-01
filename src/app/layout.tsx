@@ -11,11 +11,18 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = {
-  title: "daily-blocks",
+  title: "Depth30",
   description: "Planificación diaria por bloques de tiempo",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon/192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: "/apple-icon.png",
+  },
   appleWebApp: {
     capable: true,
-    title: "daily-blocks",
+    title: "Depth30",
     statusBarStyle: "black",
   },
 };

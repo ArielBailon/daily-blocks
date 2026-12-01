@@ -1,12 +1,12 @@
-# ActivityWatch en daily-blocks
+# ActivityWatch en Depth30
 
-daily-blocks puede mostrar qué hiciste en la PC durante cada bloque leyendo
+Depth30 puede mostrar qué hiciste en la PC durante cada bloque leyendo
 [ActivityWatch](https://activitywatch.net/), que corre en tu PC en
 `http://localhost:5600`.
 
 La integración es 100% del navegador: la app en Vercel no puede llegar a tu PC,
 así que es el navegador de la PC el que consulta ActivityWatch directamente.
-Nada de ActivityWatch se envía a daily-blocks ni se guarda en su base de datos;
+Nada de ActivityWatch se envía a Depth30 ni se guarda en su base de datos;
 los títulos de ventana y las URLs nunca salen del navegador.
 
 Por ahora es solo para escritorio: en pantallas angostas (el celular) no se
@@ -39,7 +39,7 @@ en `http://localhost:5600/api/0/info`.
 
    ```toml
    [server]
-   cors_origins = "https://daily-blocks-mu.vercel.app,http://localhost:3000"
+   cors_origins = "https://depth30.arielbailon.dev,http://localhost:3000"
    ```
 
    No cambies la sección `[server-testing]`.
@@ -60,7 +60,7 @@ curl -s -o /dev/null -D - -H "Origin: http://localhost:3000" http://localhost:56
 
 ## Permiso de red local en Chrome
 
-La primera vez que abras `https://daily-blocks-mu.vercel.app` con
+La primera vez que abras `https://depth30.arielbailon.dev` con
 ActivityWatch corriendo, Chrome puede preguntar si el sitio puede acceder a
 dispositivos de tu red local. Acepta para que la integración funcione. Si lo
 rechazaste, puedes cambiarlo en la configuración del sitio (el ícono a la

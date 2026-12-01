@@ -10,10 +10,9 @@ describe("classifyRequest", () => {
     "/sw.js",
     "/offline.html",
     "/favicon.ico",
-    "/icon/192",
-    "/icon/512",
-    "/apple-icon",
-    "/apple-icon-abc123.png",
+    "/icon/192.png",
+    "/icon/512.png",
+    "/apple-icon.png",
   ])("%s is public", (path) => {
     expect(classifyRequest("GET", path)).toBe("public");
   });

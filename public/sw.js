@@ -47,11 +47,11 @@ self.addEventListener("push", (event) => {
   } catch {
     payload = {};
   }
-  const title = typeof payload.title === "string" && payload.title ? payload.title : "daily-blocks";
+  const title = typeof payload.title === "string" && payload.title ? payload.title : "Depth30";
   const options = {
     body: typeof payload.body === "string" ? payload.body : undefined,
-    icon: "/icon/192",
-    badge: "/icon/192",
+    icon: "/icon/192.png",
+    badge: "/icon/192.png",
     data: { url: targetUrl(payload.url) },
   };
   if (typeof payload.tag === "string" && payload.tag) {
