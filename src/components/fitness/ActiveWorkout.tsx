@@ -288,7 +288,8 @@ export function ActiveWorkout({
         setActionError(body?.error ?? "Error al terminar la sesión");
         return;
       }
-      router.push("/fitness");
+      // Post-session summary (34c).
+      router.push(`/fitness/history/${initial.id}`);
       router.refresh();
     } catch {
       setActionError("Error al terminar la sesión");

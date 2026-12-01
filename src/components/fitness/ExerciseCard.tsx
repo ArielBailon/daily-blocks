@@ -15,7 +15,8 @@ import {
 } from "@/lib/fitness/draft";
 import { formatSet } from "@/lib/fitness/format";
 import { describePlates } from "@/lib/fitness/plates";
-import type { Suggestion, SuggestionStatus } from "@/lib/fitness/progression";
+import type { Suggestion } from "@/lib/fitness/progression";
+import { STATUS_CHIP } from "@/lib/fitness/status-chip";
 import type { PreviousSet } from "@/lib/fitness/sessions";
 import { NOTES_MAX } from "@/lib/validation/fitness";
 
@@ -57,14 +58,6 @@ export type DraftExercise = {
   // equipment BARBELL: show the plate calculator (34b).
   barbell: boolean;
   sets: DraftSet[];
-};
-
-const STATUS_CHIP: Record<SuggestionStatus, { label: string; className: string }> = {
-  UP_WEIGHT: { label: "Subir peso", className: "border-status-green text-status-green" },
-  ADD_REP: { label: "+1 rep", className: "border-status-green text-status-green" },
-  HOLD: { label: "Mantener", className: "border-status-yellow text-status-yellow" },
-  DELOAD_LOAD: { label: "Descarga", className: "border-status-red text-status-red" },
-  STALLED: { label: "Estancado", className: "border-status-red text-status-red" },
 };
 
 // 3 is stored for "3+".

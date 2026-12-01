@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { formatDateLong, formatSet } from "@/lib/fitness/format";
 import type { HistorySession } from "@/lib/fitness/history";
@@ -120,6 +121,12 @@ function SessionCard({
           {session.durationMin !== null && `${session.durationMin} min · `}
           {session.totalSets} series
         </p>
+        <Link
+          href={`/fitness/history/${session.id}`}
+          className="self-start text-sm underline underline-offset-4 hover:text-accent"
+        >
+          Ver resumen
+        </Link>
       </header>
 
       <ul className="flex flex-wrap gap-2">

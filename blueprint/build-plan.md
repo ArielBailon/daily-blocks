@@ -262,7 +262,7 @@
           BARBELL con barra y discos configurables; hora estimada de salida
           según los promedios reales, con aviso suave por encima de 75 min
           (configurable).
-    - [ ] 34c. Resumen post-sesión - duración, series, PRs, volumen frente a
+    - [x] 34c. Resumen post-sesión - duración, series, PRs, volumen frente a
           la última sesión del mismo día, descanso promedio frente al objetivo
           y objetivos de la próxima sesión.
     - [ ] 34d. Detector de deload - sugiere una semana de descarga (3 o más
