@@ -3,6 +3,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { parseDateKey, resolveToday } from "@/lib/date";
 import { blockUpdateInput } from "@/lib/validation/day";
+import { syncBlockPushes } from "@/lib/notifications/block-sync-deps";
 
 export async function PATCH(
   request: Request,
@@ -80,6 +81,9 @@ export async function PATCH(
         { status: 409 }
       );
     }
+
+    // Block notifications (35b): only text or tag changes move them.
+    if (activity !== undefined || tag !== undefined) await syncBlockPushes(dateParam);
 
     return NextResponse.json({
       id: block.id,

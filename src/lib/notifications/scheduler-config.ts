@@ -96,4 +96,12 @@ export const pushScheduler = {
     schedulePush(deps(), key, sendAt, payload, options),
   cancel: (key: string) => cancelPush(deps(), key),
   deliver: (body: DeliveryBody) => deliverPush(deps(), body),
+  // Pending pushes whose key starts with the prefix (35b: one day's blocks).
+  listScheduled: async (prefix: string) => {
+    const rows = await prisma.scheduledPush.findMany({
+      where: { key: { startsWith: prefix }, status: "SCHEDULED" },
+      select: { key: true, sendAt: true, payload: true },
+    });
+    return rows.map((r) => ({ key: r.key, sendAt: r.sendAt, payload: r.payload as PushPayload }));
+  },
 };

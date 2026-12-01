@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { parseDateKey, resolveToday } from "@/lib/date";
+import { syncBlockPushes } from "@/lib/notifications/block-sync-deps";
 
 export async function DELETE(
   _request: Request,
@@ -33,6 +34,8 @@ export async function DELETE(
         );
       }
     }
+    // Block notifications (35b): the day is empty now, so pending ones go away.
+    await syncBlockPushes(dateParam);
     return new Response(null, { status: 204 });
   } catch {
     return NextResponse.json(

@@ -271,13 +271,13 @@
     - [x] 34e. API v1 ampliada - campos nuevos en las respuestas,
           `GET /api/v1/fitness/progression-status` y `docs/fitness-api.md`
           actualizado.
-- [ ] 35. Notificaciones de bloques del día - reutiliza `PushScheduler` y
+- [x] 35. Notificaciones de bloques del día - reutiliza `PushScheduler` y
       `sendPush`, sin cron externo.
     - [x] 35a. Transiciones puras con tests - un aviso solo cuando cambia la
           actividad entre bloques seguidos: compara la etiqueta si el bloque la
           tiene y el texto si no. Cubre días vacíos, la misma actividad seguida,
           cambios de inicio y fin, e idempotencia.
-    - [ ] 35b. Programación y ajustes - al generar o editar el día, cancela y
+    - [x] 35b. Programación y ajustes - al generar o editar el día, cancela y
           reprograma los avisos pendientes (key `block:<fecha>:<hora de
           inicio>`). Antelación configurable (default 5 min, 0 = al empezar),
           silenciar etiquetas y zona horaria de las notificaciones (default

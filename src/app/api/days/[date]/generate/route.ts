@@ -3,6 +3,7 @@ import { parseDateKey, resolveToday } from "@/lib/date";
 import { closePastPlans, generateDay } from "@/lib/daily-plan";
 import { generateDayInput } from "@/lib/validation/day";
 import { getPresetRoutine } from "@/lib/presets";
+import { syncBlockPushes } from "@/lib/notifications/block-sync-deps";
 
 export async function POST(
   request: Request,
@@ -73,6 +74,8 @@ export async function POST(
     }
 
     const { plan } = result;
+    // Block notifications (35b): best effort, never fails the request.
+    await syncBlockPushes(dateParam);
     return NextResponse.json({
       startTime: plan.startTime,
       endTime: plan.endTime,

@@ -88,3 +88,35 @@ export function zonedTimeToUtc(dateKey: string, minutes: number): Date {
   const wallMs = day.getTime() + minutes * 60_000;
   return new Date(wallMs - (wallClockAsUtcMs(wallMs) - wallMs));
 }
+
+// Same as zonedTimeToUtc for any IANA zone (35b: the notification time zone).
+// Two passes so zones with daylight saving land on the right offset.
+const zoneFormats = new Map<string, Intl.DateTimeFormat>();
+function zoneWallClockAsUtcMs(timeZone: string, instantMs: number): number {
+  let format = zoneFormats.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    });
+    zoneFormats.set(timeZone, format);
+  }
+  const parts = format.formatToParts(new Date(instantMs));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((p) => p.type === type)?.value);
+  return Date.UTC(part("year"), part("month") - 1, part("day"), part("hour"), part("minute"), part("second"));
+}
+
+export function zonedTimeToUtcIn(timeZone: string, dateKey: string, minutes: number): Date {
+  const day = parseDateKey(dateKey);
+  if (!day) throw new RangeError(`Invalid date key: ${dateKey}`);
+  const wallMs = day.getTime() + minutes * 60_000;
+  const guess = wallMs - (zoneWallClockAsUtcMs(timeZone, wallMs) - wallMs);
+  return new Date(wallMs - (zoneWallClockAsUtcMs(timeZone, guess) - guess));
+}

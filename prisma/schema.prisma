@@ -314,6 +314,15 @@ model DeloadWeek {
   createdAt DateTime @default(now())
 }
 
+// Single row (id 1) of block-notification settings (35b), editable in /ajustes.
+// timeZone applies only to notifications; the app keeps APP_TIME_ZONE.
+model NotificationSettings {
+  id           Int        @id @default(1)
+  blockLeadMin Int        @default(5)
+  mutedTags    BlockTag[] @default([])
+  timeZone     String     @default("America/Guayaquil")
+}
+
 model BodyWeightEntry {
   id   Int      @id @default(autoincrement())
   date DateTime @unique @db.Date
