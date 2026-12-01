@@ -13,6 +13,7 @@ const P = (over: Partial<ProgressionParams> = {}): ProgressionParams => ({
 });
 
 const C = (over: Partial<ModifierContext> = {}): ModifierContext => ({
+  deload: false,
   returnSession: null,
   readiness: null,
   elbowPain: null,
@@ -229,7 +230,7 @@ describe("suggestWithModifiers - precedence", () => {
   const PR = P({ speed: "PROTECTED" });
 
   it("return beats elbow 8 and severe readiness", () => {
-    const s = suggestWithModifiers(PR, ADD, { returnSession: 1, elbowPain: 8, readiness: { sleep: 1, energy: 1, pain: 5 } });
+    const s = suggestWithModifiers(PR, ADD, { deload: false, returnSession: 1, elbowPain: 8, readiness: { sleep: 1, energy: 1, pain: 5 } });
     expect(s.mode).toBe("RETURN");
     expect(weights(s)).toEqual([50, 50, 50]);
   });
@@ -281,5 +282,39 @@ describe("nextReturnSession", () => {
   it("crosses month boundaries by calendar day", () => {
     expect(nextReturnSession({ today: "2027-01-05", last: at("2026-12-26"), afterDays: 10 })).toBe(1);
     expect(nextReturnSession({ today: "2027-01-04", last: at("2026-12-26"), afterDays: 10 })).toBeNull();
+  });
+});
+
+describe("suggestWithModifiers - deload week (34d)", () => {
+  it("-10 % at repMin with mode DELOAD", () => {
+    const s = suggestWithModifiers(P(), ADD, C({ deload: true }));
+    expect(s.status).toBe("DELOAD_LOAD");
+    expect(weights(s)).toEqual([52.5, 52.5, 52.5]);
+    expect(reps(s)).toEqual([8, 8, 8]);
+    expect(s.mode).toBe("DELOAD");
+    expect(s.targetRir).toBe(2);
+    expect(s.reason).toBe("Semana de descarga: baja a 52.5 kg, mitad de series.");
+  });
+
+  it("follows the session's (halved) set count", () => {
+    expect(suggestWithModifiers(P({ plannedSets: 2 }), ADD, C({ deload: true })).sets).toHaveLength(2);
+  });
+
+  it("bodyweight: HOLD repeating the last session", () => {
+    const s = suggestWithModifiers(P({ loadStep: null }), [sess(0, [10, 9, 8])], C({ deload: true }));
+    expect(s.status).toBe("HOLD");
+    expect(reps(s)).toEqual([10, 9, 8]);
+    expect(s.reason).toBe("Semana de descarga: mitad de series.");
+  });
+
+  it("first time: the engine's suggestion with mode DELOAD", () => {
+    const s = suggestWithModifiers(P(), [], C({ deload: true }));
+    expect(s).toEqual({ ...suggestProgression(P(), []), mode: "DELOAD", targetRir: 2 });
+  });
+
+  it("beats return and elbow 8", () => {
+    const s = suggestWithModifiers(P({ speed: "PROTECTED" }), ADD, C({ deload: true, returnSession: 1, elbowPain: 8 }));
+    expect(s.mode).toBe("DELOAD");
+    expect(s.targetRir).toBe(2);
   });
 });

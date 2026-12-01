@@ -20,11 +20,13 @@ import { daysBetween } from "./week";
 
 export type Readiness = { sleep: number; energy: number; pain: number }; // 1..5; pain 5 = worst
 export type ModifierContext = {
+  // Inside a scheduled deload week (34d): beats every other modifier.
+  deload: boolean;
   returnSession: 1 | 2 | 3 | null;
   readiness: Readiness | null;
   elbowPain: number | null; // 0..10
 };
-export type SuggestionMode = "RETURN" | "PROTECTED" | "READINESS" | "NORMAL";
+export type SuggestionMode = "DELOAD" | "RETURN" | "PROTECTED" | "READINESS" | "NORMAL";
 export type ModifiedSuggestion = Suggestion & { mode: SuggestionMode; targetRir: number | null };
 
 const RETURN_PCT = { 1: 0.85, 2: 0.9, 3: 1 } as const;
@@ -70,6 +72,28 @@ export function suggestWithModifiers(
   const L = workingSessions(history)[0] as HistorySession | undefined;
   const n = Math.max(0, params.plannedSets);
   const { returnSession, readiness, elbowPain } = context;
+
+  // 0. Deload week (34d): -10 % at repMin; the session already has half the sets.
+  if (context.deload) {
+    if (!L) return { ...engine, mode: "DELOAD", targetRir: params.targetRir };
+    if (params.loadStep === null) {
+      return {
+        status: "HOLD",
+        sets: repeatLast(L, n),
+        reason: "Semana de descarga: mitad de series.",
+        mode: "DELOAD",
+        targetRir: params.targetRir,
+      };
+    }
+    const weight = deloadWeight(baseWeight(L), params.loadStep);
+    return {
+      status: "DELOAD_LOAD",
+      sets: fromLast(L, weight, params.repMin, n),
+      reason: `Semana de descarga: baja a ${fmtWeight(weight)}, mitad de series.`,
+      mode: "DELOAD",
+      targetRir: params.targetRir,
+    };
+  }
 
   // 1. Return after a break.
   if (returnSession !== null && L) {

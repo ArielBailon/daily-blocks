@@ -11,6 +11,7 @@ import { nextReturnSession, suggestWithModifiers, type ModifiedSuggestion, type 
 import { detectPR, type LoggedSet } from "./records";
 import { nextReplacedFrom, substituteCandidates } from "./substitutes";
 import { historyPace } from "./finish-time";
+import { deloadWeekFor } from "./deload-state";
 import type { MuscleKey, MuscleMap } from "./seed-data";
 import { localDateKey } from "./week";
 
@@ -69,6 +70,8 @@ export type SessionDto = {
   // Day state (33b): return session 1..3 and the readiness check, null when unset.
   returnSession: 1 | 2 | 3 | null;
   readiness: Readiness | null;
+  // Session date inside a scheduled deload week (34d).
+  deload: boolean;
   // Finish time and plates (34b): seconds per set from the last 10 completed
   // sessions (null without history), the warning limit and the plate setup.
   paceSecPerSet: number | null;
@@ -220,7 +223,7 @@ const returnSessionOf = (n: number | null): 1 | 2 | 3 | null =>
   n === 1 || n === 2 || n === 3 ? n : null;
 
 async function toDto(row: SessionRow): Promise<SessionDto> {
-  const [previous, history, settings, elbowPain, allExercises, paceSecPerSet] = await Promise.all([
+  const [previous, history, settings, elbowPain, allExercises, paceSecPerSet, deloadWeek] = await Promise.all([
     Promise.all(row.exercises.map((e) => loadPrevious(row.id, e.exerciseId))),
     Promise.all(row.exercises.map((e) => loadHistory(row.id, e.exerciseId))),
     getFitnessSettings(),
@@ -230,6 +233,7 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
       select: { id: true, name: true, muscles: true, active: true, substituteIds: true },
     }),
     loadPace(row.id),
+    deloadWeekFor(toDateKey(row.date)),
   ]);
   const catalog = allExercises.map((x) => ({
     id: x.id,
@@ -242,7 +246,8 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
   const inSession = row.exercises.map((e) => e.exerciseId);
   const readiness = readinessOf(row);
   const returnSession = returnSessionOf(row.returnSession);
-  const context = { returnSession, readiness, elbowPain };
+  const deload = deloadWeek !== null;
+  const context = { deload, returnSession, readiness, elbowPain };
   const now = new Date();
   const mobility = row.routineDay?.mobility ?? [];
   return {
@@ -265,6 +270,7 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
         : null,
     returnSession,
     readiness,
+    deload,
     paceSecPerSet,
     sessionWarnMin: settings.sessionWarnMin,
     plates: { barKg: settings.barWeightKg, platesKg: settings.plateSizesKg },
@@ -365,6 +371,9 @@ export async function createSession(
     }),
     getFitnessSettings(),
   ]);
+  // Deload week (34d): half the sets, rounded up.
+  const inDeload = (await deloadWeekFor(today)) !== null;
+  const plannedSets = (sets: number) => (inDeload ? Math.ceil(sets / 2) : sets);
   const returnSession = nextReturnSession({
     today,
     last: lastDone && { date: toDateKey(lastDone.date), returnSession: lastDone.returnSession },
@@ -382,11 +391,11 @@ export async function createSession(
           create: day.exercises.map((x) => ({
             exerciseId: x.exerciseId,
             order: x.order,
-            target: `${x.sets} × ${x.reps} · RIR ${x.rir}`,
+            target: `${plannedSets(x.sets)} × ${x.reps} · RIR ${x.rir}${inDeload ? " · descarga" : ""}`,
             note: x.note,
             ...sessionParamsFromRoutine(x),
             sets: {
-              create: Array.from({ length: x.sets }, (_, i) => ({
+              create: Array.from({ length: plannedSets(x.sets) }, (_, i) => ({
                 setNumber: i + 1,
               })),
             },

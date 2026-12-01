@@ -306,6 +306,14 @@ model FitnessSettings {
   sessionWarnMin           Int       @default(75)
 }
 
+// Scheduled deload week (34d): Monday to Sunday starting on startDate. During
+// it new sessions get half the sets and every suggestion deloads.
+model DeloadWeek {
+  id        Int      @id @default(autoincrement())
+  startDate DateTime @unique @db.Date
+  createdAt DateTime @default(now())
+}
+
 model BodyWeightEntry {
   id   Int      @id @default(autoincrement())
   date DateTime @unique @db.Date

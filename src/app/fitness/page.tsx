@@ -1,6 +1,8 @@
+import { DeloadCard } from "@/components/fitness/DeloadCard";
 import { QuickStart } from "@/components/fitness/QuickStart";
 import { WeightCard } from "@/components/fitness/WeightCard";
 import { loadDashboard } from "@/lib/fitness/dashboard";
+import { loadDeloadState } from "@/lib/fitness/deload-state";
 import { formatDateShort, formatSet } from "@/lib/fitness/format";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +12,7 @@ const CARD_TITLE =
   "text-sm font-semibold uppercase tracking-wide text-foreground/60";
 
 export default async function FitnessDashboardPage() {
-  const data = await loadDashboard();
+  const [data, deload] = await Promise.all([loadDashboard(), loadDeloadState()]);
   const { stats } = data;
 
   return (
@@ -39,6 +41,8 @@ export default async function FitnessDashboardPage() {
               todayWeekday={data.todayWeekday}
               active={data.active}
             />
+
+            <DeloadCard state={deload} />
 
             <section className={CARD}>
               <h2 className={CARD_TITLE}>Mejores marcas (1RM estimado)</h2>

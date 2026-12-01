@@ -265,7 +265,7 @@
     - [x] 34c. Resumen post-sesión - duración, series, PRs, volumen frente a
           la última sesión del mismo día, descanso promedio frente al objetivo
           y objetivos de la próxima sesión.
-    - [ ] 34d. Detector de deload - sugiere una semana de descarga (3 o más
+    - [x] 34d. Detector de deload - sugiere una semana de descarga (3 o más
           ejercicios STALLED, o estado medio de 2 o menos durante 2 semanas),
           con un botón para aplicarla a la semana siguiente.
     - [ ] 34e. API v1 ampliada - campos nuevos en las respuestas,

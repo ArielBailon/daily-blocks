@@ -328,6 +328,11 @@ export function ActiveWorkout({
             </p>
             <div className="flex min-w-0 items-center gap-2">
               <h1 className="truncate text-xl font-bold">{initial.name}</h1>
+              {initial.deload && (
+                <span className="shrink-0 rounded-full border border-status-yellow px-2 py-0.5 text-xs font-semibold text-status-yellow">
+                  Descarga
+                </span>
+              )}
               {returnSession !== null && (
                 <span className="shrink-0 rounded-full border border-accent px-2 py-0.5 text-xs font-semibold text-accent">
                   Retorno {returnSession}/3
