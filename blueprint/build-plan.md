@@ -238,7 +238,7 @@
           silencio si el navegador no lo soporta.
 - [ ] 32. Motor de progresión (doble progresión) - mismas entradas, misma
       sugerencia.
-    - [ ] 32a. Reglas puras con tests - UP_WEIGHT, ADD_REP, HOLD, DELOAD_LOAD
+    - [x] 32a. Reglas puras con tests - UP_WEIGHT, ADD_REP, HOLD, DELOAD_LOAD
           y STALLED (e1RM con Epley); modificadores FAST/NORMAL/SLOW/PROTECTED;
           redondeo al `loadStep`. Casos sin historial y sesiones viejas sin RIR.
           Usa el rango y el RIR de la rutina del día.
