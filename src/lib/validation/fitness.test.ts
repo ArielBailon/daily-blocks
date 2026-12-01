@@ -119,3 +119,22 @@ describe("replaceExercise", () => {
     expect(ok({ id: "3", exerciseId: 7 })).toBe(false);
   });
 });
+
+describe("plate and warning settings", () => {
+  const ok = (v: unknown) => fitnessSettingsInput.safeParse(v).success;
+  it("bar 1..50 kg in 0.25 steps", () => {
+    expect(ok({ barWeightKg: 20 })).toBe(true);
+    expect(ok({ barWeightKg: 7.25 })).toBe(true);
+    for (const v of [0, 51, 20.1]) expect(ok({ barWeightKg: v })).toBe(false);
+  });
+  it("plates: 1..10 distinct sizes 0.25..50 in 0.25 steps", () => {
+    expect(ok({ plateSizesKg: [25, 20, 2.5, 1.25] })).toBe(true);
+    for (const v of [[], [0], [0.3], [60], [5, 5], Array.from({ length: 11 }, (_, i) => i + 1), "25 20"]) {
+      expect(ok({ plateSizesKg: v })).toBe(false);
+    }
+  });
+  it("warning 20..240 whole minutes", () => {
+    expect(ok({ sessionWarnMin: 75 })).toBe(true);
+    for (const v of [19, 241, 75.5]) expect(ok({ sessionWarnMin: v })).toBe(false);
+  });
+});

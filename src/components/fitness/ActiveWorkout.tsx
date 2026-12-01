@@ -10,6 +10,7 @@ import {
   type DraftSet,
 } from "@/lib/fitness/draft";
 import type { Readiness } from "@/lib/fitness/modifiers";
+import { estimateFinish } from "@/lib/fitness/finish-time";
 import { formatDateLong } from "@/lib/fitness/format";
 import { MUSCLE_GROUPS } from "@/lib/fitness/seed-data";
 import type { SessionDto } from "@/lib/fitness/sessions";
@@ -44,6 +45,7 @@ function toDraft(e: SessionDto["exercises"][number]): DraftExercise {
     suggestion: e.suggestion,
     protected: e.protected,
     replacedFrom: e.replacedFrom,
+    barbell: e.barbell,
     substitutes: e.substitutes,
     // Empty sets start with the suggested weight and reps (32b).
     sets: prefillSets(e.sets.map(fromServer), e.suggestion.sets),
@@ -59,7 +61,8 @@ function formatElapsed(ms: number): string {
 }
 
 // Computed from startedAt, so it survives reloads and a session started on another device.
-function useElapsed(startedAt: string): string {
+// Also returns the tick's clock (null before mount) for the finish estimate (34b).
+function useElapsed(startedAt: string): { text: string; now: number | null } {
   const start = new Date(startedAt).getTime();
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -68,8 +71,11 @@ function useElapsed(startedAt: string): string {
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
-  return now === null ? "00:00" : formatElapsed(now - start);
+  return { text: now === null ? "00:00" : formatElapsed(now - start), now };
 }
+
+const formatClock = (ms: number) =>
+  new Date(ms).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
 
 const SECONDARY_BUTTON =
   "min-h-11 rounded-lg border border-muted px-5 transition-colors hover:border-accent disabled:opacity-50";
@@ -84,7 +90,7 @@ export function ActiveWorkout({
   const router = useRouter();
   const autosave = useSessionAutosave(initial.id);
   const { queue, flush, structural, dropExercise } = autosave;
-  const elapsed = useElapsed(initial.startedAt);
+  const { text: elapsed, now } = useElapsed(initial.startedAt);
   // This screen only exists while the session is IN_PROGRESS: keep it lit.
   useWakeLock();
 
@@ -120,6 +126,18 @@ export function ActiveWorkout({
 
   const allSets = exercises.flatMap((e) => e.sets);
   const doneSets = allSets.filter((s) => s.completed).length;
+  // Estimated finish (34b): only remaining sets count; rendered after mount.
+  const finishEstimate =
+    now === null
+      ? null
+      : estimateFinish({
+          startedAtMs: new Date(initial.startedAt).getTime(),
+          nowMs: now,
+          doneSets,
+          remainingSets: allSets.length - doneSets,
+          historyPaceSec: initial.paceSecPerSet,
+          warnMin: initial.sessionWarnMin,
+        });
 
   function changeSets(exerciseId: number, sets: DraftSet[]) {
     setExercises((prev) =>
@@ -321,6 +339,14 @@ export function ActiveWorkout({
             <p className="text-xs tabular-nums text-foreground/60">
               {doneSets}/{allSets.length} series
             </p>
+            {finishEstimate && (
+              <p
+                className={`text-xs tabular-nums ${finishEstimate.warn ? "font-semibold text-status-yellow" : "text-foreground/60"}`}
+              >
+                Salida ~{formatClock(finishEstimate.endMs)}
+                {finishEstimate.warn && ` · ${finishEstimate.totalMin} min`}
+              </p>
+            )}
           </div>
         </div>
         <div className="mx-auto w-full max-w-3xl">
@@ -366,6 +392,7 @@ export function ActiveWorkout({
               onNotesChange={(notes) => changeNotes(exercise.exerciseId, notes)}
               onRemove={() => removeExercise(exercise.id)}
               onBusyMachine={() => openReplace(exercise.id)}
+              plates={initial.plates}
             />
           ))}
 

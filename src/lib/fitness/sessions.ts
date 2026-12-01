@@ -10,6 +10,7 @@ import { progressionInputs } from "./progression";
 import { nextReturnSession, suggestWithModifiers, type ModifiedSuggestion, type Readiness } from "./modifiers";
 import { detectPR, type LoggedSet } from "./records";
 import { nextReplacedFrom, substituteCandidates } from "./substitutes";
+import { historyPace } from "./finish-time";
 import type { MuscleKey, MuscleMap } from "./seed-data";
 import { localDateKey } from "./week";
 
@@ -68,6 +69,11 @@ export type SessionDto = {
   // Day state (33b): return session 1..3 and the readiness check, null when unset.
   returnSession: 1 | 2 | 3 | null;
   readiness: Readiness | null;
+  // Finish time and plates (34b): seconds per set from the last 10 completed
+  // sessions (null without history), the warning limit and the plate setup.
+  paceSecPerSet: number | null;
+  sessionWarnMin: number;
+  plates: { barKg: number; platesKg: number[] };
   exercises: {
     id: number;
     exerciseId: number;
@@ -93,6 +99,8 @@ export type SessionDto = {
     // ordered substitute candidates (exercise ids).
     replacedFrom: { id: number; name: string } | null;
     substitutes: number[];
+    // equipment BARBELL: show the plate calculator (34b).
+    barbell: boolean;
     // Double-progression suggestion (32b) adjusted by the day modifiers (33b).
     suggestion: ModifiedSuggestion;
     sets: {
@@ -162,6 +170,28 @@ async function loadHistory(sessionId: number, exerciseId: number) {
   }));
 }
 
+// Seconds per completed set (34b) over the last 10 COMPLETED sessions other
+// than this one.
+async function loadPace(sessionId: number): Promise<number | null> {
+  const rows = await prisma.workoutSession.findMany({
+    where: { status: "COMPLETED", id: { not: sessionId } },
+    orderBy: [{ date: "desc" }, { startedAt: "desc" }],
+    take: 10,
+    select: {
+      durationMin: true,
+      exercises: {
+        select: { sets: { where: { completed: true, reps: { gt: 0 } }, select: { id: true } } },
+      },
+    },
+  });
+  return historyPace(
+    rows.map((r) => ({
+      durationMin: r.durationMin,
+      sets: r.exercises.reduce((n, e) => n + e.sets.length, 0),
+    }))
+  );
+}
+
 // Elbow pain (33b) of the newest COMPLETED session, other than this one, that
 // had a PROTECTED exercise; null when it was skipped or there is none.
 async function loadElbowPain(sessionId: number): Promise<number | null> {
@@ -190,7 +220,7 @@ const returnSessionOf = (n: number | null): 1 | 2 | 3 | null =>
   n === 1 || n === 2 || n === 3 ? n : null;
 
 async function toDto(row: SessionRow): Promise<SessionDto> {
-  const [previous, history, settings, elbowPain, allExercises] = await Promise.all([
+  const [previous, history, settings, elbowPain, allExercises, paceSecPerSet] = await Promise.all([
     Promise.all(row.exercises.map((e) => loadPrevious(row.id, e.exerciseId))),
     Promise.all(row.exercises.map((e) => loadHistory(row.id, e.exerciseId))),
     getFitnessSettings(),
@@ -199,6 +229,7 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
     prisma.exercise.findMany({
       select: { id: true, name: true, muscles: true, active: true, substituteIds: true },
     }),
+    loadPace(row.id),
   ]);
   const catalog = allExercises.map((x) => ({
     id: x.id,
@@ -234,6 +265,9 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
         : null,
     returnSession,
     readiness,
+    paceSecPerSet,
+    sessionWarnMin: settings.sessionWarnMin,
+    plates: { barKg: settings.barWeightKg, platesKg: settings.plateSizesKg },
     exercises: row.exercises.map((e, i) => {
       const loadStep = loadStepFor(
         { loadStep: num(e.exercise.loadStep), equipment: e.exercise.equipment },
@@ -264,6 +298,7 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
         bestReps: e.bestReps,
         previous: previous[i],
         protected: e.exercise.progressionSpeed === "PROTECTED",
+        barbell: e.exercise.equipment === "BARBELL",
         replacedFrom: (() => {
           const from = e.replacedFromExerciseId === null ? undefined : catalogById.get(e.replacedFromExerciseId);
           return from ? { id: from.id, name: from.name } : null;

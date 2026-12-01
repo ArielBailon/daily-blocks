@@ -258,7 +258,7 @@
 - [ ] 34. Resumen, control y datos
     - [x] 34a. Máquina ocupada - sustitutos con el mismo músculo principal que
           reemplazan el ejercicio en la sesión (`replacedFromExerciseId`).
-    - [ ] 34b. Calculadora de discos y hora de salida - desglose por lado para
+    - [x] 34b. Calculadora de discos y hora de salida - desglose por lado para
           BARBELL con barra y discos configurables; hora estimada de salida
           según los promedios reales, con aviso suave por encima de 75 min
           (configurable).

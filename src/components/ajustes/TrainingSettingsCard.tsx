@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FitnessSettingsValues } from "@/lib/fitness/params";
+import { parsePlateList } from "@/lib/fitness/plates";
 import { fitnessSettingsFields } from "@/lib/validation/fitness";
 
 type Key = keyof FitnessSettingsValues;
@@ -36,10 +37,34 @@ const GROUPS: { title: string; unit: string; fields: { key: Key; label: string }
     unit: "días",
     fields: [{ key: "returnAfterDays", label: "Días sin entrenar para activar el retorno" }],
   },
+  {
+    title: "Barra y discos",
+    unit: "kg",
+    fields: [
+      { key: "barWeightKg", label: "Barra" },
+      { key: "plateSizesKg", label: "Discos disponibles (separados por espacios)" },
+    ],
+  },
+  {
+    title: "Duración de la sesión",
+    unit: "min",
+    fields: [{ key: "sessionWarnMin", label: "Aviso de duración" }],
+  },
 ];
 
 const toText = (values: FitnessSettingsValues) =>
-  Object.fromEntries(Object.entries(values).map(([k, v]) => [k, String(v)])) as Record<Key, string>;
+  Object.fromEntries(
+    Object.entries(values).map(([k, v]) => [k, Array.isArray(v) ? v.join(" ") : String(v)])
+  ) as Record<Key, string>;
+
+// The plate list (34b) is text; every other field is one number.
+function parseField(key: Key, raw: string): { ok: true; value: number | number[] } | { ok: false; error: string } {
+  if (key === "plateSizesKg") return parsePlateList(raw);
+  if (raw.trim() === "") return { ok: false, error: "Escribe un valor" };
+  const value = Number(raw.replace(",", "."));
+  const check = fitnessSettingsFields[key].safeParse(value);
+  return check.success ? { ok: true, value } : { ok: false, error: check.error.issues[0].message };
+}
 
 export function TrainingSettingsCard({ initial }: { initial: FitnessSettingsValues }) {
   const [text, setText] = useState(() => toText(initial));
@@ -104,18 +129,14 @@ export function TrainingSettingsCard({ initial }: { initial: FitnessSettingsValu
 
   function change(key: Key, raw: string) {
     setText((t) => ({ ...t, [key]: raw }));
-    const value = Number(raw.replace(",", "."));
-    const check = raw.trim() === "" ? null : fitnessSettingsFields[key].safeParse(value);
-    if (!check || !check.success) {
-      setFieldErrors((e) => ({
-        ...e,
-        [key]: check ? check.error.issues[0].message : "Escribe un valor",
-      }));
+    const parsed = parseField(key, raw);
+    if (!parsed.ok) {
+      setFieldErrors((e) => ({ ...e, [key]: parsed.error }));
       delete pending.current[key];
       return;
     }
     setFieldErrors((e) => ({ ...e, [key]: undefined }));
-    pending.current = { ...pending.current, [key]: value };
+    pending.current = { ...pending.current, [key]: parsed.value };
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(flush, SAVE_DELAY_MS);
   }
@@ -148,7 +169,7 @@ export function TrainingSettingsCard({ initial }: { initial: FitnessSettingsValu
                     onChange={(e) => change(key, e.target.value)}
                     aria-invalid={err ? true : undefined}
                     aria-describedby={err ? `${id}-error` : undefined}
-                    className={FIELD_CLASS}
+                    className={key === "plateSizesKg" ? FIELD_CLASS.replace("w-24", "w-48") : FIELD_CLASS}
                   />
                 </div>
                 {err && (

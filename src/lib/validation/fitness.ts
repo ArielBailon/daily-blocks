@@ -195,6 +195,29 @@ export const fitnessSettingsFields = {
     .int("Los días deben ser un número entero")
     .min(1, "Al menos 1 día")
     .max(90, "Máximo 90 días"),
+  // Plate calculator (34b).
+  barWeightKg: z
+    .number("La barra debe ser un número")
+    .min(1, "La barra debe pesar al menos 1 kg")
+    .max(50, "La barra no puede superar 50 kg")
+    .refine((kg) => Number.isInteger(kg * 4), "La barra debe ser múltiplo de 0.25 kg"),
+  plateSizesKg: z
+    .array(
+      z
+        .number("Cada disco debe ser un número")
+        .min(0.25, "Cada disco va de 0.25 a 50 kg")
+        .max(50, "Cada disco va de 0.25 a 50 kg")
+        .refine((kg) => Number.isInteger(kg * 4), "Cada disco debe ser múltiplo de 0.25 kg"),
+      "Los discos deben ser una lista"
+    )
+    .min(1, "Escribe al menos un disco")
+    .max(10, "Máximo 10 tamaños de disco")
+    .refine((list) => new Set(list).size === list.length, "Hay discos repetidos"),
+  sessionWarnMin: z
+    .number("El aviso debe ser un número")
+    .int("El aviso debe ser un número entero de minutos")
+    .min(20, "El aviso va de 20 a 240 min")
+    .max(240, "El aviso va de 20 a 240 min"),
 };
 
 export const fitnessSettingsInput = z

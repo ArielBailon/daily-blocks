@@ -298,6 +298,12 @@ model FitnessSettings {
   loadStepCableKg          Decimal @default(2.5) @db.Decimal(5, 2)
   // Days without a completed session that start return mode (33b).
   returnAfterDays          Int     @default(10)
+  // Plate calculator (34b): bar weight and the plate sizes available (unlimited
+  // pairs), largest first. Logged barbell weight is the total with the bar.
+  barWeightKg              Decimal   @default(20) @db.Decimal(5, 2)
+  plateSizesKg             Decimal[] @default([25, 20, 15, 10, 5, 2.5, 1.25]) @db.Decimal(5, 2)
+  // Soft warning when the estimated session length passes this (34b).
+  sessionWarnMin           Int       @default(75)
 }
 
 model BodyWeightEntry {

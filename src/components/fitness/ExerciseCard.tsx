@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   addSet,
   currentSetIndex,
+  parseWeight,
   removeLastSet,
   setLastRir,
   showRirChips,
@@ -13,6 +14,7 @@ import {
   type DraftSet,
 } from "@/lib/fitness/draft";
 import { formatSet } from "@/lib/fitness/format";
+import { describePlates } from "@/lib/fitness/plates";
 import type { Suggestion, SuggestionStatus } from "@/lib/fitness/progression";
 import type { PreviousSet } from "@/lib/fitness/sessions";
 import { NOTES_MAX } from "@/lib/validation/fitness";
@@ -52,6 +54,8 @@ export type DraftExercise = {
   // Busy machine (34a): original exercise when replaced, candidate ids.
   replacedFrom: { id: number; name: string } | null;
   substitutes: number[];
+  // equipment BARBELL: show the plate calculator (34b).
+  barbell: boolean;
   sets: DraftSet[];
 };
 
@@ -215,6 +219,7 @@ export function ExerciseCard({
   onNotesChange,
   onRemove,
   onBusyMachine,
+  plates,
 }: {
   exercise: DraftExercise;
   onSetsChange: (sets: DraftSet[]) => void;
@@ -224,6 +229,8 @@ export function ExerciseCard({
   onRemove: () => void;
   // Opens the substitute sheet (34a).
   onBusyMachine: () => void;
+  // Bar and plate sizes from /ajustes (34b).
+  plates: { barKg: number; platesKg: number[] };
 }) {
   const [hint, setHint] = useState<{ index: number; text: string } | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -437,6 +444,18 @@ export function ExerciseCard({
           );
         })}
       </div>
+
+      {/* Plate calculator (34b): first set not completed with a valid weight. */}
+      {exercise.barbell &&
+        (() => {
+          const next = sets.find((s) => !s.completed);
+          const kg = next ? parseWeight(next.weight) : null;
+          return kg === null ? null : (
+            <p className="text-sm tabular-nums text-foreground/70">
+              {describePlates(kg, plates.barKg, plates.platesKg)}
+            </p>
+          );
+        })()}
 
       {showRirChips(sets) && (
         <RirChips

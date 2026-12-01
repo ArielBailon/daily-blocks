@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "FitnessSettings" ADD COLUMN     "barWeightKg" DECIMAL(5,2) NOT NULL DEFAULT 20,
+ADD COLUMN     "plateSizesKg" DECIMAL(5,2)[] DEFAULT ARRAY[25, 20, 15, 10, 5, 2.5, 1.25]::DECIMAL(5,2)[],
+ADD COLUMN     "sessionWarnMin" INTEGER NOT NULL DEFAULT 75;

@@ -14,6 +14,10 @@ export type FitnessSettingsValues = {
   loadStepMachineKg: number;
   loadStepCableKg: number;
   returnAfterDays: number;
+  // Plate calculator and session warning (34b).
+  barWeightKg: number;
+  plateSizesKg: number[];
+  sessionWarnMin: number;
 };
 
 // Same values as the FitnessSettings column defaults.
@@ -27,6 +31,9 @@ export const DEFAULT_FITNESS_SETTINGS: FitnessSettingsValues = {
   loadStepMachineKg: 5,
   loadStepCableKg: 2.5,
   returnAfterDays: 10,
+  barWeightKg: 20,
+  plateSizesKg: [25, 20, 15, 10, 5, 2.5, 1.25],
+  sessionWarnMin: 75,
 };
 
 export type RepRange = { repMin: number; repMax: number };

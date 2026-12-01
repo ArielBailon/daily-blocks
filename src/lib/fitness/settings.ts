@@ -14,6 +14,9 @@ function toValues(row: NonNullable<Row>): FitnessSettingsValues {
     loadStepMachineKg: row.loadStepMachineKg.toNumber(),
     loadStepCableKg: row.loadStepCableKg.toNumber(),
     returnAfterDays: row.returnAfterDays,
+    barWeightKg: row.barWeightKg.toNumber(),
+    plateSizesKg: row.plateSizesKg.map((p) => p.toNumber()).sort((a, b) => b - a),
+    sessionWarnMin: row.sessionWarnMin,
   };
 }
 
