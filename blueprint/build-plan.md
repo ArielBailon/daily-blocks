@@ -248,7 +248,7 @@
           y la columna "Anterior" sin cambios.
 - [ ] 33. Retorno, estado y codo - precedencia retorno > protegido > estado >
       progresión normal, cubierta con tests.
-    - [ ] 33a. Lógica pura con tests - modo retorno (80–85 %, 90 % y 100 % del
+    - [x] 33a. Lógica pura con tests - modo retorno (80–85 %, 90 % y 100 % del
           último peso; targetRir +1), ajustes por estado y regla PROTECTED con
           el dolor de codo, y la precedencia entre ellos.
     - [ ] 33b. Interfaz en Workout - check de estado opcional al iniciar

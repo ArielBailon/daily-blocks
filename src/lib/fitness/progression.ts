@@ -25,10 +25,10 @@ const DELOAD_FACTOR = 0.9;
 const EPS = 1e-9;
 
 // Two decimals at most, no floating-point residue.
-const round2 = (n: number) => Math.round(n * 100) / 100;
+export const round2 = (n: number) => Math.round(n * 100) / 100;
 
 // "60 kg", "52.5 kg", "PC" for 0 kg (same convention as formatSet).
-const fmtWeight = (kg: number) => (kg === 0 ? "PC" : `${round2(kg)} kg`);
+export const fmtWeight = (kg: number) => (kg === 0 ? "PC" : `${round2(kg)} kg`);
 
 export const baseWeight = (s: HistorySession) => Math.max(...s.sets.map((x) => x.weightKg));
 export const setE1rm = (x: HistorySet) => x.weightKg * (1 + x.reps / 30);
@@ -39,7 +39,7 @@ const belowFloor = (s: HistorySession, repMin: number) => s.sets.some((x) => x.r
 const sameBase = (a: HistorySession, b: HistorySession) => Math.abs(baseWeight(a) - baseWeight(b)) < EPS;
 
 // Exactly `n` sets: set i comes from source i, extra sets copy the last one.
-function shape(source: SuggestedSet[], n: number): SuggestedSet[] {
+export function shape(source: SuggestedSet[], n: number): SuggestedSet[] {
   const out: SuggestedSet[] = [];
   for (let i = 0; i < n; i++) {
     const s = source[Math.min(i, source.length - 1)];
@@ -48,22 +48,33 @@ function shape(source: SuggestedSet[], n: number): SuggestedSet[] {
   return out;
 }
 
-const repeatLast = (last: HistorySession, n: number) =>
+export const repeatLast = (last: HistorySession, n: number) =>
   shape(
     last.sets.map((x) => ({ weightKg: x.weightKg, reps: x.reps })),
     n,
   );
 
-const uniform = (weightKg: number | null, reps: number, n: number) => shape([{ weightKg, reps }], n);
+export const uniform = (weightKg: number | null, reps: number, n: number) => shape([{ weightKg, reps }], n);
+
+// Sessions the engine reads: working sets only (reps > 0), empty sessions
+// dropped, newest first, at most MAX_SESSIONS.
+export const workingSessions = (history: HistorySession[]): HistorySession[] =>
+  history
+    .map((s) => ({ sets: s.sets.filter((x) => x.reps > 0) }))
+    .filter((s) => s.sets.length > 0)
+    .slice(0, MAX_SESSIONS);
+
+// -10 % rounded down to the load step, at least one step below base, never below 0.
+export function deloadWeight(base: number, loadStep: number): number {
+  const target = Math.floor((base * DELOAD_FACTOR) / loadStep + EPS) * loadStep;
+  return round2(Math.max(0, Math.min(target, base - loadStep)));
+}
 
 export function suggestProgression(params: ProgressionParams, history: HistorySession[]): Suggestion {
   const { repMin, repMax, targetRir, loadStep, speed, plannedSets } = params;
   const n = Math.max(0, plannedSets);
 
-  const sessions = history
-    .map((s) => ({ sets: s.sets.filter((x) => x.reps > 0) }))
-    .filter((s) => s.sets.length > 0)
-    .slice(0, MAX_SESSIONS);
+  const sessions = workingSessions(history);
 
   // 1. No history.
   if (sessions.length === 0) {
@@ -106,8 +117,7 @@ export function suggestProgression(params: ProgressionParams, history: HistorySe
         reason: `Dos sesiones por debajo de ${repMin} reps: quita reps o usa una variante más fácil.`,
       };
     }
-    const target = Math.floor((base * DELOAD_FACTOR) / loadStep + EPS) * loadStep;
-    const weight = round2(Math.max(0, Math.min(target, base - loadStep)));
+    const weight = deloadWeight(base, loadStep);
     return {
       status: "DELOAD_LOAD",
       sets: uniform(weight, repMin, n),
