@@ -31,6 +31,11 @@ const GROUPS: { title: string; unit: string; fields: { key: Key; label: string }
       { key: "loadStepCableKg", label: "Polea (placa)" },
     ],
   },
+  {
+    title: "Retorno",
+    unit: "días",
+    fields: [{ key: "returnAfterDays", label: "Días sin entrenar para activar el retorno" }],
+  },
 ];
 
 const toText = (values: FitnessSettingsValues) =>

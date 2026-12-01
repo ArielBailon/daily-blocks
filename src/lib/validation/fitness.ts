@@ -48,6 +48,18 @@ const fixedNotes = z
   .nullable()
   .transform((v) => (v === "" ? null : v));
 
+// Readiness check (33b): 1..5 each; pain 1 = none, 5 = worst.
+const scale = (label: string) =>
+  z
+    .number(`${label} debe ser un número`)
+    .int(`${label} debe ser un entero`)
+    .min(1, `${label} va de 1 a 5`)
+    .max(5, `${label} va de 1 a 5`);
+const readinessInput = z.object(
+  { sleep: scale("El sueño"), energy: scale("La energía"), pain: scale("El dolor") },
+  "El estado necesita sueño, energía y dolor"
+);
+
 // `sets` replaces the whole set list of that exercise; setNumber is the position + 1.
 export const sessionUpdateInput = z
   .object({
@@ -72,6 +84,9 @@ export const sessionUpdateInput = z
       .max(40)
       .optional(),
     removeExercise: z.object({ id: z.number().int() }).optional(),
+    readiness: readinessInput.nullable().optional(),
+    // Manual return mode (33b): only session 1 can be started by hand.
+    returnSession: z.literal(1, "El retorno manual empieza en 1").nullable().optional(),
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), {
     message: "No hay cambios que guardar",
@@ -171,6 +186,11 @@ export const fitnessSettingsFields = {
   loadStepDumbbellKg: loadStepKg,
   loadStepMachineKg: loadStepKg,
   loadStepCableKg: loadStepKg,
+  returnAfterDays: z
+    .number("Los días deben ser un número")
+    .int("Los días deben ser un número entero")
+    .min(1, "Al menos 1 día")
+    .max(90, "Máximo 90 días"),
 };
 
 export const fitnessSettingsInput = z
@@ -178,3 +198,15 @@ export const fitnessSettingsInput = z
   .partial()
   .strict()
   .refine((v) => Object.keys(v).length > 0, "No hay cambios");
+
+// Finish body (33b): elbow pain 0..10 when the session has PROTECTED exercises.
+export const finishSessionInput = z.object({
+  elbowPain: z
+    .number("El dolor de codo debe ser un número")
+    .int("El dolor de codo debe ser un entero")
+    .min(0, "El dolor de codo va de 0 a 10")
+    .max(10, "El dolor de codo va de 0 a 10")
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
+});

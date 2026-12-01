@@ -222,6 +222,14 @@ model WorkoutSession {
   restTimerStartedAt DateTime?
   restTimerEndsAt    DateTime?
   restTimerVersion   Int           @default(0)
+  // Day state (33b). Readiness 1..5 each, all three set or all null (pain
+  // 1 = none, 5 = worst); returnSession 1..3 or null; elbowPain 0..10 asked at
+  // finish when the session has PROTECTED exercises.
+  readinessSleep     Int?
+  readinessEnergy    Int?
+  readinessPain      Int?
+  returnSession      Int?
+  elbowPain          Int?
 
   exercises SessionExercise[]
 
@@ -285,6 +293,8 @@ model FitnessSettings {
   loadStepDumbbellKg       Decimal @default(2) @db.Decimal(5, 2)
   loadStepMachineKg        Decimal @default(5) @db.Decimal(5, 2)
   loadStepCableKg          Decimal @default(2.5) @db.Decimal(5, 2)
+  // Days without a completed session that start return mode (33b).
+  returnAfterDays          Int     @default(10)
 }
 
 model BodyWeightEntry {

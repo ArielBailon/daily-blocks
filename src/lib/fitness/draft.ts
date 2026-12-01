@@ -143,3 +143,26 @@ export function normalizeSearch(text: string): string {
     .toLowerCase()
     .trim();
 }
+
+const prefillText = (s: SuggestedSetLike) => ({
+  weight: s.weightKg === null ? "" : String(s.weightKg),
+  reps: String(s.reps),
+});
+
+// Day state change (33b): the suggestion was recomputed. A set not completed
+// whose inputs are empty or still hold the old suggestion takes the new one;
+// anything the user typed or completed is kept.
+export function reprefillSets(
+  sets: DraftSet[],
+  oldSuggested: SuggestedSetLike[],
+  newSuggested: SuggestedSetLike[]
+): DraftSet[] {
+  return sets.map((s, i) => {
+    const next = newSuggested[i];
+    if (!next || s.completed) return s;
+    const old = oldSuggested[i] ? prefillText(oldSuggested[i]) : null;
+    const empty = s.weight.trim() === "" && s.reps.trim() === "";
+    const untouched = old !== null && s.weight === old.weight && s.reps === old.reps;
+    return empty || untouched ? { ...s, ...prefillText(next) } : s;
+  });
+}

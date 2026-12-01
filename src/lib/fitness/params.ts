@@ -13,6 +13,7 @@ export type FitnessSettingsValues = {
   loadStepDumbbellKg: number;
   loadStepMachineKg: number;
   loadStepCableKg: number;
+  returnAfterDays: number;
 };
 
 // Same values as the FitnessSettings column defaults.
@@ -25,6 +26,7 @@ export const DEFAULT_FITNESS_SETTINGS: FitnessSettingsValues = {
   loadStepDumbbellKg: 2,
   loadStepMachineKg: 5,
   loadStepCableKg: 2.5,
+  returnAfterDays: 10,
 };
 
 export type RepRange = { repMin: number; repMax: number };

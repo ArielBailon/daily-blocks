@@ -45,8 +45,10 @@ export type DraftExercise = {
   loadStep: number | null;
   fixedNotes: string | null;
   previous: PreviousSet[];
-  // Double-progression suggestion (32b).
+  // Double-progression suggestion (32b), adjusted by the day state (33b).
   suggestion: Suggestion;
+  // PROTECTED progression: finishing asks for elbow pain (33b).
+  protected: boolean;
   sets: DraftSet[];
 };
 

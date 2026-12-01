@@ -20,7 +20,7 @@ type Pending = {
   exerciseNotes?: Record<number, string | null>;
 };
 
-type SaveResponse = { exercises?: SessionDto["exercises"] };
+type SaveResponse = Partial<Pick<SessionDto, "exercises" | "returnSession" | "readiness">>;
 
 export type SaveStatus = "idle" | "saving" | "error";
 

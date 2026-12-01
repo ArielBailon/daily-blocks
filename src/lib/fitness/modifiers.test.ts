@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { suggestWithModifiers, type ModifierContext } from "./modifiers";
+import { nextReturnSession, suggestWithModifiers, type ModifierContext } from "./modifiers";
 import { deloadWeight, suggestProgression, type HistorySession, type ProgressionParams } from "./progression";
 
 const P = (over: Partial<ProgressionParams> = {}): ProgressionParams => ({
@@ -251,5 +251,35 @@ describe("suggestWithModifiers - precedence", () => {
   it("same inputs twice give equal outputs", () => {
     const ctx = C({ elbowPain: 8 });
     expect(suggestWithModifiers(PR, ADD, ctx)).toEqual(suggestWithModifiers(PR, ADD, ctx));
+  });
+});
+
+describe("nextReturnSession", () => {
+  const at = (date: string, returnSession: number | null = null) => ({ date, returnSession });
+  const next = (last: { date: string; returnSession: number | null } | null, today = "2026-12-11") =>
+    nextReturnSession({ today, last, afterDays: 10 });
+
+  it("no completed session: no return", () => {
+    expect(next(null)).toBeNull();
+  });
+
+  it("a gap of exactly N days starts a return; N - 1 does not", () => {
+    expect(next(at("2026-12-01"))).toBe(1);
+    expect(next(at("2026-12-02"))).toBeNull();
+  });
+
+  it("counts 1 -> 2 -> 3 -> normal without a break", () => {
+    expect(next(at("2026-12-10", 1))).toBe(2);
+    expect(next(at("2026-12-10", 2))).toBe(3);
+    expect(next(at("2026-12-10", 3))).toBeNull();
+  });
+
+  it("a new break mid-return restarts at 1", () => {
+    expect(next(at("2026-11-20", 2))).toBe(1);
+  });
+
+  it("crosses month boundaries by calendar day", () => {
+    expect(nextReturnSession({ today: "2027-01-05", last: at("2026-12-26"), afterDays: 10 })).toBe(1);
+    expect(nextReturnSession({ today: "2027-01-04", last: at("2026-12-26"), afterDays: 10 })).toBeNull();
   });
 });

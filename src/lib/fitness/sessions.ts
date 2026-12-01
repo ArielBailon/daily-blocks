@@ -6,7 +6,8 @@ import type { sessionUpdateInput } from "@/lib/validation/fitness";
 import { loadStepFor, restSecFor, sessionParamsFromExercise, sessionParamsFromRoutine } from "./params";
 import type { RestError, RestPlan, RestState, RestTimerDto } from "./rest-timer";
 import { getFitnessSettings } from "./settings";
-import { progressionInputs, suggestProgression, type Suggestion } from "./progression";
+import { progressionInputs } from "./progression";
+import { nextReturnSession, suggestWithModifiers, type ModifiedSuggestion, type Readiness } from "./modifiers";
 import { detectPR, type LoggedSet } from "./records";
 import type { MuscleKey, MuscleMap } from "./seed-data";
 import { localDateKey } from "./week";
@@ -63,6 +64,9 @@ export type SessionDto = {
   cardioDone: boolean;
   // Active rest (31b); null when none.
   restTimer: RestTimerDto;
+  // Day state (33b): return session 1..3 and the readiness check, null when unset.
+  returnSession: 1 | 2 | 3 | null;
+  readiness: Readiness | null;
   exercises: {
     id: number;
     exerciseId: number;
@@ -82,8 +86,10 @@ export type SessionDto = {
     bestWeight: number | null;
     bestReps: number | null;
     previous: PreviousSet[];
-    // Double-progression suggestion (32b), from past sessions only.
-    suggestion: Suggestion;
+    // progressionSpeed PROTECTED: the elbow question is asked at finish (33b).
+    protected: boolean;
+    // Double-progression suggestion (32b) adjusted by the day modifiers (33b).
+    suggestion: ModifiedSuggestion;
     sets: {
       setNumber: number;
       weightKg: number | null;
@@ -151,12 +157,43 @@ async function loadHistory(sessionId: number, exerciseId: number) {
   }));
 }
 
+// Elbow pain (33b) of the newest COMPLETED session, other than this one, that
+// had a PROTECTED exercise; null when it was skipped or there is none.
+async function loadElbowPain(sessionId: number): Promise<number | null> {
+  const last = await prisma.workoutSession.findFirst({
+    where: {
+      status: "COMPLETED",
+      id: { not: sessionId },
+      exercises: { some: { exercise: { progressionSpeed: "PROTECTED" } } },
+    },
+    orderBy: [{ date: "desc" }, { startedAt: "desc" }],
+    select: { elbowPain: true },
+  });
+  return last?.elbowPain ?? null;
+}
+
+const readinessOf = (row: {
+  readinessSleep: number | null;
+  readinessEnergy: number | null;
+  readinessPain: number | null;
+}): Readiness | null =>
+  row.readinessSleep !== null && row.readinessEnergy !== null && row.readinessPain !== null
+    ? { sleep: row.readinessSleep, energy: row.readinessEnergy, pain: row.readinessPain }
+    : null;
+
+const returnSessionOf = (n: number | null): 1 | 2 | 3 | null =>
+  n === 1 || n === 2 || n === 3 ? n : null;
+
 async function toDto(row: SessionRow): Promise<SessionDto> {
-  const [previous, history, settings] = await Promise.all([
+  const [previous, history, settings, elbowPain] = await Promise.all([
     Promise.all(row.exercises.map((e) => loadPrevious(row.id, e.exerciseId))),
     Promise.all(row.exercises.map((e) => loadHistory(row.id, e.exerciseId))),
     getFitnessSettings(),
+    loadElbowPain(row.id),
   ]);
+  const readiness = readinessOf(row);
+  const returnSession = returnSessionOf(row.returnSession);
+  const context = { returnSession, readiness, elbowPain };
   const now = new Date();
   const mobility = row.routineDay?.mobility ?? [];
   return {
@@ -177,6 +214,8 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
       row.restTimerEndsAt && row.restTimerEndsAt > now
         ? { endsAt: row.restTimerEndsAt.toISOString(), version: row.restTimerVersion }
         : null,
+    returnSession,
+    readiness,
     exercises: row.exercises.map((e, i) => {
       const loadStep = loadStepFor(
         { loadStep: num(e.exercise.loadStep), equipment: e.exercise.equipment },
@@ -206,7 +245,8 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
         bestWeight: num(e.bestWeight),
         bestReps: e.bestReps,
         previous: previous[i],
-        suggestion: suggestProgression(inputs.params, inputs.history),
+        protected: e.exercise.progressionSpeed === "PROTECTED",
+        suggestion: suggestWithModifiers(inputs.params, inputs.history, context),
         sets: e.sets.map((s) => ({
           setNumber: s.setNumber,
           weightKg: num(s.weightKg),
@@ -254,12 +294,29 @@ export async function createSession(
   });
   if (active) return { ok: false, reason: "conflict" };
 
+  // Return mode (33b) from the newest completed session and the break setting.
+  const today = localDateKey();
+  const [lastDone, settings] = await Promise.all([
+    prisma.workoutSession.findFirst({
+      where: { status: "COMPLETED" },
+      orderBy: [{ date: "desc" }, { startedAt: "desc" }],
+      select: { date: true, returnSession: true },
+    }),
+    getFitnessSettings(),
+  ]);
+  const returnSession = nextReturnSession({
+    today,
+    last: lastDone && { date: toDateKey(lastDone.date), returnSession: lastDone.returnSession },
+    afterDays: settings.returnAfterDays,
+  });
+
   try {
     const created = await prisma.workoutSession.create({
       data: {
         routineDayId: day.id,
         name: day.label,
-        date: parseDateKey(localDateKey())!,
+        date: parseDateKey(today)!,
+        returnSession,
         exercises: {
           create: day.exercises.map((x) => ({
             exerciseId: x.exerciseId,
@@ -330,11 +387,21 @@ export async function updateDraft(
     if (
       input.warmupChecked ||
       input.cooldownChecked ||
-      input.cardioDone !== undefined
+      input.cardioDone !== undefined ||
+      input.readiness !== undefined ||
+      input.returnSession !== undefined
     ) {
       await tx.workoutSession.update({
         where: { id },
         data: {
+          ...(input.readiness !== undefined && {
+            readinessSleep: input.readiness?.sleep ?? null,
+            readinessEnergy: input.readiness?.energy ?? null,
+            readinessPain: input.readiness?.pain ?? null,
+          }),
+          ...(input.returnSession !== undefined && {
+            returnSession: input.returnSession,
+          }),
           ...(input.warmupChecked && { warmupChecked: input.warmupChecked }),
           ...(input.cooldownChecked && {
             cooldownChecked: input.cooldownChecked,
@@ -420,7 +487,10 @@ export type FinishResult =
   | { ok: true }
   | { ok: false; reason: "not-found" | "closed" | "no-sets" };
 
-export async function finishSession(id: number): Promise<FinishResult> {
+export async function finishSession(
+  id: number,
+  elbowPain: number | null = null
+): Promise<FinishResult> {
   return prisma.$transaction(async (tx): Promise<FinishResult> => {
     const session = await tx.workoutSession.findUnique({
       where: { id },
@@ -481,6 +551,7 @@ export async function finishSession(id: number): Promise<FinishResult> {
       data: {
         status: "COMPLETED",
         finishedAt: now,
+        elbowPain,
         ...CLEAR_REST_TIMER,
         durationMin: Math.max(
           1,

@@ -16,6 +16,7 @@ import {
   type Suggestion,
   type SuggestionStatus,
 } from "./progression";
+import { daysBetween } from "./week";
 
 export type Readiness = { sleep: number; energy: number; pain: number }; // 1..5; pain 5 = worst
 export type ModifierContext = {
@@ -133,4 +134,20 @@ export function suggestWithModifiers(
 
   // 4. Normal progression.
   return { ...engine, mode: "NORMAL", targetRir: params.targetRir };
+}
+
+// Return counter for a new session (33b). `last` is the newest COMPLETED
+// session. A gap of `afterDays` or more starts a return (even mid-return);
+// otherwise 1 -> 2 -> 3 -> back to normal.
+export function nextReturnSession(input: {
+  today: string; // YYYY-MM-DD
+  last: { date: string; returnSession: number | null } | null;
+  afterDays: number;
+}): 1 | 2 | 3 | null {
+  const { today, last, afterDays } = input;
+  if (!last) return null;
+  if (daysBetween(last.date, today) >= afterDays) return 1;
+  if (last.returnSession === 1) return 2;
+  if (last.returnSession === 2) return 3;
+  return null;
 }

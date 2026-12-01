@@ -5,9 +5,11 @@ import { useEffect, useMemo, useState } from "react";
 import {
   fromServer,
   prefillSets,
+  reprefillSets,
   toPayload,
   type DraftSet,
 } from "@/lib/fitness/draft";
+import type { Readiness } from "@/lib/fitness/modifiers";
 import { formatDateLong } from "@/lib/fitness/format";
 import { MUSCLE_GROUPS } from "@/lib/fitness/seed-data";
 import type { SessionDto } from "@/lib/fitness/sessions";
@@ -15,6 +17,7 @@ import { AddExerciseSheet, type CatalogExercise } from "./AddExerciseSheet";
 import { Checklist } from "./Checklist";
 import { ExerciseCard, type DraftExercise } from "./ExerciseCard";
 import { RestTimerBar } from "./RestTimerBar";
+import { TodayState } from "./TodayState";
 import { useRestTimer } from "./useRestTimer";
 import { useSessionAutosave } from "./useSessionAutosave";
 import { useWakeLock } from "./useWakeLock";
@@ -38,6 +41,7 @@ function toDraft(e: SessionDto["exercises"][number]): DraftExercise {
     fixedNotes: e.fixedNotes,
     previous: e.previous,
     suggestion: e.suggestion,
+    protected: e.protected,
     // Empty sets start with the suggested weight and reps (32b).
     sets: prefillSets(e.sets.map(fromServer), e.suggestion.sets),
   };
@@ -90,6 +94,10 @@ export function ActiveWorkout({
   const [actionError, setActionError] = useState<string | null>(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [working, setWorking] = useState(false);
+  // Day state (33b) and the elbow question shown before finishing.
+  const [returnSession, setReturnSession] = useState(initial.returnSession);
+  const [readiness, setReadiness] = useState(initial.readiness);
+  const [askingElbow, setAskingElbow] = useState(false);
 
   const restExercises = useMemo(
     () =>
@@ -153,10 +161,44 @@ export function ActiveWorkout({
     setSheetOpen(false);
   }
 
-  async function finish() {
+  // Readiness or return changed: the server recomputes every suggestion. Sets
+  // still holding the old prefill take the new one and are saved.
+  async function applyDayState(body: {
+    readiness?: Readiness;
+    returnSession?: 1 | null;
+  }): Promise<boolean> {
+    const session = await structural(body);
+    if (!session) return false;
+    if (session.returnSession !== undefined) setReturnSession(session.returnSession);
+    if (session.readiness !== undefined) setReadiness(session.readiness);
+    const fresh = new Map((session.exercises ?? []).map((e) => [e.id, e]));
+    // Functional update: edits typed while the request was in flight are kept.
+    // queue() only merges into the pending save, so a repeated call is harmless.
+    setExercises((prev) =>
+      prev.map((e) => {
+        const f = fresh.get(e.id);
+        if (!f) return e;
+        const sets = reprefillSets(e.sets, e.suggestion.sets, f.suggestion.sets);
+        if (sets.some((s, i) => s !== e.sets[i])) {
+          queue({ exercises: { [e.id]: sets.map(toPayload) } });
+        }
+        return { ...e, suggestion: f.suggestion, sets };
+      })
+    );
+    return true;
+  }
+
+  const asksElbow = exercises.some((e) => e.protected);
+
+  async function finish(elbowPain?: number | null) {
     setActionError(null);
     if (doneSets === 0) {
       setActionError("Completa al menos una serie para terminar.");
+      return;
+    }
+    // PROTECTED exercises (33b): ask for elbow pain first.
+    if (asksElbow && elbowPain === undefined) {
+      setAskingElbow(true);
       return;
     }
     setWorking(true);
@@ -167,6 +209,8 @@ export function ActiveWorkout({
       }
       const res = await fetch(`/api/fitness/sessions/${initial.id}/finish`, {
         method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ elbowPain: elbowPain ?? null }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
@@ -210,7 +254,14 @@ export function ActiveWorkout({
             <p className="truncate text-xs text-foreground/60 first-letter:uppercase">
               {formatDateLong(initial.date)}
             </p>
-            <h1 className="truncate text-xl font-bold">{initial.name}</h1>
+            <div className="flex min-w-0 items-center gap-2">
+              <h1 className="truncate text-xl font-bold">{initial.name}</h1>
+              {returnSession !== null && (
+                <span className="shrink-0 rounded-full border border-accent px-2 py-0.5 text-xs font-semibold text-accent">
+                  Retorno {returnSession}/3
+                </span>
+              )}
+            </div>
           </div>
           <div className="shrink-0 text-right">
             <p className="text-xl font-semibold tabular-nums">{elapsed}</p>
@@ -238,6 +289,14 @@ export function ActiveWorkout({
 
       <main className={`flex flex-1 flex-col px-4 py-6 sm:px-6 ${rest.active ? "pb-44" : ""}`}>
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+          <TodayState
+            readiness={readiness}
+            returnSession={returnSession}
+            canAskReadiness={doneSets === 0}
+            onSaveReadiness={(value) => applyDayState({ readiness: value })}
+            onReturn={(value) => applyDayState({ returnSession: value })}
+          />
+
           <Checklist
             title="Calentamiento"
             items={initial.warmup}
@@ -325,12 +384,49 @@ export function ActiveWorkout({
                   </button>
                 </div>
               </div>
+            ) : askingElbow ? (
+              <div className="flex flex-col gap-3">
+                <p id="elbow-question" className="font-semibold">
+                  Dolor de codo hoy <span className="font-normal text-foreground/60">(0 = nada · 10 = máximo)</span>
+                </p>
+                <div role="group" aria-labelledby="elbow-question" className="grid grid-cols-6 gap-2 sm:grid-cols-11">
+                  {Array.from({ length: 11 }, (_, n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      disabled={working}
+                      onClick={() => finish(n)}
+                      className="min-h-11 rounded-lg border border-muted tabular-nums transition-colors hover:border-accent disabled:opacity-50"
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={working}
+                    onClick={() => finish(null)}
+                    className={SECONDARY_BUTTON}
+                  >
+                    Omitir
+                  </button>
+                  <button
+                    type="button"
+                    disabled={working}
+                    onClick={() => setAskingElbow(false)}
+                    className={SECONDARY_BUTTON}
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
             ) : (
               <div className="flex flex-col gap-2 sm:flex-row">
                 <button
                   type="button"
                   disabled={working}
-                  onClick={finish}
+                  onClick={() => finish()}
                   className="min-h-12 flex-1 rounded-lg bg-accent px-5 font-semibold text-accent-foreground transition-colors enabled:hover:bg-accent/85 disabled:opacity-50"
                 >
                   Terminar sesión

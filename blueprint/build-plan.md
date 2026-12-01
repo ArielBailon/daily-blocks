@@ -246,12 +246,12 @@
           última serie de cada ejercicio (`SetLog.rir`), chip de estado con una
           línea que explica la sugerencia, inputs prellenados con la sugerencia
           y la columna "Anterior" sin cambios.
-- [ ] 33. Retorno, estado y codo - precedencia retorno > protegido > estado >
+- [x] 33. Retorno, estado y codo - precedencia retorno > protegido > estado >
       progresión normal, cubierta con tests.
     - [x] 33a. Lógica pura con tests - modo retorno (80–85 %, 90 % y 100 % del
           último peso; targetRir +1), ajustes por estado y regla PROTECTED con
           el dolor de codo, y la precedencia entre ellos.
-    - [ ] 33b. Interfaz en Workout - check de estado opcional al iniciar
+    - [x] 33b. Interfaz en Workout - check de estado opcional al iniciar
           (sueño, energía, dolor, de 1 a 5), retorno automático tras N días
           (default 10, en ajustes) o manual, chip "Retorno 1/3" y pregunta de
           dolor de codo (0–10) al terminar una sesión con ejercicios PROTECTED.

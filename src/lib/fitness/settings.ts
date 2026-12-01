@@ -13,6 +13,7 @@ function toValues(row: NonNullable<Row>): FitnessSettingsValues {
     loadStepDumbbellKg: row.loadStepDumbbellKg.toNumber(),
     loadStepMachineKg: row.loadStepMachineKg.toNumber(),
     loadStepCableKg: row.loadStepCableKg.toNumber(),
+    returnAfterDays: row.returnAfterDays,
   };
 }
 

@@ -45,11 +45,14 @@ export async function PATCH(
       }
       return jsonError("Ejercicio inválido para esta sesión", 400);
     }
-    // Autosaves are frequent and the client already holds the state; only a new
-    // exercise needs the server's ids and "previous" sets back.
-    return NextResponse.json(
-      input.addExercise ? await loadSessionDto(id) : { ok: true }
-    );
+    // Autosaves are frequent and the client already holds the state; a new
+    // exercise needs the server's ids and "previous" sets back, and the day
+    // state (33b) changes every suggestion.
+    const needsDto =
+      input.addExercise !== undefined ||
+      input.readiness !== undefined ||
+      input.returnSession !== undefined;
+    return NextResponse.json(needsDto ? await loadSessionDto(id) : { ok: true });
   } catch {
     return jsonError("Error al guardar la sesión", 500);
   }

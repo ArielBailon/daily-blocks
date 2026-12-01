@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sessionUpdateInput } from "./fitness";
+import { finishSessionInput, fitnessSettingsInput, sessionUpdateInput } from "./fitness";
 
 const notes = (value: unknown) =>
   sessionUpdateInput.safeParse({ exerciseNotes: [{ exerciseId: 3, notes: value }] });
@@ -58,5 +58,53 @@ describe("set rir", () => {
 
   it("rejects 4, -1 and 1.5", () => {
     for (const value of [4, -1, 1.5, "2"]) expect(rirSet(value).success).toBe(false);
+  });
+});
+
+describe("returnAfterDays", () => {
+  it("accepts 1..90 whole days", () => {
+    for (const v of [1, 10, 90]) expect(fitnessSettingsInput.safeParse({ returnAfterDays: v }).success).toBe(true);
+  });
+  it("rejects 0, 91 and fractions", () => {
+    for (const v of [0, 91, 2.5]) expect(fitnessSettingsInput.safeParse({ returnAfterDays: v }).success).toBe(false);
+  });
+});
+
+describe("readiness and returnSession", () => {
+  const ok = (body: unknown) => sessionUpdateInput.safeParse(body).success;
+
+  it("accepts a full readiness, null and returnSession 1 or null", () => {
+    expect(ok({ readiness: { sleep: 1, energy: 5, pain: 3 } })).toBe(true);
+    expect(ok({ readiness: null })).toBe(true);
+    expect(ok({ returnSession: 1 })).toBe(true);
+    expect(ok({ returnSession: null })).toBe(true);
+  });
+
+  it("rejects out-of-range or partial readiness", () => {
+    expect(ok({ readiness: { sleep: 0, energy: 3, pain: 3 } })).toBe(false);
+    expect(ok({ readiness: { sleep: 3, energy: 6, pain: 3 } })).toBe(false);
+    expect(ok({ readiness: { sleep: 3, energy: 3 } })).toBe(false);
+    expect(ok({ readiness: { sleep: 2.5, energy: 3, pain: 3 } })).toBe(false);
+  });
+
+  it("rejects returnSession 2 or 3", () => {
+    expect(ok({ returnSession: 2 })).toBe(false);
+    expect(ok({ returnSession: 3 })).toBe(false);
+  });
+});
+
+describe("finishSessionInput", () => {
+  it("accepts an empty body as no elbow answer", () => {
+    const parsed = finishSessionInput.safeParse({});
+    expect(parsed.success && parsed.data.elbowPain).toBeNull();
+  });
+  it("accepts 0..10 and null", () => {
+    for (const v of [0, 7, 10, null]) {
+      const parsed = finishSessionInput.safeParse({ elbowPain: v });
+      expect(parsed.success && parsed.data.elbowPain).toBe(v);
+    }
+  });
+  it("rejects 11, -1 and 4.5", () => {
+    for (const v of [11, -1, 4.5]) expect(finishSessionInput.safeParse({ elbowPain: v }).success).toBe(false);
   });
 });

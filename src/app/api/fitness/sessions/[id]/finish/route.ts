@@ -2,16 +2,28 @@ import { NextResponse } from "next/server";
 import { jsonError, parseId } from "@/lib/fitness/http";
 import { cancelRestPush } from "@/lib/fitness/rest-push";
 import { finishSession, loadSessionDto } from "@/lib/fitness/sessions";
+import { finishSessionInput } from "@/lib/validation/fitness";
 
 export async function POST(
-  _request: Request,
+  request: Request,
   ctx: RouteContext<"/api/fitness/sessions/[id]/finish">
 ) {
   const id = parseId((await ctx.params).id);
   if (id === null) return jsonError("Sesión no encontrada", 404);
 
+  // Optional body (33b): { elbowPain }. A request without a body still works.
+  let body: unknown = {};
   try {
-    const result = await finishSession(id);
+    const text = await request.text();
+    if (text.trim() !== "") body = JSON.parse(text);
+  } catch {
+    return jsonError("JSON inválido", 400);
+  }
+  const parsed = finishSessionInput.safeParse(body);
+  if (!parsed.success) return jsonError(parsed.error.issues[0].message, 400);
+
+  try {
+    const result = await finishSession(id, parsed.data.elbowPain);
     if (!result.ok) {
       if (result.reason === "not-found") {
         return jsonError("Sesión no encontrada", 404);

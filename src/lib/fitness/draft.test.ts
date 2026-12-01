@@ -12,6 +12,7 @@ import {
   fromServer,
   toggleComplete,
   prefillSets,
+  reprefillSets,
   setLastRir,
   showRirChips,
   type DraftSet,
@@ -208,5 +209,44 @@ describe("prefillSets", () => {
   it("keeps extra draft sets empty when fewer sets are suggested", () => {
     const out = prefillSets([empty, empty, empty], sug);
     expect(out[2]).toEqual(empty);
+  });
+});
+
+describe("reprefillSets", () => {
+  const oldSug = [
+    { weightKg: 62.5, reps: 8 },
+    { weightKg: 62.5, reps: 8 },
+    { weightKg: 62.5, reps: 8 },
+  ];
+  const newSug = [
+    { weightKg: 52.5, reps: 8 },
+    { weightKg: 52.5, reps: 8 },
+    { weightKg: 52.5, reps: 8 },
+  ];
+  const pre = { weight: "62.5", reps: "8", completed: false, rir: null };
+
+  it("untouched prefilled and empty sets take the new suggestion", () => {
+    const out = reprefillSets([pre, empty, pre], oldSug, newSug);
+    expect(out.map((s) => [s.weight, s.reps])).toEqual([
+      ["52.5", "8"],
+      ["52.5", "8"],
+      ["52.5", "8"],
+    ]);
+  });
+
+  it("edited and completed sets stay", () => {
+    const edited = { ...pre, reps: "9" };
+    const done = { ...pre, completed: true };
+    expect(reprefillSets([edited, done, pre], oldSug, newSug).slice(0, 2)).toEqual([edited, done]);
+  });
+
+  it("sets beyond the new suggestion stay", () => {
+    const out = reprefillSets([pre, pre, pre, pre], oldSug, newSug);
+    expect(out[3]).toEqual(pre);
+  });
+
+  it("a null suggested weight leaves the weight empty", () => {
+    const out = reprefillSets([pre], oldSug, [{ weightKg: null, reps: 10 }]);
+    expect(out[0]).toEqual({ ...pre, weight: "", reps: "10" });
   });
 });
