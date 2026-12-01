@@ -5,17 +5,13 @@ import { Prisma } from "@/generated/prisma/client";
 import { parseDateKey, toDateKey } from "@/lib/date";
 import { prisma } from "@/lib/prisma";
 import { deloadSignal, nextWeekStart, readinessScore } from "./deload";
-import { loadStepFor, sessionParamsFromRoutine } from "./params";
-import { progressionInputs, suggestProgression } from "./progression";
-import { getFitnessSettings } from "./settings";
+import { loadRoutineStatus } from "./routine-status";
 import { addDays, localDateKey } from "./week";
 
 export type DeloadState =
   | { kind: "none" }
   | { kind: "suggest"; reasons: string[]; startDate: string }
   | { kind: "scheduled" | "running"; id: number; startDate: string; endDate: string };
-
-const num = (d: Prisma.Decimal | null) => (d === null ? null : d.toNumber());
 
 // The week (if any) whose Monday..Sunday contains `dateKey`.
 export async function deloadWeekFor(dateKey: string) {
@@ -33,51 +29,9 @@ async function currentWeek(today: string) {
   });
 }
 
-// Routine exercises the engine marks STALLED, with their routine params.
+// Routine exercises the engine marks STALLED (shared with progression-status).
 async function stalledRoutineExercises(): Promise<string[]> {
-  const [slots, settings] = await Promise.all([
-    prisma.routineExercise.findMany({ include: { exercise: true }, orderBy: [{ routineDayId: "asc" }, { order: "asc" }] }),
-    getFitnessSettings(),
-  ]);
-  const firstSlot = new Map<number, (typeof slots)[number]>();
-  for (const slot of slots) if (!firstSlot.has(slot.exerciseId)) firstSlot.set(slot.exerciseId, slot);
-  if (firstSlot.size === 0) return [];
-
-  // One query: every completed entry with working sets, newest first; 5 per exercise.
-  const entries = await prisma.sessionExercise.findMany({
-    where: {
-      exerciseId: { in: [...firstSlot.keys()] },
-      session: { status: "COMPLETED" },
-      sets: { some: { completed: true, reps: { gt: 0 } } },
-    },
-    orderBy: [{ session: { date: "desc" } }, { session: { startedAt: "desc" } }],
-    select: {
-      exerciseId: true,
-      sets: { where: { completed: true, reps: { gt: 0 } }, orderBy: { setNumber: "asc" } },
-    },
-  });
-  const history = new Map<number, { sets: { weightKg: number | null; reps: number | null; completed: boolean; rir: number | null }[] }[]>();
-  for (const e of entries) {
-    const list = history.get(e.exerciseId) ?? [];
-    if (list.length < 5) {
-      list.push({ sets: e.sets.map((s) => ({ weightKg: num(s.weightKg), reps: s.reps, completed: s.completed, rir: s.rir })) });
-    }
-    history.set(e.exerciseId, list);
-  }
-
-  const stalled: string[] = [];
-  for (const slot of firstSlot.values()) {
-    const params = sessionParamsFromRoutine(slot);
-    const inputs = progressionInputs({
-      session: params,
-      exercise: slot.exercise,
-      loadStep: loadStepFor({ loadStep: num(slot.exercise.loadStep), equipment: slot.exercise.equipment }, settings),
-      plannedSets: slot.sets,
-      history: history.get(slot.exerciseId) ?? [],
-    });
-    if (suggestProgression(inputs.params, inputs.history).status === "STALLED") stalled.push(slot.exercise.name);
-  }
-  return stalled;
+  return (await loadRoutineStatus()).filter((x) => x.suggestion.status === "STALLED").map((x) => x.name);
 }
 
 export async function loadDeloadState(today = localDateKey()): Promise<DeloadState> {

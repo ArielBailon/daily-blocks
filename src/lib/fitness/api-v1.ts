@@ -2,16 +2,29 @@ import { parseDateKey, toDateKey } from "@/lib/date";
 import { prisma } from "@/lib/prisma";
 import { getGoal, listBodyWeight } from "./body";
 import { loadTopPRs } from "./dashboard";
+import { loadDeloadState, type DeloadState } from "./deload-state";
 import { adherence, weeklyPace } from "./pace";
+import { loadStepFor, restSecFor } from "./params";
 import { loadExerciseProgress, loadWeekVolume } from "./progress";
 import { e1rm } from "./records";
+import { loadRoutineStatus } from "./routine-status";
 import { MUSCLE_GROUPS, type MuscleMap } from "./seed-data";
+import { getFitnessSettings } from "./settings";
+import { tonnage } from "./summary";
 import { trainingStreak } from "./streak";
 import { plannedVolume, volumeStatus } from "./volume";
 import { addDays, daysBetween, localDateKey, weekEnd, weekStart } from "./week";
 import { goalMidpoint, kgToGoal, projectArrival } from "./weight";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
+
+// Read API shape of the 34d deload state: the internal id stays private.
+function publicDeload(state: DeloadState) {
+  if (state.kind === "scheduled" || state.kind === "running") {
+    return { kind: state.kind, startDate: state.startDate, endDate: state.endDate };
+  }
+  return state;
+}
 const MAX_RANGE_DAYS = 366;
 const ADHERENCE_WEEKS = 4;
 
@@ -32,7 +45,7 @@ export function resolveRange(
 
 export async function loadSummary() {
   const today = localDateKey();
-  const [goal, weights, completed, topPRs] = await Promise.all([
+  const [goal, weights, completed, topPRs, deload] = await Promise.all([
     getGoal(),
     listBodyWeight({ from: addDays(today, -ADHERENCE_WEEKS * 7), limit: 500 }),
     prisma.workoutSession.findMany({
@@ -40,6 +53,7 @@ export async function loadSummary() {
       select: { date: true },
     }),
     loadTopPRs(5),
+    loadDeloadState(today),
   ]);
   const latest = await listBodyWeight({ limit: 1 });
   const current = latest[0] ?? null;
@@ -95,10 +109,13 @@ export async function loadSummary() {
       date: pr.date,
     })),
     adherence: { windowWeeks: ADHERENCE_WEEKS, ...adherence(dateSet, today, ADHERENCE_WEEKS) },
+    // Deload week (34d).
+    deload: publicDeload(deload),
   };
 }
 
 export async function loadSessionsRange({ from, to }: DateRange) {
+  const deloadWeeks = await prisma.deloadWeek.findMany({ select: { startDate: true } });
   const rows = await prisma.workoutSession.findMany({
     where: {
       status: "COMPLETED",
@@ -116,6 +133,22 @@ export async function loadSessionsRange({ from, to }: DateRange) {
     },
   });
 
+  // 34a: slugs of replaced exercises, one query.
+  const replacedIds = [
+    ...new Set(
+      rows.flatMap((s) =>
+        s.exercises.map((e) => e.replacedFromExerciseId).filter((id): id is number => id !== null)
+      )
+    ),
+  ];
+  const replaced =
+    replacedIds.length > 0
+      ? await prisma.exercise.findMany({ where: { id: { in: replacedIds } }, select: { id: true, slug: true } })
+      : [];
+  const replacedSlugs = new Map(replaced.map((x) => [x.id, x.slug]));
+  const deloadStarts = deloadWeeks.map((w) => toDateKey(w.startDate));
+  const inDeload = (date: string) => deloadStarts.some((start) => date >= start && date <= addDays(start, 6));
+
   return rows.map((s) => ({
     id: s.id,
     date: toDateKey(s.date),
@@ -123,6 +156,21 @@ export async function loadSessionsRange({ from, to }: DateRange) {
     startedAt: s.startedAt.toISOString(),
     finishedAt: s.finishedAt?.toISOString() ?? null,
     durationMin: s.durationMin,
+    // Day state (33b), deload week (34d) and tonnage (34c).
+    readiness:
+      s.readinessSleep !== null && s.readinessEnergy !== null && s.readinessPain !== null
+        ? { sleep: s.readinessSleep, energy: s.readinessEnergy, pain: s.readinessPain }
+        : null,
+    returnSession: s.returnSession,
+    elbowPain: s.elbowPain,
+    deload: inDeload(toDateKey(s.date)),
+    tonnageKg: Math.round(
+      tonnage(
+        s.exercises.flatMap((e) =>
+          e.sets.map((x) => ({ weightKg: x.weightKg?.toNumber() ?? 0, reps: x.reps, completed: x.completed }))
+        )
+      )
+    ),
     exercises: s.exercises
       .filter((e) => e.sets.length > 0)
       .map((e) => {
@@ -131,6 +179,10 @@ export async function loadSessionsRange({ from, to }: DateRange) {
           exercise: e.exercise.slug,
           name: e.exercise.name,
           target: e.target,
+          // Session snapshot of the day's params (31a) and busy-machine origin (34a).
+          params: { repMin: e.repMin, repMax: e.repMax, targetRir: e.targetRir },
+          replacedFrom:
+            e.replacedFromExerciseId === null ? null : (replacedSlugs.get(e.replacedFromExerciseId) ?? null),
           isPR: e.isPR,
           bestSet:
             bestWeight !== null && e.bestReps !== null
@@ -144,6 +196,8 @@ export async function loadSessionsRange({ from, to }: DateRange) {
             setNumber: x.setNumber,
             weightKg: x.weightKg?.toNumber() ?? 0,
             reps: x.reps,
+            rir: x.rir,
+            restSec: x.restSecActual,
           })),
         };
       }),
@@ -195,12 +249,17 @@ export async function loadProgression(slug: string, limit: number) {
 }
 
 export async function loadRoutine() {
+  const [settings, slugs] = await Promise.all([
+    getFitnessSettings(),
+    prisma.exercise.findMany({ select: { id: true, slug: true } }),
+  ]);
+  const slugById = new Map(slugs.map((x) => [x.id, x.slug]));
   const days = await prisma.routineDay.findMany({
     orderBy: { order: "asc" },
     include: {
       exercises: {
         orderBy: { order: "asc" },
-        include: { exercise: { select: { slug: true, name: true, muscles: true } } },
+        include: { exercise: true },
       },
       mobility: { orderBy: [{ type: "asc" }, { order: "asc" }] },
     },
@@ -222,6 +281,20 @@ export async function loadRoutine() {
         rir: x.rir,
         note: x.note,
         muscles: x.exercise.muscles as MuscleMap,
+        // Progression and gym settings (31a, 32a), resolved with the /ajustes defaults.
+        repMin: x.repMin,
+        repMax: x.repMax,
+        progressionSpeed: x.exercise.progressionSpeed,
+        category: x.exercise.category,
+        equipment: x.exercise.equipment,
+        restSec: restSecFor(x.exercise, settings),
+        loadStepKg: loadStepFor(
+          { loadStep: x.exercise.loadStep?.toNumber() ?? null, equipment: x.exercise.equipment },
+          settings
+        ),
+        substitutes: x.exercise.substituteIds
+          .map((id) => slugById.get(id))
+          .filter((slug): slug is string => slug !== undefined),
       })),
       warmup: d.mobility.filter((m) => m.type === "WARMUP").map((m) => m.text),
       cooldown: d.mobility.filter((m) => m.type === "COOLDOWN").map((m) => m.text),
@@ -236,6 +309,25 @@ export async function loadRoutine() {
       mavLow: m.mavLow,
       mavHigh: m.mavHigh,
       plannedSetsPerWeek: planned[m.key],
+    })),
+  };
+}
+
+// GET /api/v1/fitness/progression-status (34e): the engine's next suggestion per
+// routine exercise, without day modifiers, plus the deload week state.
+export async function loadProgressionStatus() {
+  const today = localDateKey();
+  const [deload, exercises] = await Promise.all([loadDeloadState(today), loadRoutineStatus()]);
+  return {
+    asOf: today,
+    deload: publicDeload(deload),
+    exercises: exercises.map((x) => ({
+      exercise: x.slug,
+      name: x.name,
+      progressionSpeed: x.progressionSpeed,
+      params: x.params,
+      lastSession: x.lastSession,
+      suggestion: { status: x.suggestion.status, sets: x.suggestion.sets, reason: x.suggestion.reason },
     })),
   };
 }

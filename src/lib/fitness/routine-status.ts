@@ -1,0 +1,105 @@
+// Engine status per routine exercise (34d/34e): the suggestion the next session
+// would start from, without day modifiers. Used by the deload detector (STALLED
+// count) and GET /api/v1/fitness/progression-status.
+
+import { Prisma } from "@/generated/prisma/client";
+import { toDateKey } from "@/lib/date";
+import { prisma } from "@/lib/prisma";
+import { loadStepFor, sessionParamsFromRoutine } from "./params";
+import type { ProgressionSpeed } from "./params";
+import { progressionInputs, suggestProgression, type Suggestion } from "./progression";
+import { getFitnessSettings } from "./settings";
+
+export type RoutineExerciseStatus = {
+  exerciseId: number;
+  slug: string;
+  name: string;
+  progressionSpeed: ProgressionSpeed;
+  params: {
+    repMin: number | null;
+    repMax: number | null;
+    targetRir: number | null;
+    loadStepKg: number | null;
+    plannedSets: number;
+  };
+  lastSession: { date: string; sets: { weightKg: number; reps: number; rir: number | null }[] } | null;
+  suggestion: Suggestion;
+};
+
+const num = (d: Prisma.Decimal | null) => (d === null ? null : d.toNumber());
+const HISTORY_SESSIONS = 5;
+
+// One entry per distinct routine exercise, in routine order; the first slot's
+// params win when an exercise appears on several days.
+export async function loadRoutineStatus(): Promise<RoutineExerciseStatus[]> {
+  const [slots, settings] = await Promise.all([
+    prisma.routineExercise.findMany({
+      include: { exercise: true, routineDay: { select: { order: true } } },
+      orderBy: [{ routineDay: { order: "asc" } }, { order: "asc" }],
+    }),
+    getFitnessSettings(),
+  ]);
+  const firstSlot = new Map<number, (typeof slots)[number]>();
+  for (const slot of slots) if (!firstSlot.has(slot.exerciseId)) firstSlot.set(slot.exerciseId, slot);
+  if (firstSlot.size === 0) return [];
+
+  // One query: every completed entry with working sets, newest first; 5 per exercise.
+  const entries = await prisma.sessionExercise.findMany({
+    where: {
+      exerciseId: { in: [...firstSlot.keys()] },
+      session: { status: "COMPLETED" },
+      sets: { some: { completed: true, reps: { gt: 0 } } },
+    },
+    orderBy: [{ session: { date: "desc" } }, { session: { startedAt: "desc" } }],
+    select: {
+      exerciseId: true,
+      session: { select: { date: true } },
+      sets: { where: { completed: true, reps: { gt: 0 } }, orderBy: { setNumber: "asc" } },
+    },
+  });
+  type Entry = { date: string; sets: { weightKg: number | null; reps: number | null; completed: boolean; rir: number | null }[] };
+  const history = new Map<number, Entry[]>();
+  for (const e of entries) {
+    const list = history.get(e.exerciseId) ?? [];
+    if (list.length < HISTORY_SESSIONS) {
+      list.push({
+        date: toDateKey(e.session.date),
+        sets: e.sets.map((s) => ({ weightKg: num(s.weightKg), reps: s.reps, completed: s.completed, rir: s.rir })),
+      });
+    }
+    history.set(e.exerciseId, list);
+  }
+
+  return [...firstSlot.values()].map((slot) => {
+    const loadStepKg = loadStepFor({ loadStep: num(slot.exercise.loadStep), equipment: slot.exercise.equipment }, settings);
+    const past = history.get(slot.exerciseId) ?? [];
+    const inputs = progressionInputs({
+      session: sessionParamsFromRoutine(slot),
+      exercise: slot.exercise,
+      loadStep: loadStepKg,
+      plannedSets: slot.sets,
+      history: past,
+    });
+    const last = past[0];
+    return {
+      exerciseId: slot.exerciseId,
+      slug: slot.exercise.slug,
+      name: slot.exercise.name,
+      progressionSpeed: slot.exercise.progressionSpeed,
+      params: {
+        repMin: inputs.params.repMin,
+        repMax: inputs.params.repMax,
+        targetRir: inputs.params.targetRir,
+        loadStepKg,
+        plannedSets: slot.sets,
+      },
+      lastSession: last
+        ? {
+            date: last.date,
+            sets: last.sets.map((s) => ({ weightKg: s.weightKg ?? 0, reps: s.reps ?? 0, rir: s.rir })),
+          }
+        : null,
+      suggestion: suggestProgression(inputs.params, inputs.history),
+    };
+  });
+}

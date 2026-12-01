@@ -255,7 +255,7 @@
           (sueño, energía, dolor, de 1 a 5), retorno automático tras N días
           (default 10, en ajustes) o manual, chip "Retorno 1/3" y pregunta de
           dolor de codo (0–10) al terminar una sesión con ejercicios PROTECTED.
-- [ ] 34. Resumen, control y datos
+- [x] 34. Resumen, control y datos
     - [x] 34a. Máquina ocupada - sustitutos con el mismo músculo principal que
           reemplazan el ejercicio en la sesión (`replacedFromExerciseId`).
     - [x] 34b. Calculadora de discos y hora de salida - desglose por lado para
@@ -268,7 +268,7 @@
     - [x] 34d. Detector de deload - sugiere una semana de descarga (3 o más
           ejercicios STALLED, o estado medio de 2 o menos durante 2 semanas),
           con un botón para aplicarla a la semana siguiente.
-    - [ ] 34e. API v1 ampliada - campos nuevos en las respuestas,
+    - [x] 34e. API v1 ampliada - campos nuevos en las respuestas,
           `GET /api/v1/fitness/progression-status` y `docs/fitness-api.md`
           actualizado.
 - [ ] 35. Notificaciones de bloques del día - reutiliza `PushScheduler` y

@@ -74,7 +74,8 @@ curl https://<tu-dominio>/api/v1/fitness/summary
       "date": "2026-10-30"
     }
   ],
-  "adherence": { "windowWeeks": 4, "scheduled": 20, "done": 2, "ratio": 0.1, "extraSessions": 0 }
+  "adherence": { "windowWeeks": 4, "scheduled": 20, "done": 2, "ratio": 0.1, "extraSessions": 0 },
+  "deload": { "kind": "scheduled", "startDate": "2026-12-07", "endDate": "2026-12-13" }
 }
 ```
 
@@ -95,6 +96,14 @@ curl https://<tu-dominio>/api/v1/fitness/summary
   `done` los que tuvieron sesión y `ratio` es `done / scheduled`.
   `extraSessions` cuenta sesiones en días de descanso. Hoy solo cuenta como
   programado si ya tiene sesión.
+- `deload`: semana de descarga (lunes a domingo). Uno de:
+  - `{ "kind": "none" }`: no hay ninguna ni se sugiere.
+  - `{ "kind": "suggest", "reasons": [...], "startDate" }`: la app sugiere una
+    para la semana que empieza en `startDate` (3 o más ejercicios `STALLED`, o
+    estado medio de 2 o menos en 14 días). No hay sugerencia mientras haya una
+    programada o en curso, ni en los 21 días siguientes a la última.
+  - `{ "kind": "scheduled" | "running", "startDate", "endDate" }`: programada
+    o en curso. Esa semana cada sesión tiene la mitad de series y −10 % de peso.
 
 ## Sesiones
 
@@ -125,17 +134,24 @@ curl "https://<tu-dominio>/api/v1/fitness/sessions?from=2026-10-19&to=2026-10-30
       "startedAt": "2026-10-30T18:23:58.822Z",
       "finishedAt": "2026-10-30T18:24:07.294Z",
       "durationMin": 1,
+      "readiness": { "sleep": 3, "energy": 4, "pain": 1 },
+      "returnSession": null,
+      "elbowPain": 2,
+      "deload": false,
+      "tonnageKg": 1420,
       "exercises": [
         {
           "exercise": "press-inclinado-barra",
           "name": "Press inclinado con barra",
           "target": "3 × 8–10 · RIR 2",
+          "params": { "repMin": 8, "repMax": 10, "targetRir": 2 },
+          "replacedFrom": null,
           "isPR": false,
           "bestSet": { "weightKg": 60, "reps": 8, "e1rm": 76 },
           "sets": [
-            { "setNumber": 1, "weightKg": 60, "reps": 8 },
-            { "setNumber": 2, "weightKg": 60, "reps": 8 },
-            { "setNumber": 3, "weightKg": 57.5, "reps": 8 }
+            { "setNumber": 1, "weightKg": 60, "reps": 8, "rir": 2, "restSec": null },
+            { "setNumber": 2, "weightKg": 60, "reps": 8, "rir": 2, "restSec": 172 },
+            { "setNumber": 3, "weightKg": 57.5, "reps": 8, "rir": 1, "restSec": 185 }
           ]
         }
       ]
@@ -146,6 +162,24 @@ curl "https://<tu-dominio>/api/v1/fitness/sessions?from=2026-10-19&to=2026-10-30
 
 `isPR` es `true` cuando la mejor serie superó el e1RM máximo previo de ese
 ejercicio. La primera vez que se hace un ejercicio nunca es PR.
+
+- `readiness`: check de estado al empezar, cada valor de 1 a 5. En `sleep` y
+  `energy` 5 es lo mejor; en `pain` 1 es sin dolor y 5 lo peor. `null` si no
+  se registró.
+- `returnSession`: `1`, `2` o `3` si la sesión fue de retorno tras un parón (o
+  activado a mano); `null` si no.
+- `elbowPain`: dolor de codo de 0 a 10, preguntado al terminar si la sesión
+  tenía ejercicios `PROTECTED`; `null` si no se preguntó o se omitió.
+- `deload`: `true` si la fecha cae en una semana de descarga.
+- `tonnageKg`: Σ kg × reps de las series completadas, redondeado al kg. Las
+  series con peso corporal (`0`) no suman.
+- `params`: rango de reps y RIR objetivo del día para ese ejercicio, tal como
+  estaban al empezar la sesión. `null` en sesiones anteriores a que existieran.
+- `replacedFrom`: slug del ejercicio original cuando se sustituyó por máquina
+  ocupada; `null` si no.
+- `rir`: repeticiones en reserva tras la serie, de 0 a 3 (`3` es "3+"); `null`
+  si no se registró.
+- `restSec`: segundos de descanso medidos antes de esa serie; `null` sin dato.
 
 ## Peso corporal
 
@@ -281,7 +315,15 @@ curl https://<tu-dominio>/api/v1/fitness/routine
           "reps": "8",
           "rir": 2,
           "note": null,
-          "muscles": { "pecho": 1, "triceps": 0.5, "deltFront": 0.5 }
+          "muscles": { "pecho": 1, "triceps": 0.5, "deltFront": 0.5 },
+          "repMin": 8,
+          "repMax": 10,
+          "progressionSpeed": "NORMAL",
+          "category": "COMPOUND_MAIN",
+          "equipment": "BARBELL",
+          "restSec": 180,
+          "loadStepKg": 2.5,
+          "substitutes": []
         }
       ],
       "warmup": ["5 min bici o elíptica suave"],
@@ -307,3 +349,77 @@ curl https://<tu-dominio>/api/v1/fitness/routine
 - `reps` es texto porque puede ser un rango (`"8–10"`).
 - `landmarks`: MEV (mínimo efectivo) y rango MAV (volumen adaptativo máximo),
   en series por semana.
+- `repMin` / `repMax`: rango de doble progresión de ese día (`null` si `reps`
+  no es un rango que se pueda interpretar).
+- `progressionSpeed`: `FAST`, `NORMAL`, `SLOW` o `PROTECTED` (cuida el codo:
+  más conservador y con regla de dolor de codo).
+- `category`: `COMPOUND_MAIN`, `COMPOUND_SECONDARY`, `ISOLATION`, `SMALL` o
+  `null`. `equipment`: `BARBELL`, `DUMBBELL`, `MACHINE`, `CABLE`,
+  `BODYWEIGHT` o `null`.
+- `restSec` y `loadStepKg`: descanso y escalón de carga efectivos (el del
+  ejercicio o, si no tiene, el valor por defecto de ajustes). `loadStepKg` es
+  `null` para peso corporal.
+- `substitutes`: slugs de los sustitutos definidos para ese ejercicio.
+
+## Estado de progresión
+
+`GET /api/v1/fitness/progression-status`
+
+Qué sugeriría el motor de doble progresión para la próxima sesión de cada
+ejercicio de la rutina, y el estado de la semana de descarga. Sin parámetros.
+
+```bash
+curl https://<tu-dominio>/api/v1/fitness/progression-status
+```
+
+```json
+{
+  "asOf": "2026-12-01",
+  "deload": { "kind": "none" },
+  "exercises": [
+    {
+      "exercise": "press-inclinado-barra",
+      "name": "Press inclinado con barra",
+      "progressionSpeed": "NORMAL",
+      "params": { "repMin": 8, "repMax": 10, "targetRir": 2, "loadStepKg": 2.5, "plannedSets": 3 },
+      "lastSession": {
+        "date": "2026-11-28",
+        "sets": [
+          { "weightKg": 60, "reps": 10, "rir": 2 },
+          { "weightKg": 60, "reps": 10, "rir": 2 },
+          { "weightKg": 60, "reps": 10, "rir": 1 }
+        ]
+      },
+      "suggestion": {
+        "status": "UP_WEIGHT",
+        "sets": [
+          { "weightKg": 62.5, "reps": 8 },
+          { "weightKg": 62.5, "reps": 8 },
+          { "weightKg": 62.5, "reps": 8 }
+        ],
+        "reason": "Tope del rango con 60 kg: sube a 62.5 kg y vuelve a 8 reps."
+      }
+    }
+  ]
+}
+```
+
+- Un elemento por ejercicio de la rutina, en el orden de la rutina. Si un
+  ejercicio aparece en varios días, se usan los parámetros del primero.
+- `params`: rango, RIR objetivo, escalón de carga y series planificadas de la
+  rutina.
+- `lastSession`: la última sesión terminada con series de ese ejercicio;
+  `null` si nunca se hizo.
+- `suggestion.status`:
+  - `UP_WEIGHT`: subir peso y volver al mínimo del rango.
+  - `ADD_REP`: mismo peso, una rep más por serie.
+  - `HOLD`: repetir (primera vez, falta una sesión en el tope, por debajo del
+    rango, etc.).
+  - `DELOAD_LOAD`: bajar el peso un 10 % (dos sesiones seguidas por debajo del
+    rango).
+  - `STALLED`: sin mejora del e1RM en 5 sesiones.
+- `suggestion.sets[].weightKg` es `null` la primera vez (sin peso de
+  referencia).
+- La sugerencia **no** aplica los ajustes del día (check de estado, retorno,
+  dolor de codo ni semana de descarga): dependen de cómo empiece esa sesión.
+  Usa `deload` para saber si hay una descarga en curso o programada.
