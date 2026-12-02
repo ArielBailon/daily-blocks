@@ -216,6 +216,12 @@ model WorkoutSession {
   warmupChecked      Int[]         @default([])
   cooldownChecked    Int[]         @default([])
   cardioDone         Boolean       @default(false)
+  // Post-session walk (37), all optional and independent of cardioDone. A new
+  // session copies them from the newest COMPLETED session with cardioDone.
+  walkInclinePct     Decimal?      @db.Decimal(3, 1)
+  walkSpeedKmh       Decimal?      @db.Decimal(3, 1)
+  walkDistanceKm     Decimal?      @db.Decimal(4, 2)
+  walkDurationMin    Int?
   // Rest timer (31b), server-authoritative timestamps. startedAt is the ✓ that
   // started the current rest (measures restSecActual); endsAt null = no timer;
   // version +1 on every change so stale responses and pushes are ignored.

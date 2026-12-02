@@ -134,6 +134,8 @@ curl "https://<tu-dominio>/api/v1/fitness/sessions?from=2026-10-19&to=2026-10-30
       "startedAt": "2026-10-30T18:23:58.822Z",
       "finishedAt": "2026-10-30T18:24:07.294Z",
       "durationMin": 1,
+      "cardioDone": true,
+      "walk": { "inclinePct": 10, "speedKmh": 5.5, "distanceKm": 2.1, "durationMin": 20 },
       "readiness": { "sleep": 3, "energy": 4, "pain": 1 },
       "returnSession": null,
       "elbowPain": 2,
@@ -163,6 +165,12 @@ curl "https://<tu-dominio>/api/v1/fitness/sessions?from=2026-10-19&to=2026-10-30
 `isPR` es `true` cuando la mejor serie superó el e1RM máximo previo de ese
 ejercicio. La primera vez que se hace un ejercicio nunca es PR.
 
+- `cardioDone`: `true` si se marcó la caminata post-sesión como hecha.
+- `walk`: métricas de la caminata post-sesión: `inclinePct` (0–30 %, pasos de
+  0.5), `speedKmh` (0.5–20 km/h, pasos de 0.1), `distanceKm` (0–50 km, pasos
+  de 0.01) y `durationMin` (1–180). Cada una es `null` si no se registró. Una
+  sesión nueva las precarga de la última caminata hecha, así que pueden tener
+  valor aunque `cardioDone` sea `false`.
 - `readiness`: check de estado al empezar, cada valor de 1 a 5. En `sleep` y
   `energy` 5 es lo mejor; en `pain` 1 es sin dolor y 5 lo peor. `null` si no
   se registró.

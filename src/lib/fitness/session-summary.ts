@@ -7,6 +7,7 @@ import { formatSet } from "./format";
 import { loadStepFor, restSecFor } from "./params";
 import { progressionInputs, suggestProgression, type SuggestionStatus } from "./progression";
 import { getFitnessSettings } from "./settings";
+import { walkOf, type Walk } from "./walk";
 import { compareTonnage, formatSuggested, restSummary, tonnage, type TonnageComparison } from "./summary";
 
 export type SessionSummary = {
@@ -14,6 +15,8 @@ export type SessionSummary = {
   name: string;
   date: string;
   durationMin: number | null;
+  // Post-session walk (37); null when the walk was not checked as done.
+  walk: Walk | null;
   sets: number;
   reps: number;
   prs: { name: string; best: string }[];
@@ -118,6 +121,7 @@ export async function loadSessionSummary(
       name: row.name,
       date: toDateKey(row.date),
       durationMin: row.durationMin,
+      walk: row.cardioDone ? walkOf(row) : null,
       sets: working.length,
       reps: working.reduce((n, s) => n + (s.reps ?? 0), 0),
       prs: row.exercises

@@ -138,3 +138,64 @@ describe("plate and warning settings", () => {
     for (const v of [19, 241, 75.5]) expect(ok({ sessionWarnMin: v })).toBe(false);
   });
 });
+
+describe("walk", () => {
+  const walk = (value: Record<string, unknown>) => sessionUpdateInput.safeParse({ walk: value });
+  const message = (value: Record<string, unknown>) => walk(value).error?.issues[0].message;
+
+  it("accepts valid values and nulls", () => {
+    const parsed = walk({ inclinePct: 10.5, speedKmh: 5.5, distanceKm: 2.15, durationMin: 20 });
+    expect(parsed.success && parsed.data.walk).toEqual({
+      inclinePct: 10.5,
+      speedKmh: 5.5,
+      distanceKm: 2.15,
+      durationMin: 20,
+    });
+    expect(walk({ inclinePct: null, speedKmh: null, distanceKm: null, durationMin: null }).success).toBe(true);
+  });
+
+  it("keeps omitted keys omitted", () => {
+    const parsed = walk({ speedKmh: 6 });
+    expect(parsed.success && parsed.data.walk).toEqual({ speedKmh: 6 });
+  });
+
+  it("accepts each range edge", () => {
+    for (const value of [
+      { inclinePct: 0 },
+      { inclinePct: 30 },
+      { speedKmh: 0.5 },
+      { speedKmh: 20 },
+      { distanceKm: 0 },
+      { distanceKm: 50 },
+      { durationMin: 1 },
+      { durationMin: 180 },
+    ]) {
+      expect(walk(value).success).toBe(true);
+    }
+  });
+
+  it("rejects values out of range", () => {
+    expect(message({ inclinePct: 30.5 })).toBe("La inclinación va de 0 a 30 %");
+    expect(message({ inclinePct: -0.5 })).toBe("La inclinación va de 0 a 30 %");
+    expect(message({ speedKmh: 0.4 })).toBe("La velocidad va de 0.5 a 20 km/h");
+    expect(message({ speedKmh: 20.1 })).toBe("La velocidad va de 0.5 a 20 km/h");
+    expect(message({ distanceKm: 50.01 })).toBe("La distancia va de 0 a 50 km");
+    expect(message({ durationMin: 0 })).toBe("La duración va de 1 a 180 min");
+    expect(message({ durationMin: 181 })).toBe("La duración va de 1 a 180 min");
+  });
+
+  it("rejects values off the step", () => {
+    expect(message({ inclinePct: 10.3 })).toBe("La inclinación va en pasos de 0.5");
+    expect(message({ speedKmh: 5.55 })).toBe("La velocidad va en pasos de 0.1");
+    expect(message({ distanceKm: 2.125 })).toBe("La distancia va en pasos de 0.01");
+    expect(message({ durationMin: 20.5 })).toBe("La duración debe ser un entero");
+  });
+
+  it("does not reject floating point steps", () => {
+    expect(walk({ speedKmh: 0.1 + 5.2, distanceKm: 0.1 + 0.2 }).success).toBe(true);
+  });
+
+  it("rejects non-numbers", () => {
+    expect(message({ speedKmh: "5" })).toBe("La velocidad debe ser un número");
+  });
+});

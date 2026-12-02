@@ -14,6 +14,7 @@ import { historyPace } from "./finish-time";
 import { deloadWeekFor } from "./deload-state";
 import type { MuscleKey, MuscleMap } from "./seed-data";
 import { localDateKey } from "./week";
+import { WALK_SELECT, walkColumns, walkOf, type Walk } from "./walk";
 
 const EXTRA_EXERCISE_TARGET = "3 series · RIR 1–2";
 const EXTRA_EXERCISE_SETS = 3;
@@ -65,6 +66,8 @@ export type SessionDto = {
   warmupChecked: number[];
   cooldownChecked: number[];
   cardioDone: boolean;
+  // Post-session walk metrics (37), each null when unset.
+  walk: Walk;
   // Active rest (31b); null when none.
   restTimer: RestTimerDto;
   // Day state (33b): return session 1..3 and the readiness check, null when unset.
@@ -264,6 +267,7 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
     warmupChecked: row.warmupChecked,
     cooldownChecked: row.cooldownChecked,
     cardioDone: row.cardioDone,
+    walk: walkOf(row),
     restTimer:
       row.restTimerEndsAt && row.restTimerEndsAt > now
         ? { endsAt: row.restTimerEndsAt.toISOString(), version: row.restTimerVersion }
@@ -363,13 +367,19 @@ export async function createSession(
 
   // Return mode (33b) from the newest completed session and the break setting.
   const today = localDateKey();
-  const [lastDone, settings] = await Promise.all([
+  // Walk metrics (37) are prefilled from the newest completed walk.
+  const [lastDone, settings, lastWalk] = await Promise.all([
     prisma.workoutSession.findFirst({
       where: { status: "COMPLETED" },
       orderBy: [{ date: "desc" }, { startedAt: "desc" }],
       select: { date: true, returnSession: true },
     }),
     getFitnessSettings(),
+    prisma.workoutSession.findFirst({
+      where: { status: "COMPLETED", cardioDone: true },
+      orderBy: [{ date: "desc" }, { startedAt: "desc" }],
+      select: WALK_SELECT,
+    }),
   ]);
   // Deload week (34d): half the sets, rounded up.
   const inDeload = (await deloadWeekFor(today)) !== null;
@@ -387,6 +397,7 @@ export async function createSession(
         name: day.label,
         date: parseDateKey(today)!,
         returnSession,
+        ...lastWalk,
         exercises: {
           create: day.exercises.map((x) => ({
             exerciseId: x.exerciseId,
@@ -458,6 +469,7 @@ export async function updateDraft(
       input.warmupChecked ||
       input.cooldownChecked ||
       input.cardioDone !== undefined ||
+      input.walk !== undefined ||
       input.readiness !== undefined ||
       input.returnSession !== undefined
     ) {
@@ -479,6 +491,7 @@ export async function updateDraft(
           ...(input.cardioDone !== undefined && {
             cardioDone: input.cardioDone,
           }),
+          ...(input.walk && walkColumns(input.walk)),
         },
       });
     }

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parseDateKey } from "@/lib/date";
+import { WALK_FIELDS, walkValueError, type WalkField } from "@/lib/fitness/walk";
 
 export const ROUTINE_DAY_KEYS = ["push", "pull", "legsA", "upper", "legsB"] as const;
 
@@ -60,12 +61,33 @@ const readinessInput = z.object(
   "El estado necesita sueño, energía y dolor"
 );
 
+// Post-session walk (37): each field optional, null clears it.
+const walkValue = (field: WalkField) =>
+  z
+    .number(`${WALK_FIELDS[field].label} debe ser un número`)
+    .superRefine((v, ctx) => {
+      const message = walkValueError(field, v);
+      if (message) ctx.addIssue({ code: "custom", message });
+    })
+    .nullable()
+    .optional();
+const walkInput = z.object(
+  {
+    inclinePct: walkValue("inclinePct"),
+    speedKmh: walkValue("speedKmh"),
+    distanceKm: walkValue("distanceKm"),
+    durationMin: walkValue("durationMin"),
+  },
+  "La caminata debe ser un objeto"
+);
+
 // `sets` replaces the whole set list of that exercise; setNumber is the position + 1.
 export const sessionUpdateInput = z
   .object({
     warmupChecked: checklist.optional(),
     cooldownChecked: checklist.optional(),
     cardioDone: z.boolean("El cardio debe ser verdadero o falso").optional(),
+    walk: walkInput.optional(),
     exercises: z
       .array(
         z.object({

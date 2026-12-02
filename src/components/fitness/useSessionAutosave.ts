@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SessionDto } from "@/lib/fitness/sessions";
+import type { Walk } from "@/lib/fitness/walk";
 
 const SAVE_DELAY_MS = 600;
 
@@ -15,6 +16,8 @@ type Pending = {
   warmupChecked?: number[];
   cooldownChecked?: number[];
   cardioDone?: boolean;
+  // Walk metrics (37): only the changed keys; null clears one.
+  walk?: Partial<Walk>;
   exercises?: Record<number, SetPayload[]>;
   // Fixed notes by exerciseId (31c); null clears them.
   exerciseNotes?: Record<number, string | null>;
@@ -29,6 +32,7 @@ function toBody(pending: Pending) {
     ...(pending.warmupChecked && { warmupChecked: pending.warmupChecked }),
     ...(pending.cooldownChecked && { cooldownChecked: pending.cooldownChecked }),
     ...(pending.cardioDone !== undefined && { cardioDone: pending.cardioDone }),
+    ...(pending.walk && { walk: pending.walk }),
     ...(pending.exercises && {
       exercises: Object.entries(pending.exercises).map(([id, sets]) => ({
         id: Number(id),
@@ -48,12 +52,14 @@ const isEmpty = (p: Pending) =>
   !p.warmupChecked &&
   !p.cooldownChecked &&
   p.cardioDone === undefined &&
+  !p.walk &&
   !p.exercises &&
   !p.exerciseNotes;
 
 function pruneEmpty(p: Pending) {
   if (Object.keys(p.exercises ?? {}).length === 0) delete p.exercises;
   if (Object.keys(p.exerciseNotes ?? {}).length === 0) delete p.exerciseNotes;
+  if (Object.keys(p.walk ?? {}).length === 0) delete p.walk;
 }
 
 // Debounced, strictly serialized saves for one workout session: a slow response
@@ -114,6 +120,7 @@ export function useSessionAutosave(sessionId: number) {
                 ...pending.current,
                 exercises: { ...batch.exercises, ...pending.current.exercises },
                 exerciseNotes: { ...batch.exerciseNotes, ...pending.current.exerciseNotes },
+                walk: { ...batch.walk, ...pending.current.walk },
               };
               pruneEmpty(pending.current);
               ok = false;
@@ -137,6 +144,7 @@ export function useSessionAutosave(sessionId: number) {
         ...change,
         exercises: { ...pending.current.exercises, ...change.exercises },
         exerciseNotes: { ...pending.current.exerciseNotes, ...change.exerciseNotes },
+        walk: { ...pending.current.walk, ...change.walk },
       };
       pruneEmpty(pending.current);
       if (timer.current) clearTimeout(timer.current);

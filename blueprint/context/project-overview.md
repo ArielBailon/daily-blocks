@@ -1,6 +1,6 @@
 # daily-blocks - Project Overview
 
-<!-- blueprint:source-hash f09e19fc599370352ea3e7c17592f3034a2a947a12b53164ced340ce49348b7c -->
+<!-- blueprint:source-hash fafe5da9cfa442eac69889e440b80bcccbad160c4d0d566b2269f53be27dbbce -->
 
 > A personal day planner that splits the day into 30-minute blocks, each with
 > a free-text activity, an optional tag and a completion checkbox, keeps an
@@ -37,7 +37,7 @@ mobile is the primary surface for the daily view and the gym.
 
 ## Features
 
-Features 1-29 are built; 30-36 are planned (the Workout Engine master plan:
+Features 1-35 are built; 37, then 36, are planned (30-36 are the Workout Engine master plan:
 technical base, gym efficiency, progression, return/readiness/elbow, summary
 and data, block notifications, open source, in that order). 1-10 were the original template-based checklist;
 11-16 moved the app to the block planner and retired the template model. The
@@ -160,6 +160,10 @@ per-block bars of 28 with a whole-day panel, and removed the Ahora half of 29.
 35. **Notificaciones de bloques** - 35a pure transitions (tag, else text);
     35b scheduling on generate/edit (`block:<date>:<startTime>`), lead time,
     muted tags, notification-only time zone.
+37. **Métricas de la caminata post-sesión** - the post-session walk keeps
+    its done check and adds optional incline (0–30 %), speed (0.5–20 km/h),
+    distance (0–50 km) and duration (min), prefilled from the last walk done,
+    autosaved, shown in History detail and in the v1 API. Built before 36.
 36. **Preparación open source** - setup script, README, repository layer,
     docker-compose with an internal scheduler, generic seed, license (MIT or
     AGPL, user picks), optional GitHub provider via Auth.js.
@@ -208,7 +212,8 @@ per-block bars of 28 with a whole-day panel, and removed the Ahora half of 29.
 - `WorkoutSession` - `routineDayId?`, `name`, `date`, `status`
   (`IN_PROGRESS | COMPLETED | DISCARDED`, one IN_PROGRESS at a time),
   `startedAt`, `finishedAt?`, `durationMin?`, warmup/cooldown checks,
-  `cardioDone`; has many `SessionExercise` (`exerciseId`, `order`, `target`
+  `cardioDone`, walk metrics `walkInclinePct?`, `walkSpeedKmh?`,
+  `walkDistanceKm?`, `walkDurationMin?` (37); has many `SessionExercise` (`exerciseId`, `order`, `target`
   text snapshot, `note?`, `isPR`, `bestWeight?`, `bestReps?`), each with
   `SetLog` rows (`setNumber`, `weightKg?` where 0 = bodyweight, `reps?`,
   `completed`, `completedAt?`).

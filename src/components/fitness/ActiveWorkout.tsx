@@ -14,6 +14,7 @@ import { estimateFinish } from "@/lib/fitness/finish-time";
 import { formatDateLong } from "@/lib/fitness/format";
 import { MUSCLE_GROUPS } from "@/lib/fitness/seed-data";
 import type { SessionDto } from "@/lib/fitness/sessions";
+import { WALK_FIELD_KEYS, parseWalkInput, type WalkField } from "@/lib/fitness/walk";
 import { AddExerciseSheet, type CatalogExercise } from "./AddExerciseSheet";
 import { Checklist } from "./Checklist";
 import { ExerciseCard, type DraftExercise } from "./ExerciseCard";
@@ -23,6 +24,14 @@ import { TodayState } from "./TodayState";
 import { useRestTimer } from "./useRestTimer";
 import { useSessionAutosave } from "./useSessionAutosave";
 import { useWakeLock } from "./useWakeLock";
+
+// Post-session walk inputs (37).
+const WALK_INPUTS: Record<WalkField, { label: string; inputMode: "decimal" | "numeric" }> = {
+  inclinePct: { label: "Inclinación (%)", inputMode: "decimal" },
+  speedKmh: { label: "Velocidad (km/h)", inputMode: "decimal" },
+  distanceKm: { label: "Distancia (km)", inputMode: "decimal" },
+  durationMin: { label: "Duración (min)", inputMode: "numeric" },
+};
 
 const MUSCLE_LABELS = Object.fromEntries(
   MUSCLE_GROUPS.map((m) => [m.key, m.label])
@@ -98,6 +107,12 @@ export function ActiveWorkout({
   const [warmupChecked, setWarmupChecked] = useState(initial.warmupChecked);
   const [cooldownChecked, setCooldownChecked] = useState(initial.cooldownChecked);
   const [cardioDone, setCardioDone] = useState(initial.cardioDone);
+  const [walkText, setWalkText] = useState(() =>
+    Object.fromEntries(
+      WALK_FIELD_KEYS.map((f) => [f, initial.walk[f] === null ? "" : String(initial.walk[f])])
+    ) as Record<WalkField, string>
+  );
+  const [walkErrors, setWalkErrors] = useState<Partial<Record<WalkField, string>>>({});
   const [sheetOpen, setSheetOpen] = useState(false);
   const [adding, setAdding] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -167,6 +182,14 @@ export function ActiveWorkout({
   function changeCardio(next: boolean) {
     setCardioDone(next);
     queue({ cardioDone: next });
+  }
+
+  // Only valid values are saved; an invalid one stays local with its message.
+  function changeWalk(field: WalkField, raw: string) {
+    setWalkText((prev) => ({ ...prev, [field]: raw }));
+    const parsed = parseWalkInput(field, raw);
+    setWalkErrors((prev) => ({ ...prev, [field]: parsed.ok ? undefined : parsed.error }));
+    if (parsed.ok) queue({ walk: { [field]: parsed.value } });
   }
 
   async function removeExercise(exerciseId: number) {
@@ -439,9 +462,43 @@ export function ActiveWorkout({
                 {cardioDone && "✓"}
               </span>
               <span className={cardioDone ? "text-foreground/50 line-through" : ""}>
-                20 min de caminata inclinada en zona 2
+                Caminata inclinada en zona 2
               </span>
             </button>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              {WALK_FIELD_KEYS.map((field) => {
+                const id = `walk-${field}`;
+                const error = walkErrors[field];
+                return (
+                  <div key={field} className="flex flex-col gap-1">
+                    <label
+                      htmlFor={id}
+                      className="text-xs uppercase tracking-wide text-foreground/60"
+                    >
+                      {WALK_INPUTS[field].label}
+                    </label>
+                    <input
+                      id={id}
+                      type="text"
+                      inputMode={WALK_INPUTS[field].inputMode}
+                      autoComplete="off"
+                      value={walkText[field]}
+                      onChange={(e) => changeWalk(field, e.target.value)}
+                      aria-invalid={error ? true : undefined}
+                      aria-describedby={error ? `${id}-error` : undefined}
+                      className={`min-h-11 w-full rounded-lg border bg-background px-3 py-2 tabular-nums outline-none focus:border-accent ${
+                        error ? "border-status-red" : "border-muted"
+                      }`}
+                    />
+                    {error && (
+                      <p id={`${id}-error`} role="alert" className="text-xs text-status-red">
+                        {error}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </section>
 
           <section className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">

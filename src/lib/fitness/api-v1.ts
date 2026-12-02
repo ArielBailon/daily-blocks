@@ -15,6 +15,7 @@ import { trainingStreak } from "./streak";
 import { plannedVolume, volumeStatus } from "./volume";
 import { addDays, daysBetween, localDateKey, weekEnd, weekStart } from "./week";
 import { goalMidpoint, kgToGoal, projectArrival } from "./weight";
+import { walkOf } from "./walk";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -156,6 +157,9 @@ export async function loadSessionsRange({ from, to }: DateRange) {
     startedAt: s.startedAt.toISOString(),
     finishedAt: s.finishedAt?.toISOString() ?? null,
     durationMin: s.durationMin,
+    // Post-session walk (37): stored values, also when cardioDone is false.
+    cardioDone: s.cardioDone,
+    walk: walkOf(s),
     // Day state (33b), deload week (34d) and tonnage (34c).
     readiness:
       s.readinessSleep !== null && s.readinessEnergy !== null && s.readinessPain !== null

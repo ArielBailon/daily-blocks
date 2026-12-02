@@ -4,6 +4,7 @@ import { parseId } from "@/lib/fitness/http";
 import { formatDateLong } from "@/lib/fitness/format";
 import { loadSessionSummary } from "@/lib/fitness/session-summary";
 import { STATUS_CHIP } from "@/lib/fitness/status-chip";
+import { formatWalk } from "@/lib/fitness/walk";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,13 @@ export default async function SessionSummaryPage(props: PageProps<"/fitness/hist
             <span className="text-foreground/60">series · {s.reps} reps</span>
           </p>
         </section>
+
+        {s.walk && (
+          <section className={CARD}>
+            <h2 className={LABEL}>Caminata</h2>
+            <p className="tabular-nums">{formatWalk(s.walk) || "Hecha"}</p>
+          </section>
+        )}
 
         <section className={CARD}>
           <h2 className={LABEL}>PRs</h2>

@@ -282,6 +282,13 @@
           inicio>`). Antelación configurable (default 5 min, 0 = al empezar),
           silenciar etiquetas y zona horaria de las notificaciones (default
           America/Guayaquil; el resto de la app no cambia).
+- [x] 37. Métricas de la caminata post-sesión - en Workout, el bloque "Cardio
+      post-sesión" mantiene el check de terminado y suma cuatro campos
+      opcionales: inclinación (0–30 %, paso 0.5), velocidad (0.5–20 km/h, paso
+      0.1), distancia (0–50 km, paso 0.01) y duración (min). Al crear una
+      sesión se precargan con los valores de la última caminata hecha. Se
+      guardan solos con el auto-guardado (migración aditiva: columnas nullable
+      en WorkoutSession), se ven en el detalle de History y salen en la API v1.
 - [ ] 36. Preparación open source (al final)
     - [ ] 36a. `.env.example` documentado y script `setup` (SESSION_SECRET,
           hash de la contraseña, claves VAPID, API_READ_TOKEN).
