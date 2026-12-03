@@ -53,14 +53,28 @@ export type ExerciseSeed = {
   isElbowFriendly?: boolean;
   // false = retired: hidden from "Añadir ejercicio", kept for past sessions.
   active?: boolean;
+  // Fixed notes: written on create, or only while the row has none (user-owned).
+  notes?: string;
 };
 
 // Routine exercises first, then the alternatives offered only in "Añadir ejercicio".
 export const EXERCISES: ExerciseSeed[] = [
   { slug: "press-inclinado-barra", name: "Press inclinado con barra", muscles: { pecho: 1, deltFront: 0.5, triceps: 0.5 } },
-  { slug: "press-plano-barra", name: "Press plano con barra", muscles: { pecho: 1, deltFront: 0.5, triceps: 0.5 } },
+  {
+    slug: "press-pecho-maquina-palancas",
+    name: "Press de pecho horizontal en máquina de palancas",
+    muscles: { pecho: 1, deltFront: 0.5, triceps: 0.5 },
+    notes:
+      "Asiento: agarres a la altura de los pezones; empujar recto al frente; codos a 45–60°; no bloquear de golpe. Altura del asiento: __",
+  },
   { slug: "aperturas-maquina", name: "Aperturas en máquina", muscles: { pecho: 1 } },
-  { slug: "press-hombro-maquina", name: "Press de hombro en máquina", muscles: { deltFront: 1, deltLat: 0.5, triceps: 0.5 } },
+  {
+    slug: "press-militar-barra-pie",
+    name: "Press militar con barra de pie",
+    muscles: { deltFront: 1, deltLat: 0.5, triceps: 0.5 },
+    notes:
+      "Glúteos y abdomen apretados, sin arquear la zona lumbar; barra en línea recta junto a la cara; no bloquear el codo de golpe; parar si el codo pasa de 3/10",
+  },
   { slug: "elevaciones-laterales-maquina", name: "Elevaciones laterales en máquina", muscles: { deltLat: 1 } },
   { slug: "antebrazo-polea-alta-neutro", name: "Antebrazo en polea alta, agarre neutro", muscles: { antebrazo: 1 } },
   { slug: "curl-inverso-extension-muneca", name: "Curl inverso / extensión de muñeca", muscles: { antebrazo: 1 } },
@@ -90,7 +104,12 @@ export const EXERCISES: ExerciseSeed[] = [
   { slug: "abduccion-cadera-maquina", name: "Abducción de cadera en máquina", muscles: { gluteo: 1 } },
   // Alternatives. Former routine exercises stay (past sessions reference them)
   // but are marked inactive.
-  { slug: "press-plano-mancuernas", name: "Press plano con mancuernas", muscles: { pecho: 1, deltFront: 0.5, triceps: 0.5 }, active: false },
+  // Busy-machine substitute of press-pecho-maquina-palancas (active again).
+  { slug: "press-plano-mancuernas", name: "Press plano con mancuernas", muscles: { pecho: 1, deltFront: 0.5, triceps: 0.5 }, notes: "Agarre semineutro" },
+  { slug: "landmine-press-una-mano", name: "Landmine press de pie a una mano", muscles: { deltFront: 1, pecho: 0.5, triceps: 0.5 } },
+  // Retired from Lun · Push (fix "Cambio de rutina Lunes · Push").
+  { slug: "press-plano-barra", name: "Press plano con barra", muscles: { pecho: 1, deltFront: 0.5, triceps: 0.5 }, active: false },
+  { slug: "press-hombro-maquina", name: "Press de hombro en máquina", muscles: { deltFront: 1, deltLat: 0.5, triceps: 0.5 }, active: false },
   { slug: "extension-triceps-tras-nuca-polea", name: "Extensión de tríceps tras nuca en polea (cuerda)", muscles: { triceps: 1 }, active: false },
   { slug: "remo-en-t", name: "Remo en T", muscles: { espalda: 1, deltPost: 0.5, biceps: 0.5 }, active: false },
   { slug: "peso-muerto-rumano", name: "Peso muerto rumano", muscles: { isquios: 1, gluteo: 0.5 }, active: false },
@@ -122,14 +141,23 @@ export type ExerciseParamsSeed = {
 export const EXERCISE_PARAMS: Record<string, ExerciseParamsSeed> = {
   // Routine
   "press-inclinado-barra": { category: "COMPOUND_MAIN", equipment: "BARBELL" },
-  "press-plano-barra": { category: "COMPOUND_MAIN", equipment: "BARBELL" },
+  "press-pecho-maquina-palancas": {
+    category: "COMPOUND_MAIN",
+    equipment: "MACHINE",
+    substitutes: ["press-plano-mancuernas"],
+  },
   dominadas: { category: "COMPOUND_MAIN", equipment: "BODYWEIGHT" },
   "prensa-piernas": { category: "COMPOUND_MAIN", equipment: "MACHINE", speed: "FAST" },
   "jalon-pecho-maquina": { category: "COMPOUND_SECONDARY", equipment: "MACHINE", speed: "FAST" },
   "remo-sentado-maquina-neutro": { category: "COMPOUND_SECONDARY", equipment: "MACHINE", speed: "FAST" },
   "remo-sentado-polea-barra-ancha": { category: "COMPOUND_SECONDARY", equipment: "CABLE", speed: "FAST" },
   "jalon-unilateral-arrodillado-polea": { category: "COMPOUND_SECONDARY", equipment: "CABLE", speed: "FAST" },
-  "press-hombro-maquina": { category: "COMPOUND_SECONDARY", equipment: "MACHINE" },
+  "press-militar-barra-pie": {
+    category: "COMPOUND_SECONDARY",
+    equipment: "BARBELL",
+    speed: "PROTECTED",
+    substitutes: ["landmine-press-una-mano"],
+  },
   "prensa-pies-altos-separados": { category: "COMPOUND_SECONDARY", equipment: "MACHINE" },
   "pull-through-polea": {
     category: "COMPOUND_SECONDARY",
@@ -179,8 +207,11 @@ export const EXERCISE_PARAMS: Record<string, ExerciseParamsSeed> = {
   "sentadilla-bulgara": { category: "COMPOUND_SECONDARY", equipment: "DUMBBELL" },
   "curl-femoral-acostado": { category: "ISOLATION", equipment: "MACHINE", speed: "FAST" },
   "press-pallof": { category: "SMALL", equipment: "CABLE" },
-  // Retired (inactive), kept for past sessions
   "press-plano-mancuernas": { category: "COMPOUND_MAIN", equipment: "DUMBBELL" },
+  "landmine-press-una-mano": { category: "COMPOUND_SECONDARY", equipment: "BARBELL" },
+  // Retired (inactive), kept for past sessions
+  "press-plano-barra": { category: "COMPOUND_MAIN", equipment: "BARBELL" },
+  "press-hombro-maquina": { category: "COMPOUND_SECONDARY", equipment: "MACHINE" },
   "extension-triceps-tras-nuca-polea": { category: "ISOLATION", equipment: "CABLE" },
   "remo-en-t": { category: "COMPOUND_SECONDARY", equipment: "BARBELL", speed: "FAST" },
   "peso-muerto-rumano": { category: "COMPOUND_SECONDARY", equipment: "BARBELL" },
@@ -219,9 +250,9 @@ export const ROUTINE: RoutineDaySeed[] = [
     dayOfWeek: 1,
     exercises: [
       { slug: "press-inclinado-barra", sets: 3, reps: "8", rir: 2 },
-      { slug: "press-plano-barra", sets: 3, reps: "8", rir: 2 },
+      { slug: "press-pecho-maquina-palancas", sets: 3, reps: "8–10", rir: 2, note: "Alternativa: press plano con mancuernas, agarre semineutro, 3×8–10" },
       { slug: "aperturas-maquina", sets: 3, reps: "8", rir: 1 },
-      { slug: "press-hombro-maquina", sets: 3, reps: "8", rir: 2 },
+      { slug: "press-militar-barra-pie", sets: 3, reps: "6–8", rir: 2, note: "Alternativa: landmine press de pie a una mano, 3×10, RIR 2" },
       { slug: "elevaciones-laterales-maquina", sets: 4, reps: "12", rir: 1 },
       { slug: "jalon-triceps-unilateral-polea", sets: 3, reps: "10", rir: 2, note: "+ isométrico de 30 s al final de cada serie" },
       { slug: "rompecraneos-mancuernas", sets: 2, reps: "12–15", rir: 3, note: "Agarre neutro, bajar hacia los lados de la cabeza, excéntrica de 3 s" },

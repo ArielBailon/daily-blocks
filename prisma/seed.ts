@@ -31,7 +31,8 @@ async function main() {
     const params = EXERCISE_PARAMS[e.slug];
     const slot = firstSlot.get(e.slug);
     const range = slot ? parseRepRange(slot.reps) : null;
-    // notes, restSec and loadStep are user-owned overrides: never written here.
+    // notes, restSec and loadStep are user-owned overrides: never overwritten
+    // here (a seed note only fills an empty note, below).
     const data = {
       name: e.name,
       muscles: e.muscles,
@@ -46,10 +47,13 @@ async function main() {
     };
     const row = await prisma.exercise.upsert({
       where: { slug: e.slug },
-      create: { slug: e.slug, ...data },
+      create: { slug: e.slug, ...data, notes: e.notes ?? null },
       update: data,
     });
     ids.set(e.slug, row.id);
+    if (e.notes) {
+      await prisma.exercise.updateMany({ where: { id: row.id, notes: null }, data: { notes: e.notes } });
+    }
   }
 
   // Substitutes need every id, so they go in a second pass.

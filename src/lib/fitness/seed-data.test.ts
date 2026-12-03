@@ -74,4 +74,36 @@ describe("seed data", () => {
       }
     }
   });
+
+  it("matches the Lun · Push routine", () => {
+    const push = ROUTINE.find((d) => d.key === "push")!;
+    expect(push.exercises.map(({ slug, sets, reps, rir }) => [slug, sets, reps, rir])).toEqual([
+      ["press-inclinado-barra", 3, "8", 2],
+      ["press-pecho-maquina-palancas", 3, "8–10", 2],
+      ["aperturas-maquina", 3, "8", 1],
+      ["press-militar-barra-pie", 3, "6–8", 2],
+      ["elevaciones-laterales-maquina", 4, "12", 1],
+      ["jalon-triceps-unilateral-polea", 3, "10", 2],
+      ["rompecraneos-mancuernas", 2, "12–15", 3],
+      ["encogimientos-barra", 3, "10", 1],
+      ["elevaciones-piernas-l", 3, "10", 1],
+    ]);
+    expect(EXERCISE_PARAMS["press-militar-barra-pie"]).toEqual({
+      category: "COMPOUND_SECONDARY",
+      equipment: "BARBELL",
+      speed: "PROTECTED",
+      substitutes: ["landmine-press-una-mano"],
+    });
+    expect(EXERCISE_PARAMS["press-pecho-maquina-palancas"]).toEqual({
+      category: "COMPOUND_MAIN",
+      equipment: "MACHINE",
+      substitutes: ["press-plano-mancuernas"],
+    });
+  });
+
+  it("keeps the replaced Push exercises in the catalog as retired", () => {
+    for (const slug of ["press-plano-barra", "press-hombro-maquina"]) {
+      expect(bySlug.get(slug)?.active, slug).toBe(false);
+    }
+  });
 });

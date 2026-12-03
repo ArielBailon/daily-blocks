@@ -22,9 +22,9 @@ describe("plannedVolume", () => {
   const planned = plannedVolume();
 
   it("derives the weekly plan from the routine", () => {
-    // Push: 3 incline + 3 flat + 3 flies; Upper: 3 incline + 3 flies.
+    // Push: 3 incline + 3 lever chest press + 3 flies; Upper: 3 incline + 3 flies.
     expect(planned.pecho).toBe(15);
-    // Lateral raises 5 (push) + 5 (pull) + 6 (upper), plus 3 x 0.5 from the shoulder press.
+    // Lateral raises 5 (push) + 5 (pull) + 6 (upper), plus 3 x 0.5 from the military press.
     expect(planned.deltLat).toBe(17.5);
   });
 });
