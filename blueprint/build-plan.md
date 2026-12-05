@@ -320,20 +320,6 @@
     - [x] 38g. Entreno - Rutina (lista de días) y entreno activo con filas de
           44 px, tabla de series táctil y timer de descanso flotante. Se
           construye antes que 38f (`/feature 38g`).
-- [ ] 39. Descanso visible en segundo plano - saber cuánto falta sin abrir la
-      app: cuando la app pasa a segundo plano (`visibilitychange` a hidden)
-      con un timer de descanso activo, se muestra una notificación silenciosa
-      con el `tag` del descanso (`rest-timer:<sessionId>`), visible en la
-      pantalla de bloqueo y en la barra de notificaciones. Muestra la hora
-      exacta de fin ("Descanso hasta 10:42:30"), el ejercicio y la serie que
-      sigue ("Press banca · serie 3/4"); una PWA no puede mostrar una cuenta
-      regresiva en vivo, así que la hora de fin es el dato fijo que siempre es
-      correcto. Acciones en la notificación: +30 s y Saltar, resueltas en el
-      service worker contra la sesión, que reemplazan la notificación con la
-      nueva hora sin abrir la app; tocarla abre Workout. Al volver a la app se
-      cierra; al terminar el descanso la reemplaza el push existente, que sí
-      suena y vibra. Sin descanso activo o sin permiso de notificaciones, no
-      hace nada.
 - [ ] 36. Preparación open source (al final)
     - [ ] 36a. `.env.example` documentado y script `setup` (SESSION_SECRET,
           hash de la contraseña, claves VAPID, API_READ_TOKEN).
