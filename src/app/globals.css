@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
-/* Dark palette sampled from blueprint/reference/planificacion-por-bloques.png. */
+/* Fallback palette (Grafito). The root layout overrides these tokens with the
+   user's palette (38a, src/lib/appearance/palette.ts) on every request. */
 :root {
   color-scheme: dark;
-  --background: #171512;
-  --surface: #1c1a16;
-  --foreground: #ece7e0;
-  --muted: #34302a;
-  --accent: #e08654;
-  /* Dark text on accent fills: white on this orange is only ~2.7:1. */
-  --accent-foreground: #1a1410;
+  --background: #101012;
+  --surface: #19191b;
+  --foreground: #ededf0;
+  --muted: #2f2f31;
+  --muted-foreground: #99999c;
+  --accent: #5b93ff;
+  --accent-foreground: #000000;
   /* Winter Arc day status fills; dark text (accent-foreground) sits on top. */
   --status-green: #7bb58a;
   --status-yellow: #d9b44a;
@@ -23,6 +24,7 @@
   --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-status-green: var(--status-green);
@@ -34,15 +36,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-}
-
-/* Body text uses the default sans stack; headings use Lora (next/font --font-serif). */
-@layer base {
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-serif), Georgia, serif;
-  }
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 /* Tailwind v4 preflight resets buttons to cursor: default. */

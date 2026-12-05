@@ -12,7 +12,7 @@ const RULES: { id: RuleId; label: string; scope: string }[] = [
 export function RulePercentages({ rules }: { rules: ArcSummary["rules"] }) {
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/60">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         Cumplimiento por regla
       </h2>
       <ul className="flex flex-col gap-2">
@@ -22,7 +22,7 @@ export function RulePercentages({ rules }: { rules: ArcSummary["rules"] }) {
           return (
             <li key={id} className="flex items-baseline justify-between gap-3">
               <span>{label}</span>
-              <span className="tabular-nums text-foreground/70">
+              <span className="tabular-nums text-muted-foreground">
                 {pct === null ? (
                   "Sin datos"
                 ) : (

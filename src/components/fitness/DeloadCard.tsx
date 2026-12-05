@@ -40,17 +40,17 @@ export function DeloadCard({ state }: { state: DeloadState }) {
 
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-status-yellow bg-surface p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/60">Descarga</h2>
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Descarga</h2>
 
       {state.kind === "suggest" ? (
         <>
           <p className="font-semibold">Te conviene una semana de descarga</p>
-          <ul className="list-disc pl-5 text-sm text-foreground/70">
+          <ul className="list-disc pl-5 text-sm text-muted-foreground">
             {state.reasons.map((r) => (
               <li key={r}>{r}</li>
             ))}
           </ul>
-          <p className="text-sm text-foreground/60">
+          <p className="text-sm text-muted-foreground">
             Esa semana cada sesión tendrá la mitad de series y −10 % de peso.
           </p>
           <button
@@ -66,7 +66,7 @@ export function DeloadCard({ state }: { state: DeloadState }) {
         <>
           <p className="font-semibold">
             Semana de descarga: {formatDateShort(state.startDate)} – {formatDateShort(state.endDate)}
-            {state.kind === "running" && <span className="font-normal text-foreground/60"> · en curso</span>}
+            {state.kind === "running" && <span className="font-normal text-muted-foreground"> · en curso</span>}
           </p>
           {confirmCancel ? (
             <div className="flex flex-wrap items-center gap-2">

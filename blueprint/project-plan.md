@@ -56,6 +56,8 @@ versión local-first con Capacitor y, por ahora, un editor de rutina en la app
   2026-11-25, solo se expone en la API de lectura).
 - **Block**: id, dailyPlanId, hora de inicio (HH:MM, única dentro de su día),
   actividad (texto, puede estar vacía), completado (bool).
+- **AppearanceSettings** (feature 38a): una sola fila con fondo, texto y acento
+  (hex #rrggbb); sin fila se usa la paleta Grafito.
 - Se eliminan Template, TemplateTask, TemplateRecurrence y DailyTask, con sus
   datos.
 
@@ -84,6 +86,12 @@ inicio y fin con "Generar día" y "Vaciar"; grilla de bloques con la hora en
 checkbox por fila; panel lateral "Actividad en la PC" (solo escritorio); pie "Se guarda
 automáticamente". Debe verse bien en móvil (viewport angosto) — es el uso
 principal desde el celular.
+**Rediseño Esencial (feature 38, decidido 2026-12-04):** reemplaza el tema
+oscuro terracota y los títulos serif. Fuente del sistema, sin tarjetas ni
+sombras, filas de 44 px con líneas finas, barra inferior Hoy · Historial ·
+Winter Arc · Fitness · Más. El usuario elige libremente fondo, texto y acento
+(paleta guardada en la base de datos); el resto de colores se deriva y la app
+solo avisa si el contraste falla. Fuente de verdad visual: `DESIGN.md`, mundo A.
 Instalable como PWA en el celular (ícono en la pantalla de inicio, se abre a
 pantalla completa sin barra del navegador). Sin conexión muestra una pantalla
 simple de "Sin conexión"; no hay lectura ni edición offline.

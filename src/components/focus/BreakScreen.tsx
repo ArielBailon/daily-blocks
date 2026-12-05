@@ -35,11 +35,11 @@ export function BreakScreen({ session }: { session: FocusSessionDto }) {
         </h2>
         <p
           role="timer"
-          className="font-serif text-7xl tabular-nums sm:text-8xl"
+          className="text-7xl tabular-nums sm:text-8xl"
         >
           {formatClock(remaining)}
         </p>
-        <p className="max-w-xs text-foreground/70">
+        <p className="max-w-xs text-muted-foreground">
           Levántate, estira y aleja la vista de la pantalla.
           {session.blocksMarked && " Tus bloques ya quedaron marcados."}
         </p>

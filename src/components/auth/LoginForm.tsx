@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 
 const FIELD_CLASS =
   "min-h-11 w-full rounded-lg border border-muted bg-background px-3 py-2 outline-none focus:border-accent";
-const LABEL_CLASS = "text-xs uppercase tracking-wide text-foreground/60";
+const LABEL_CLASS = "text-xs uppercase tracking-wide text-muted-foreground";
 
 type ErrorBody = { error?: string };
 

@@ -27,7 +27,7 @@ export function ActivityWatchStatus() {
         href={GUIDE_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="hidden self-center text-xs text-foreground/50 hover:text-foreground md:block"
+        className="hidden self-center text-xs text-muted-foreground hover:text-foreground md:block"
       >
         ActivityWatch no disponible
       </a>

@@ -60,7 +60,7 @@ export function TodayState({
 
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/60">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         Estado de hoy
       </h2>
 
@@ -69,7 +69,7 @@ export function TodayState({
           {ROWS.map(({ key, label, hint }) => (
             <fieldset key={key} className="flex flex-col gap-1">
               <legend className="text-sm">
-                {label} <span className="text-foreground/50">({hint})</span>
+                {label} <span className="text-muted-foreground">({hint})</span>
               </legend>
               <div className="flex gap-2">
                 {[1, 2, 3, 4, 5].map((n) => (
@@ -137,7 +137,7 @@ export function TodayState({
           </>
         ) : (
           <>
-            <span className="text-foreground/70">¿Vuelves de un parón?</span>
+            <span className="text-muted-foreground">¿Vuelves de un parón?</span>
             <button type="button" disabled={busy} onClick={() => run(() => onReturn(1))} className={SECONDARY}>
               Activar retorno
             </button>

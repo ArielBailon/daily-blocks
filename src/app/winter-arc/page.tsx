@@ -58,7 +58,7 @@ export default async function WinterArcPage({
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <header className="flex flex-col gap-1">
           <h1 className="text-3xl font-bold">Winter Arc</h1>
-          <p className="text-foreground/70">
+          <p className="text-muted-foreground">
             {progress.kind === "before" && `El reto empieza el ${ARC_START}.`}
             {progress.kind === "during" && `Día ${progress.day} de ${ARC_DAYS}`}
             {progress.kind === "after" && `El reto de ${ARC_DAYS} días terminó.`}
@@ -70,13 +70,13 @@ export default async function WinterArcPage({
             <p className="text-3xl font-bold tabular-nums">
               {summary.streak.current}
             </p>
-            <p className="text-sm text-foreground/60">Racha actual</p>
+            <p className="text-sm text-muted-foreground">Racha actual</p>
           </div>
           <div>
             <p className="text-3xl font-bold tabular-nums">
               {summary.streak.best}
             </p>
-            <p className="text-sm text-foreground/60">Mejor racha</p>
+            <p className="text-sm text-muted-foreground">Mejor racha</p>
           </div>
         </section>
 

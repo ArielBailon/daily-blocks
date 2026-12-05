@@ -168,7 +168,7 @@ export function PresetEditor({
   if (!selected) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p className="text-sm text-foreground/60">No hay plantillas todavía.</p>
+        <p className="text-sm text-muted-foreground">No hay plantillas todavía.</p>
         <button
           type="button"
           disabled={busy}
@@ -191,7 +191,7 @@ export function PresetEditor({
         <div className="flex flex-col gap-1">
           <label
             htmlFor="preset-select"
-            className="text-xs uppercase tracking-wide text-foreground/60"
+            className="text-xs uppercase tracking-wide text-muted-foreground"
           >
             Plantilla
           </label>
@@ -212,7 +212,7 @@ export function PresetEditor({
         <div className="flex flex-col gap-1">
           <label
             htmlFor="preset-name"
-            className="text-xs uppercase tracking-wide text-foreground/60"
+            className="text-xs uppercase tracking-wide text-muted-foreground"
           >
             Nombre
           </label>
@@ -292,7 +292,7 @@ export function PresetEditor({
                     className={`text-sm tabular-nums ${
                       isOnTheHour(time)
                         ? "font-semibold text-foreground"
-                        : "text-foreground/60"
+                        : "text-muted-foreground"
                     }`}
                   >
                     {time}
@@ -340,7 +340,7 @@ function Message({ text, ok }: { text: string; ok: boolean }) {
   return (
     <p
       role={ok ? "status" : "alert"}
-      className={`text-sm ${ok ? "text-foreground/60" : "text-accent"}`}
+      className={`text-sm ${ok ? "text-muted-foreground" : "text-accent"}`}
     >
       {text}
     </p>

@@ -49,7 +49,7 @@ export function QuickStart({
 
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/60">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         Inicio rápido
       </h2>
 
@@ -71,7 +71,7 @@ export function QuickStart({
             return (
               <li
                 key={weekday}
-                className="flex min-h-14 flex-col justify-center rounded-lg border border-dashed border-muted px-4 py-2 text-foreground/50"
+                className="flex min-h-14 flex-col justify-center rounded-lg border border-dashed border-muted px-4 py-2 text-muted-foreground"
               >
                 <span className="font-semibold">
                   {WEEKDAY_SHORT[weekday]} · Descanso
@@ -95,7 +95,7 @@ export function QuickStart({
                   </span>
                 )}
               </span>
-              <span className="text-sm text-foreground/60">{day.subtitle}</span>
+              <span className="text-sm text-muted-foreground">{day.subtitle}</span>
             </>
           );
           return (

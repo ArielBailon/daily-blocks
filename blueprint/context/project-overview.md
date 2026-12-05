@@ -1,6 +1,6 @@
 # daily-blocks - Project Overview
 
-<!-- blueprint:source-hash fafe5da9cfa442eac69889e440b80bcccbad160c4d0d566b2269f53be27dbbce -->
+<!-- blueprint:source-hash aaf7d897054bec5460e0a60021b108632b7983c842f50495f65a82d8dd6bb6fb -->
 
 > A personal day planner that splits the day into 30-minute blocks, each with
 > a free-text activity, an optional tag and a completion checkbox, keeps an
@@ -164,6 +164,16 @@ per-block bars of 28 with a whole-day panel, and removed the Ahora half of 29.
     its done check and adds optional incline (0–30 %), speed (0.5–20 km/h),
     distance (0–50 km) and duration (min), prefilled from the last walk done,
     autosaved, shown in History detail and in the v1 API. Built before 36.
+38. **Rediseño Esencial (opción A)** - system font, no cards or shadows,
+    44 px rows with hairlines, tabular numbers. Visual source: `DESIGN.md`
+    world A. 38a free palette (user picks background, text and accent; the
+    rest is derived, secondary text ≥ 4.5:1; stored in `AppearanceSettings`,
+    applied server-side with no flash; Ajustes pickers, presets Grafito, Papel,
+    Bosque, Ámbar, Rosa, contrast meter that warns but never blocks); 38b bottom
+    nav Hoy · Historial · Winter Arc · Fitness · Más (Más = Plantillas +
+    Ajustes) and one-line headers; 38c Hoy dense rows, done blocks collapsed,
+    opens at the current block; 38d Historial, Winter Arc, Plantillas; 38e
+    Fitness views; 38f Login and Ajustes.
 36. **Preparación open source** - setup script, README, repository layer,
     docker-compose with an internal scheduler, generic seed, license (MIT or
     AGPL, user picks), optional GitHub provider via Auth.js.
@@ -220,6 +230,11 @@ per-block bars of 28 with a whole-day panel, and removed the Ahora half of 29.
 - `BodyWeightEntry` (`date` unique, `kg`) and `FitnessGoal` (start and goal
   weights, rate per week, `CUT | BULK` phase, `startedOn`).
 
+### AppearanceSettings (38a)
+
+- Single row: `background`, `foreground`, `accent` (string `#rrggbb`). No row
+  means the Grafito preset (`#101012`, `#ededf0`, `#5b93ff`).
+
 > The routine and catalog live in `src/lib/fitness/seed-data.ts`; the seed
 > upserts exercises by slug and replaces each day's routine wholesale.
 >
@@ -246,6 +261,10 @@ per-block bars of 28 with a whole-day panel, and removed the Ahora half of 29.
 Not applicable - personal-use tool.
 
 ## UI/UX
+
+Feature 38 replaces the terracotta dark theme and serif headings with the
+Esencial direction (`DESIGN.md`, world A) and a user-chosen palette; the
+lines below describe the app before 38.
 
 Minimalist. Dark theme across the whole app: near-black background, cards
 with a subtle border, terracotta accent, serif headings, sans body text. Must

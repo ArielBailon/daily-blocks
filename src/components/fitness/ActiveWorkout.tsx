@@ -346,7 +346,7 @@ export function ActiveWorkout({
       <header className="sticky top-0 z-10 border-b border-muted bg-background/95 px-4 py-3 backdrop-blur sm:px-6">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate text-xs text-foreground/60 first-letter:uppercase">
+            <p className="truncate text-xs text-muted-foreground first-letter:uppercase">
               {formatDateLong(initial.date)}
             </p>
             <div className="flex min-w-0 items-center gap-2">
@@ -365,12 +365,12 @@ export function ActiveWorkout({
           </div>
           <div className="shrink-0 text-right">
             <p className="text-xl font-semibold tabular-nums">{elapsed}</p>
-            <p className="text-xs tabular-nums text-foreground/60">
+            <p className="text-xs tabular-nums text-muted-foreground">
               {doneSets}/{allSets.length} series
             </p>
             {finishEstimate && (
               <p
-                className={`text-xs tabular-nums ${finishEstimate.warn ? "font-semibold text-status-yellow" : "text-foreground/60"}`}
+                className={`text-xs tabular-nums ${finishEstimate.warn ? "font-semibold text-status-yellow" : "text-muted-foreground"}`}
               >
                 Salida ~{formatClock(finishEstimate.endMs)}
                 {finishEstimate.warn && ` · ${finishEstimate.totalMin} min`}
@@ -441,7 +441,7 @@ export function ActiveWorkout({
           />
 
           <section className="rounded-xl border border-muted bg-surface p-4">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/60">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               Cardio post-sesión
             </h2>
             <button
@@ -461,7 +461,7 @@ export function ActiveWorkout({
               >
                 {cardioDone && "✓"}
               </span>
-              <span className={cardioDone ? "text-foreground/50 line-through" : ""}>
+              <span className={cardioDone ? "text-muted-foreground line-through" : ""}>
                 Caminata inclinada en zona 2
               </span>
             </button>
@@ -473,7 +473,7 @@ export function ActiveWorkout({
                   <div key={field} className="flex flex-col gap-1">
                     <label
                       htmlFor={id}
-                      className="text-xs uppercase tracking-wide text-foreground/60"
+                      className="text-xs uppercase tracking-wide text-muted-foreground"
                     >
                       {WALK_INPUTS[field].label}
                     </label>
@@ -531,7 +531,7 @@ export function ActiveWorkout({
             ) : askingElbow ? (
               <div className="flex flex-col gap-3">
                 <p id="elbow-question" className="font-semibold">
-                  Dolor de codo hoy <span className="font-normal text-foreground/60">(0 = nada · 10 = máximo)</span>
+                  Dolor de codo hoy <span className="font-normal text-muted-foreground">(0 = nada · 10 = máximo)</span>
                 </p>
                 <div role="group" aria-labelledby="elbow-question" className="grid grid-cols-6 gap-2 sm:grid-cols-11">
                   {Array.from({ length: 11 }, (_, n) => (

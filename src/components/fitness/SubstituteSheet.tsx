@@ -60,7 +60,7 @@ export function SubstituteSheet({
             </p>
           )}
           {options.length === 0 ? (
-            <p className="text-foreground/60">No hay sustitutos disponibles.</p>
+            <p className="text-muted-foreground">No hay sustitutos disponibles.</p>
           ) : (
             <ul>
               {options.map((o) => (

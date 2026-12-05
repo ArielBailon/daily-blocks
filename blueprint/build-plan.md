@@ -289,6 +289,48 @@
       sesión se precargan con los valores de la última caminata hecha. Se
       guardan solos con el auto-guardado (migración aditiva: columnas nullable
       en WorkoutSession), se ven en el detalle de History y salen en la API v1.
+- [ ] 38. Rediseño Esencial (opción A) - la app más rápida de leer y marcar:
+      sin tarjetas, sombras ni adornos; filas de 44 px, líneas finas, números
+      tabulares y fuente del sistema. Referencia: `DESIGN.md` (mundo A) y el
+      lienzo de direcciones. Un paso revisado por sub-feature.
+    - [x] 38a. Tokens y paleta libre - el usuario elige fondo, texto y acento
+          sin restricciones; superficies, líneas, texto secundario y color
+          sobre el acento se derivan de esos tres (texto
+          secundario siempre ≥ 4,5:1). Se guarda en la base de datos (migración
+          aditiva: ajustes de apariencia, una fila) y el servidor la aplica al
+          cargar, sin parpadeo. En Ajustes: tres selectores de color, paletas
+          rápidas (Grafito, Papel, Bosque, Ámbar, Rosa) y medidor de contraste
+          que avisa (AA, solo grande, falla) sin bloquear. Fuente del sistema
+          en toda la app.
+    - [ ] 38b. Estructura - barra inferior fija de cinco pestañas (Hoy,
+          Historial, Winter Arc, Fitness, Más; Más agrupa Plantillas y
+          Ajustes) y cabeceras de una línea con título y estado.
+    - [ ] 38c. Hoy - lista densa de filas de 44 px con hora, actividad,
+          etiqueta y check a la derecha; los bloques ya hechos se agrupan en
+          una fila "N bloques hechos · Mostrar" y la vista abre en el bloque
+          actual.
+    - [ ] 38d. Historial, Winter Arc y Plantillas - mismas reglas: líneas
+          finas en lugar de tarjetas; los estados del reto como intensidades
+          del acento.
+    - [ ] 38e. Fitness - resumen, rutina, entreno activo, historial, detalle
+          de sesión y progreso con filas de 44 px, tabla de series táctil y
+          timer de descanso.
+    - [ ] 38f. Login y Ajustes - pantalla de entrada mínima y Ajustes en
+          secciones de filas.
+- [ ] 39. Descanso visible en segundo plano - saber cuánto falta sin abrir la
+      app: cuando la app pasa a segundo plano (`visibilitychange` a hidden)
+      con un timer de descanso activo, se muestra una notificación silenciosa
+      con el `tag` del descanso (`rest-timer:<sessionId>`), visible en la
+      pantalla de bloqueo y en la barra de notificaciones. Muestra la hora
+      exacta de fin ("Descanso hasta 10:42:30"), el ejercicio y la serie que
+      sigue ("Press banca · serie 3/4"); una PWA no puede mostrar una cuenta
+      regresiva en vivo, así que la hora de fin es el dato fijo que siempre es
+      correcto. Acciones en la notificación: +30 s y Saltar, resueltas en el
+      service worker contra la sesión, que reemplazan la notificación con la
+      nueva hora sin abrir la app; tocarla abre Workout. Al volver a la app se
+      cierra; al terminar el descanso la reemplaza el push existente, que sí
+      suena y vibra. Sin descanso activo o sin permiso de notificaciones, no
+      hace nada.
 - [ ] 36. Preparación open source (al final)
     - [ ] 36a. `.env.example` documentado y script `setup` (SESSION_SECRET,
           hash de la contraseña, claves VAPID, API_READ_TOKEN).

@@ -48,7 +48,7 @@ export default async function ProgressPage({
 
         <section className="flex flex-col gap-4 rounded-xl border border-muted bg-surface p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/60">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               Series por semana
             </h2>
             <nav aria-label="Semana" className="flex items-center justify-between gap-2 sm:justify-end">
@@ -85,11 +85,11 @@ export default async function ProgressPage({
         </section>
 
         <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/60">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Ejercicios
           </h2>
           {sorted.length === 0 ? (
-            <p className="text-foreground/60">
+            <p className="text-muted-foreground">
               Aún no hay ejercicios registrados. Termina una sesión para ver tu
               progreso aquí.
             </p>
@@ -108,7 +108,7 @@ export default async function ProgressPage({
                       <h3 className="font-semibold leading-snug">
                         {exercise.name}
                       </h3>
-                      <span className="shrink-0 text-sm tabular-nums text-foreground/60">
+                      <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
                         {exercise.sessions.length}{" "}
                         {exercise.sessions.length === 1 ? "sesión" : "sesiones"}
                       </span>
@@ -118,7 +118,7 @@ export default async function ProgressPage({
                       <span className="font-semibold tabular-nums">
                         {formatSet(exercise.pr.weightKg, exercise.pr.reps)}
                       </span>
-                      <span className="text-sm text-foreground/60">
+                      <span className="text-sm text-muted-foreground">
                         {formatDateShort(exercise.pr.date)}
                       </span>
                     </p>

@@ -24,10 +24,10 @@ export function Checklist({
   return (
     <section className="flex flex-col gap-2 rounded-xl border border-muted bg-surface p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/60">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           {title}
         </h2>
-        <span className="text-sm tabular-nums text-foreground/60">
+        <span className="text-sm tabular-nums text-muted-foreground">
           {checked.length}/{items.length}
         </span>
       </div>
@@ -53,7 +53,7 @@ export function Checklist({
                 >
                   {done && "✓"}
                 </span>
-                <span className={done ? "text-foreground/50 line-through" : ""}>
+                <span className={done ? "text-muted-foreground line-through" : ""}>
                   {text}
                 </span>
               </button>

@@ -31,7 +31,7 @@ const STEP_BUTTON =
 const SECONDARY_BUTTON =
   "min-h-11 rounded-lg border border-muted px-4 text-sm transition-colors hover:border-accent";
 const LINK_BUTTON =
-  "min-h-11 px-1 text-sm text-foreground/60 underline underline-offset-4 hover:text-foreground";
+  "min-h-11 px-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground";
 
 export type DraftExercise = {
   id: number;
@@ -79,7 +79,7 @@ function RirChips({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span aria-hidden="true" className="text-sm text-foreground/70">
+      <span aria-hidden="true" className="text-sm text-muted-foreground">
         RIR de la última serie
       </span>
       <div
@@ -99,7 +99,7 @@ function RirChips({
               className={`flex h-11 min-w-11 items-center justify-center rounded-full border px-3 text-sm tabular-nums transition-colors ${
                 selected
                   ? "border-accent bg-accent text-accent-foreground"
-                  : "border-muted text-foreground/80 hover:border-accent"
+                  : "border-muted text-muted-foreground hover:border-accent"
               }`}
             >
               {chip.label}
@@ -156,7 +156,7 @@ function FixedNotes({
     const id = inputId;
     return (
       <div className="flex flex-col gap-2">
-        <label htmlFor={id} className="text-xs uppercase tracking-wide text-foreground/60">
+        <label htmlFor={id} className="text-xs uppercase tracking-wide text-muted-foreground">
           Notas fijas de {exerciseName}
         </label>
         <textarea
@@ -189,8 +189,8 @@ function FixedNotes({
 
   return (
     <div className="flex items-start gap-2 text-sm">
-      <p className="min-w-0 flex-1 whitespace-pre-line text-foreground/80">
-        <span className="mr-1 text-xs uppercase tracking-wide text-foreground/50">Notas</span>
+      <p className="min-w-0 flex-1 whitespace-pre-line text-muted-foreground">
+        <span className="mr-1 text-xs uppercase tracking-wide text-muted-foreground">Notas</span>
         {text}
       </p>
       <button
@@ -260,19 +260,19 @@ export function ExerciseCard({
           <h2 className="text-lg font-semibold leading-snug">{exercise.name}</h2>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             {exercise.muscleLabel && (
-              <span className="rounded-full border border-muted px-2 py-0.5 text-xs text-foreground/70">
+              <span className="rounded-full border border-muted px-2 py-0.5 text-xs text-muted-foreground">
                 {exercise.muscleLabel}
               </span>
             )}
-            <span className="tabular-nums text-foreground/70">
+            <span className="tabular-nums text-muted-foreground">
               {exercise.target}
             </span>
           </div>
           {exercise.replacedFrom && (
-            <p className="text-sm text-foreground/60">Sustituye a {exercise.replacedFrom.name}</p>
+            <p className="text-sm text-muted-foreground">Sustituye a {exercise.replacedFrom.name}</p>
           )}
           {exercise.note && (
-            <p className="text-sm text-foreground/60">{exercise.note}</p>
+            <p className="text-sm text-muted-foreground">{exercise.note}</p>
           )}
           <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
             <span
@@ -280,10 +280,10 @@ export function ExerciseCard({
             >
               {STATUS_CHIP[exercise.suggestion.status].label}
             </span>
-            <span className="text-foreground/70">{exercise.suggestion.reason}</span>
+            <span className="text-muted-foreground">{exercise.suggestion.reason}</span>
           </p>
         </div>
-        <span className="shrink-0 text-sm tabular-nums text-foreground/60">
+        <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
           {done}/{sets.length}
         </span>
       </header>
@@ -297,7 +297,7 @@ export function ExerciseCard({
 
       <div className="flex flex-col gap-2">
         <div
-          className={`${GRID} text-xs uppercase tracking-wide text-foreground/50`}
+          className={`${GRID} text-xs uppercase tracking-wide text-muted-foreground`}
         >
           <span>Set</span>
           <span>Anterior</span>
@@ -340,7 +340,7 @@ export function ExerciseCard({
               type="button"
               onClick={() => setPicked(i)}
               aria-label={`Editar ${label}`}
-              className="h-11 text-center tabular-nums text-foreground/70"
+              className="h-11 text-center tabular-nums text-muted-foreground"
             >
               {i + 1}
             </button>
@@ -359,7 +359,7 @@ export function ExerciseCard({
                 >
                   <div className="grid grid-cols-[1.75rem_1fr_2.75rem] items-center gap-2">
                     {setNumber}
-                    <span className="truncate text-sm tabular-nums text-foreground/60">
+                    <span className="truncate text-sm tabular-nums text-muted-foreground">
                       Anterior: {prev ? formatSet(prev.weightKg, prev.reps) : "—"}
                     </span>
                     {check}
@@ -420,7 +420,7 @@ export function ExerciseCard({
                   }`}
                 >
                   {setNumber}
-                  <span className="truncate text-sm tabular-nums text-foreground/60">
+                  <span className="truncate text-sm tabular-nums text-muted-foreground">
                     {prev ? formatSet(prev.weightKg, prev.reps) : "—"}
                   </span>
                   {kgInput(INPUT_CLASS)}
@@ -444,7 +444,7 @@ export function ExerciseCard({
           const next = sets.find((s) => !s.completed);
           const kg = next ? parseWeight(next.weight) : null;
           return kg === null ? null : (
-            <p className="text-sm tabular-nums text-foreground/70">
+            <p className="text-sm tabular-nums text-muted-foreground">
               {describePlates(kg, plates.barKg, plates.platesKg)}
             </p>
           );
@@ -480,7 +480,7 @@ export function ExerciseCard({
           <button
             type="button"
             onClick={onBusyMachine}
-            className="min-h-11 px-2 text-sm text-foreground/60 underline underline-offset-4 hover:text-foreground"
+            className="min-h-11 px-2 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
           >
             Máquina ocupada
           </button>
@@ -507,7 +507,7 @@ export function ExerciseCard({
             <button
               type="button"
               onClick={() => setConfirmRemove(true)}
-              className="min-h-11 px-2 text-sm text-foreground/60 underline underline-offset-4 hover:text-foreground"
+              className="min-h-11 px-2 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
             >
               Quitar ejercicio
             </button>

@@ -74,12 +74,12 @@ function ActiveBar({ session }: { session: FocusSessionDto }) {
             </span>
             <span
               role="timer"
-              className="font-serif text-3xl tabular-nums leading-tight"
+              className="text-3xl tabular-nums leading-tight"
             >
               {formatClock(remaining)}
             </span>
           </div>
-          <div className="min-w-0 flex-1 text-sm text-foreground/70">
+          <div className="min-w-0 flex-1 text-sm text-muted-foreground">
             <p>{coveredRange(session, blocks)}</p>
             {coverage?.trimmed && (
               <p className="text-accent">

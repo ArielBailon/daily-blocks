@@ -13,7 +13,7 @@ export function ArcGrid({
 }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/60">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         90 días
       </h2>
       <ol className="grid grid-cols-6 gap-1.5 sm:grid-cols-10">

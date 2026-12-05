@@ -90,7 +90,7 @@ export function FitnessTabs({ sessionActive }: { sessionActive: boolean }) {
             className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-3 first:pl-0 ${
               isActive(href)
                 ? "border-accent font-semibold text-accent"
-                : "border-transparent text-foreground/70 hover:text-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             {label}
@@ -111,7 +111,7 @@ export function FitnessTabs({ sessionActive }: { sessionActive: boolean }) {
             className={`relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs ${
               isActive(href)
                 ? "font-semibold text-accent"
-                : "text-foreground/60"
+                : "text-muted-foreground"
             }`}
           >
             <TabIcon>{icon}</TabIcon>

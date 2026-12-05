@@ -124,7 +124,7 @@ export function PresetPicker({
         </h2>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-xs uppercase tracking-wide text-foreground/60">
+          <legend className="mb-1 text-xs uppercase tracking-wide text-muted-foreground">
             Preset
           </legend>
           {FIXED_KEYS.map((key) => (
@@ -138,7 +138,7 @@ export function PresetPicker({
               />
               <span>
                 {FIXED_PRESETS[key].label}{" "}
-                <span className="text-foreground/60 tabular-nums">
+                <span className="text-muted-foreground tabular-nums">
                   {FIXED_PRESETS[key].workMinutes}/{FIXED_PRESETS[key].breakMinutes} min
                 </span>
                 {key === suggested && (
@@ -164,7 +164,7 @@ export function PresetPicker({
             <div className="flex flex-col gap-1">
               <label
                 htmlFor={`focus-work-${blockId}`}
-                className="text-xs uppercase tracking-wide text-foreground/60"
+                className="text-xs uppercase tracking-wide text-muted-foreground"
               >
                 Trabajo (min)
               </label>
@@ -182,7 +182,7 @@ export function PresetPicker({
             <div className="flex flex-col gap-1">
               <label
                 htmlFor={`focus-break-${blockId}`}
-                className="text-xs uppercase tracking-wide text-foreground/60"
+                className="text-xs uppercase tracking-wide text-muted-foreground"
               >
                 Descanso (min)
               </label>
@@ -200,7 +200,7 @@ export function PresetPicker({
           </div>
         )}
 
-        <div className="text-sm text-foreground/70" aria-live="polite">
+        <div className="text-sm text-muted-foreground" aria-live="polite">
           {covered !== null && requested !== null ? (
             <>
               <p>

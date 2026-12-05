@@ -54,7 +54,7 @@
 - Tailwind CSS for all styling
 - Tailwind v4: CSS-first config (`@theme` in `globals.css`), no `tailwind.config.js`
 - No inline styles
-- Serif typography, warm/light tones (cream/earth); no dark mode requirement
+- System font; colors only through theme tokens (user palette, `DESIGN.md`)
 - Mobile-first: the daily view is used mostly from a phone, so narrow-viewport
   layout is not an afterthought
 

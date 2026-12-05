@@ -84,7 +84,7 @@ export function BlockNotificationsCard({ initial }: { initial: NotificationSetti
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-muted bg-surface p-4">
       <h2 className="text-xl font-semibold">Avisos de bloques</h2>
-      <p className="text-sm text-foreground/70">
+      <p className="text-sm text-muted-foreground">
         Un aviso cuando cambia la actividad entre bloques. Necesitas activar las notificaciones arriba.
       </p>
 
@@ -108,14 +108,14 @@ export function BlockNotificationsCard({ initial }: { initial: NotificationSetti
             {errors.blockLeadMin}
           </p>
         ) : (
-          <p id="bn-lead-hint" className="text-sm text-foreground/60">
+          <p id="bn-lead-hint" className="text-sm text-muted-foreground">
             0 = al empezar el bloque.
           </p>
         )}
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs uppercase tracking-wide text-foreground/60">Silenciar etiquetas</legend>
+        <legend className="mb-1 text-xs uppercase tracking-wide text-muted-foreground">Silenciar etiquetas</legend>
         {BLOCK_TAGS.map((tag) => (
           <label key={tag} className="flex min-h-11 items-center gap-3">
             <input
@@ -157,7 +157,7 @@ export function BlockNotificationsCard({ initial }: { initial: NotificationSetti
         )}
       </div>
 
-      <p className="text-sm text-foreground/60" aria-live="polite">
+      <p className="text-sm text-muted-foreground" aria-live="polite">
         {status === "saving" ? "Guardando…" : status === "saved" ? "Guardado" : "Se guarda automáticamente"}
       </p>
       {error && (

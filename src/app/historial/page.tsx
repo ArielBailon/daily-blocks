@@ -61,17 +61,17 @@ export default async function HistorialPage({
         />
 
         {!date ? (
-          <p className="text-foreground/60">
+          <p className="text-muted-foreground">
             Elige una fecha para ver ese día.
           </p>
         ) : (
           <>
-            <h2 className="font-serif text-xl first-letter:uppercase">
+            <h2 className="text-xl first-letter:uppercase">
               {dayFormat.format(date)}
             </h2>
 
             {!plan ? (
-              <p className="text-foreground/60">
+              <p className="text-muted-foreground">
                 No hay nada registrado para este día.
               </p>
             ) : (
@@ -83,7 +83,7 @@ export default async function HistorialPage({
 
                 <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-muted bg-surface">
                   {plan.blocks.length === 0 ? (
-                    <p className="px-4 py-6 text-sm text-foreground/60">
+                    <p className="px-4 py-6 text-sm text-muted-foreground">
                       Este día no tiene bloques.
                     </p>
                   ) : (
@@ -102,7 +102,7 @@ export default async function HistorialPage({
                               className={`text-sm tabular-nums ${
                                 isOnTheHour(block.startTime)
                                   ? "font-semibold text-foreground"
-                                  : "text-foreground/60"
+                                  : "text-muted-foreground"
                               }`}
                             >
                               {block.startTime}
@@ -116,7 +116,7 @@ export default async function HistorialPage({
                           <span
                             className={`min-h-12 min-w-0 flex-1 break-words px-3 py-3 ${
                               block.completed
-                                ? "text-foreground/50 line-through"
+                                ? "text-muted-foreground line-through"
                                 : ""
                             }`}
                           >

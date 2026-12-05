@@ -105,7 +105,7 @@ export function GenerateDayForm({
         <div className="flex flex-col gap-1">
           <label
             htmlFor="day-date"
-            className="text-xs uppercase tracking-wide text-foreground/60"
+            className="text-xs uppercase tracking-wide text-muted-foreground"
           >
             Fecha
           </label>
@@ -122,7 +122,7 @@ export function GenerateDayForm({
         <div className="flex flex-col gap-1">
           <label
             htmlFor="day-start"
-            className="text-xs uppercase tracking-wide text-foreground/60"
+            className="text-xs uppercase tracking-wide text-muted-foreground"
           >
             Inicio
           </label>
@@ -139,7 +139,7 @@ export function GenerateDayForm({
         <div className="flex flex-col gap-1">
           <label
             htmlFor="day-end"
-            className="text-xs uppercase tracking-wide text-foreground/60"
+            className="text-xs uppercase tracking-wide text-muted-foreground"
           >
             Fin
           </label>
@@ -157,7 +157,7 @@ export function GenerateDayForm({
           <div className="flex flex-col gap-1">
             <label
               htmlFor="day-preset"
-              className="text-xs uppercase tracking-wide text-foreground/60"
+              className="text-xs uppercase tracking-wide text-muted-foreground"
             >
               Plantilla
             </label>

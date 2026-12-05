@@ -40,7 +40,7 @@ export function HistoryList({
 
   if (sessions.length === 0) {
     return (
-      <p className="text-foreground/60">
+      <p className="text-muted-foreground">
         Aún no has terminado ninguna sesión. Cuando lo hagas, aparecerá aquí.
       </p>
     );
@@ -114,10 +114,10 @@ function SessionCard({
     <li className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
       <header className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold">{session.name}</h2>
-        <p className="text-sm text-foreground/60 first-letter:uppercase">
+        <p className="text-sm text-muted-foreground first-letter:uppercase">
           {formatDateLong(session.date)}
         </p>
-        <p className="text-sm tabular-nums text-foreground/60">
+        <p className="text-sm tabular-nums text-muted-foreground">
           {session.durationMin !== null && `${session.durationMin} min · `}
           {session.totalSets} series
         </p>
@@ -138,7 +138,7 @@ function SessionCard({
               className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-sm tabular-nums ${
                 e.isPR
                   ? "bg-pr-gold font-semibold text-accent-foreground"
-                  : "border border-muted text-foreground/80"
+                  : "border border-muted text-muted-foreground"
               }`}
             >
               {e.isPR && <TrophyIcon />}
@@ -149,14 +149,14 @@ function SessionCard({
       </ul>
 
       <details className="group">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-foreground/70 underline underline-offset-4 hover:text-foreground [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground [&::-webkit-details-marker]:hidden">
           Ver series
         </summary>
         <div className="flex flex-col gap-3 pt-2">
           {session.exercises.map((e, i) => (
             <div key={i}>
               <p className="text-sm font-semibold">{e.name}</p>
-              <p className="text-sm tabular-nums text-foreground/70">
+              <p className="text-sm tabular-nums text-muted-foreground">
                 {e.sets.map((s) => formatSet(s.weightKg, s.reps)).join(" · ")}
               </p>
             </div>
@@ -197,7 +197,7 @@ function SessionCard({
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="min-h-11 text-sm text-foreground/60 underline underline-offset-4 hover:text-foreground"
+            className="min-h-11 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
           >
             Eliminar sesión
           </button>

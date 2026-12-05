@@ -1,14 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Lora } from "next/font/google";
+import { connection } from "next/server";
 import { NavBar } from "@/components/layout/NavBar";
 import { ActivityWatchProvider } from "@/components/activitywatch/ActivityWatchProvider";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
+import { rootCss } from "@/lib/appearance/palette";
+import { getAppearance } from "@/lib/appearance/settings";
 import "./globals.css";
-
-const lora = Lora({
-  variable: "--font-serif",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Depth30",
@@ -27,15 +24,27 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#171512",
-  // Lets env(safe-area-inset-bottom) report the home-indicator inset in the installed app.
-  viewportFit: "cover",
-};
+// The palette (38a) lives in the database, so every request reads it rather
+// than baking the build-time value into prerendered pages.
+export async function generateViewport(): Promise<Viewport> {
+  await connection();
+  const { background } = await getAppearance();
+  return {
+    themeColor: background,
+    // Lets env(safe-area-inset-bottom) report the home-indicator inset in the installed app.
+    viewportFit: "cover",
+  };
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  await connection();
+  const appearance = await getAppearance();
   return (
-    <html lang="es" className={`${lora.variable} h-full antialiased`}>
+    <html lang="es" className="h-full antialiased">
+      <head>
+        {/* Server-applied palette: no flash. Only validated #rrggbb values reach this rule. */}
+        <style id="appearance">{rootCss(appearance)}</style>
+      </head>
       <body className="min-h-full flex flex-col">
         <ActivityWatchProvider>
           <NavBar />

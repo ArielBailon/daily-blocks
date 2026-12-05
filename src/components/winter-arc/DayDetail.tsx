@@ -26,16 +26,16 @@ export function DayDetail({
   const date = parseDateKey(day.date);
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
-      <h2 className="font-serif text-xl">
+      <h2 className="text-xl">
         Día {day.dayNumber}
         {date && (
-          <span className="text-foreground/60">
+          <span className="text-muted-foreground">
             {" · "}
             {dayFormat.format(date)}
           </span>
         )}
       </h2>
-      <p className="text-sm text-foreground/70">
+      <p className="text-sm text-muted-foreground">
         Estado: {STATUS_LABELS[day.status]}
         {!day.hasPlan && " · sin plan registrado"}
       </p>
@@ -49,14 +49,14 @@ export function DayDetail({
                 {rule.applicable ? (
                   <>
                     <span className="font-semibold">{rule.value}</span>
-                    <span className="text-foreground/60"> / {rule.target}</span>
-                    <span className="text-foreground/60">
+                    <span className="text-muted-foreground"> / {rule.target}</span>
+                    <span className="text-muted-foreground">
                       {" · "}
                       {rule.passed ? "cumple" : "no cumple"}
                     </span>
                   </>
                 ) : (
-                  <span className="text-foreground/60">No aplica</span>
+                  <span className="text-muted-foreground">No aplica</span>
                 )}
               </span>
             </li>
@@ -66,13 +66,13 @@ export function DayDetail({
           <span>Foco</span>
           <span className="tabular-nums">
             {sessions === 0 ? (
-              <span className="text-foreground/60">Sin sesiones</span>
+              <span className="text-muted-foreground">Sin sesiones</span>
             ) : (
               <>
                 <span className="font-semibold">
                   {formatFocusMinutes(focus.minutes)}
                 </span>
-                <span className="text-foreground/60">
+                <span className="text-muted-foreground">
                   {" · "}
                   {sessions} {sessions === 1 ? "sesión" : "sesiones"}
                 </span>

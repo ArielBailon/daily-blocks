@@ -11,11 +11,11 @@ export function FocusCard({ summary }: { summary: FocusDaySummary }) {
 
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
-      <h3 className="text-sm font-semibold uppercase tracking-wide text-foreground/60">
+      <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         Foco
       </h3>
       {sessions === 0 ? (
-        <p className="text-sm text-foreground/60">Sin sesiones de foco.</p>
+        <p className="text-sm text-muted-foreground">Sin sesiones de foco.</p>
       ) : (
         <dl className="flex flex-col gap-2">
           {rows.map(({ label, value }) => (

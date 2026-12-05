@@ -40,7 +40,7 @@ export function NavBar() {
             className={
               active
                 ? "text-accent font-semibold"
-                : "text-foreground/70 hover:text-foreground"
+                : "text-muted-foreground hover:text-foreground"
             }
           >
             {label}
@@ -51,7 +51,7 @@ export function NavBar() {
       <button
         type="button"
         onClick={logout}
-        className="text-foreground/70 hover:text-foreground"
+        className="text-muted-foreground hover:text-foreground"
       >
         Salir
       </button>

@@ -152,24 +152,24 @@ export function NotificationsCard({ publicKey }: { publicKey: string | null }) {
     <section className="flex flex-col gap-4 rounded-xl border border-muted bg-surface p-4">
       <h2 className="text-xl font-semibold">Notificaciones</h2>
 
-      {state === "checking" && <p className="text-foreground/70">Revisando este dispositivo…</p>}
+      {state === "checking" && <p className="text-muted-foreground">Revisando este dispositivo…</p>}
 
       {state === "unsupported" && (
-        <p className="text-foreground/70">
+        <p className="text-muted-foreground">
           Este navegador no puede recibir notificaciones. En iPhone, primero instala la app en la
           pantalla de inicio y ábrela desde ahí.
         </p>
       )}
 
       {state === "not_configured" && (
-        <p className="text-foreground/70">
+        <p className="text-muted-foreground">
           Las notificaciones no están configuradas en el servidor: faltan VAPID_PUBLIC_KEY,
           VAPID_PRIVATE_KEY o VAPID_SUBJECT.
         </p>
       )}
 
       {state === "denied" && (
-        <p className="text-foreground/70">
+        <p className="text-muted-foreground">
           Bloqueaste las notificaciones para esta app. Para activarlas, permítelas en los ajustes
           del sitio de tu navegador y recarga la página.
         </p>
@@ -177,7 +177,7 @@ export function NotificationsCard({ publicKey }: { publicKey: string | null }) {
 
       {state === "off" && (
         <>
-          <p className="text-foreground/70">
+          <p className="text-muted-foreground">
             Este dispositivo no recibe notificaciones. El navegador te pedirá permiso al activarlas.
           </p>
           <div>
@@ -190,7 +190,7 @@ export function NotificationsCard({ publicKey }: { publicKey: string | null }) {
 
       {state === "on" && (
         <>
-          <p className="text-foreground/70">Este dispositivo recibe notificaciones.</p>
+          <p className="text-muted-foreground">Este dispositivo recibe notificaciones.</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={sendTest} disabled={pending} className={BUTTON}>
               Enviar notificación de prueba
@@ -206,7 +206,7 @@ export function NotificationsCard({ publicKey }: { publicKey: string | null }) {
       )}
 
       {info && (
-        <p role="status" className="text-sm text-foreground/70">
+        <p role="status" className="text-sm text-muted-foreground">
           {info}
         </p>
       )}

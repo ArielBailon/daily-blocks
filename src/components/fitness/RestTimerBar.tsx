@@ -35,7 +35,7 @@ export function RestTimerBar({
             aria-label={`Descanso: quedan ${time}`}
             className="mr-auto flex flex-col"
           >
-            <span className="text-xs uppercase tracking-wide text-foreground/60">Descanso</span>
+            <span className="text-xs uppercase tracking-wide text-muted-foreground">Descanso</span>
             <span className="text-3xl font-bold tabular-nums">{time}</span>
           </div>
           <button type="button" onClick={() => onAdjust(-30)} aria-label="Quitar 30 segundos" className={BUTTON}>
@@ -58,7 +58,7 @@ export function RestTimerBar({
           </p>
         )}
         {pushOff && (
-          <p className="text-xs text-foreground/60">
+          <p className="text-xs text-muted-foreground">
             Sin notificaciones: el aviso solo suena con la app abierta.{" "}
             <Link href="/ajustes" className="underline underline-offset-2 hover:text-foreground">
               Actívalas en Ajustes.

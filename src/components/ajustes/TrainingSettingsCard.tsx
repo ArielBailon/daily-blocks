@@ -144,13 +144,13 @@ export function TrainingSettingsCard({ initial }: { initial: FitnessSettingsValu
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-muted bg-surface p-4">
       <h2 className="text-xl font-semibold">Entrenamiento</h2>
-      <p className="text-sm text-foreground/70">
+      <p className="text-sm text-muted-foreground">
         Valores por defecto. Un ejercicio puede tener su propio descanso o escalón.
       </p>
 
       {GROUPS.map((group) => (
         <fieldset key={group.title} className="flex flex-col gap-3">
-          <legend className="mb-1 text-xs uppercase tracking-wide text-foreground/60">
+          <legend className="mb-1 text-xs uppercase tracking-wide text-muted-foreground">
             {group.title} ({group.unit})
           </legend>
           {group.fields.map(({ key, label }) => {
@@ -183,7 +183,7 @@ export function TrainingSettingsCard({ initial }: { initial: FitnessSettingsValu
         </fieldset>
       ))}
 
-      <p className="text-sm text-foreground/60" aria-live="polite">
+      <p className="text-sm text-muted-foreground" aria-live="polite">
         {status === "saving" ? "Guardando…" : status === "saved" ? "Guardado" : "Se guarda automáticamente"}
       </p>
       {error && (

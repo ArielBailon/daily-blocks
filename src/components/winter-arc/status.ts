@@ -12,5 +12,5 @@ export const STATUS_CLASSES: Record<DayStatus, string> = {
   green: "bg-status-green text-accent-foreground",
   yellow: "bg-status-yellow text-accent-foreground",
   red: "bg-status-red text-accent-foreground",
-  gray: "border border-muted text-foreground/60",
+  gray: "border border-muted text-muted-foreground",
 };

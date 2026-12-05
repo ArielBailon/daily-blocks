@@ -21,7 +21,7 @@ export function HistoryDatePicker({
     <div className="flex flex-col gap-1">
       <label
         htmlFor="history-date"
-        className="text-xs uppercase tracking-wide text-foreground/60"
+        className="text-xs uppercase tracking-wide text-muted-foreground"
       >
         Fecha
       </label>

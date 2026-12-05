@@ -58,13 +58,13 @@ export default async function WorkoutPage() {
                     </span>
                   )}
                 </span>
-                <span className="text-sm text-foreground/60">
+                <span className="text-sm text-muted-foreground">
                   {day.subtitle}
                 </span>
               </span>
               <span
                 aria-hidden="true"
-                className="text-foreground/50 transition-transform group-open:rotate-180"
+                className="text-muted-foreground transition-transform group-open:rotate-180"
               >
                 ▾
               </span>
@@ -74,18 +74,18 @@ export default async function WorkoutPage() {
               <ol className="flex flex-col gap-3">
                 {day.exercises.map((x, i) => (
                   <li key={x.id} className="flex gap-3">
-                    <span className="w-5 shrink-0 text-right tabular-nums text-foreground/50">
+                    <span className="w-5 shrink-0 text-right tabular-nums text-muted-foreground">
                       {i + 1}
                     </span>
                     <span className="flex min-w-0 flex-col">
                       <span className="flex flex-wrap items-baseline gap-x-2">
                         <span>{x.exercise.name}</span>
-                        <span className="text-sm tabular-nums text-foreground/60">
+                        <span className="text-sm tabular-nums text-muted-foreground">
                           {x.sets}×{x.reps} RIR {x.rir}
                         </span>
                       </span>
                       {x.note && (
-                        <span className="text-sm text-foreground/60">
+                        <span className="text-sm text-muted-foreground">
                           {x.note}
                         </span>
                       )}
@@ -98,7 +98,7 @@ export default async function WorkoutPage() {
           </details>
         ))}
 
-        <p className="text-sm text-foreground/60">
+        <p className="text-sm text-muted-foreground">
           Compuestos a RIR 2, aislamientos a RIR 1 (la última serie puede ir a
           0). Tríceps nunca por debajo de RIR 2.
         </p>

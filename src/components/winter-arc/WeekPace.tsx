@@ -16,7 +16,7 @@ export function WeekPace({
 }) {
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/60">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         Semana actual
       </h2>
       <ul className="flex flex-col gap-2">
@@ -25,7 +25,7 @@ export function WeekPace({
             <span>{label}</span>
             <span className="tabular-nums">
               <span className="font-semibold">{week.rules[id].count}</span>
-              <span className="text-foreground/60"> / {week.rules[id].target}</span>
+              <span className="text-muted-foreground"> / {week.rules[id].target}</span>
             </span>
           </li>
         ))}

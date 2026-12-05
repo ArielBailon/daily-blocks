@@ -179,7 +179,7 @@ export function BlockRow({
             className={`text-sm tabular-nums ${
               isOnTheHour(startTime)
                 ? "font-semibold text-foreground"
-                : "text-foreground/60"
+                : "text-muted-foreground"
             }`}
           >
             {startTime}
@@ -211,7 +211,7 @@ export function BlockRow({
           onChange={(e) => handleActivityChange(e.target.value)}
           onBlur={handleActivityBlur}
           className={`min-h-12 min-w-0 flex-1 bg-transparent px-3 py-3 outline-none ${
-            completed ? "text-foreground/50 line-through" : ""
+            completed ? "text-muted-foreground line-through" : ""
           }`}
         />
         {canFocus && (

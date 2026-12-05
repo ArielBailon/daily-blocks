@@ -71,13 +71,13 @@ export function VolumeChart({
             </svg>
             <span className="text-right text-sm tabular-nums">
               <span className="font-semibold">{fmt(done[m.key])}</span>
-              <span className="text-foreground/60">/{fmt(planned[m.key])}</span>
+              <span className="text-muted-foreground">/{fmt(planned[m.key])}</span>
             </span>
           </li>
         ))}
       </ul>
 
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground/70">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <LegendItem label="Hechas">
           <rect y="3" width="16" height="6" className="fill-accent" />
         </LegendItem>
@@ -98,7 +98,7 @@ export function VolumeChart({
         </LegendItem>
       </ul>
 
-      <p className="text-sm text-foreground/60">
+      <p className="text-sm text-muted-foreground">
         Series completadas por músculo en la semana: las directas cuentan 1 y
         las indirectas 0.5. Intenta quedar dentro de la banda MAV y por encima
         de la línea MEV.

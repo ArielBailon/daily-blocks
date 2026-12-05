@@ -73,7 +73,7 @@ export default async function HoyPage({
           <div className="min-w-0 flex-1">
             <div className="overflow-hidden rounded-xl border border-muted bg-surface">
               {blocks.length === 0 ? (
-                <p className="px-4 py-6 text-sm text-foreground/60">
+                <p className="px-4 py-6 text-sm text-muted-foreground">
                   Todavía no generaste este día. Elige el horario y pulsa Generar
                   día.
                 </p>
@@ -99,7 +99,7 @@ export default async function HoyPage({
         </div>
 
         {blocks.length > 0 && (
-          <p className="text-center text-sm text-foreground/60">
+          <p className="text-center text-sm text-muted-foreground">
             Se guarda automáticamente.
           </p>
         )}

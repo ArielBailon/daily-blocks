@@ -101,7 +101,7 @@ function Card({ children }: { children: ReactNode }) {
 function Heading({ total }: { total?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/60">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         Actividad en la PC
       </h2>
       {total && <span className="text-lg font-semibold tabular-nums">{total}</span>}
@@ -134,14 +134,14 @@ function AppRow({
           {details.length > 0 && (
             <span
               aria-hidden
-              className="text-xs text-foreground/50 transition-transform group-open:rotate-90"
+              className="text-xs text-muted-foreground transition-transform group-open:rotate-90"
             >
               ▸
             </span>
           )}
           <span className="truncate">{app}</span>
         </span>
-        <span className="shrink-0 tabular-nums text-foreground/60">
+        <span className="shrink-0 tabular-nums text-muted-foreground">
           {formatDuration(seconds)}
         </span>
       </div>
@@ -169,13 +169,13 @@ function AppRow({
               <span className="min-w-0 truncate" title={d.label}>
                 {d.label}
               </span>
-              <span className="shrink-0 tabular-nums text-foreground/60">
+              <span className="shrink-0 tabular-nums text-muted-foreground">
                 {formatDuration(d.seconds)}
               </span>
             </li>
           ))}
           {rest && (
-            <li className="flex justify-between gap-3 text-foreground/60">
+            <li className="flex justify-between gap-3 text-muted-foreground">
               <span>Otros ({rest.count})</span>
               <span className="tabular-nums">{formatDuration(rest.seconds)}</span>
             </li>
@@ -197,7 +197,7 @@ export function PcTimePanel({ dateKey }: { dateKey: string }) {
     return (
       <Card>
         <Heading />
-        <p className="text-sm text-foreground/60">
+        <p className="text-sm text-muted-foreground">
           ActivityWatch no está disponible en esta PC.
         </p>
       </Card>
@@ -210,7 +210,7 @@ export function PcTimePanel({ dateKey }: { dateKey: string }) {
     return (
       <Card>
         <Heading />
-        <p className="text-sm text-foreground/60">Sin actividad registrada este día.</p>
+        <p className="text-sm text-muted-foreground">Sin actividad registrada este día.</p>
       </Card>
     );
   }
@@ -244,7 +244,7 @@ export function PcTimePanel({ dateKey }: { dateKey: string }) {
             <li key={c.name} className="flex items-center gap-2">
               <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${c.bg}`} />
               <span className="min-w-0 flex-1 truncate">{c.name}</span>
-              <span className="shrink-0 tabular-nums text-foreground/60">
+              <span className="shrink-0 tabular-nums text-muted-foreground">
                 {formatDuration(c.seconds)}
               </span>
             </li>
@@ -253,7 +253,7 @@ export function PcTimePanel({ dateKey }: { dateKey: string }) {
       </div>
 
       <div className="flex flex-col gap-2 border-t border-muted pt-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-foreground/50">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Top apps
         </h3>
         <ul className="flex flex-col gap-2.5">
@@ -268,7 +268,7 @@ export function PcTimePanel({ dateKey }: { dateKey: string }) {
           ))}
         </ul>
         {rest && (
-          <p className="flex justify-between gap-3 text-sm text-foreground/60">
+          <p className="flex justify-between gap-3 text-sm text-muted-foreground">
             <span>Otras ({rest.count})</span>
             <span className="tabular-nums">{formatDuration(rest.seconds)}</span>
           </p>

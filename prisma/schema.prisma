@@ -401,3 +401,11 @@ model RoutinePreset {
   isDefault Boolean @default(false)
   blocks    Json
 }
+
+// User palette (38a): one row, id 1. No row means the Grafito preset.
+model AppearanceSettings {
+  id         Int    @id @default(1)
+  background String
+  foreground String
+  accent     String
+}

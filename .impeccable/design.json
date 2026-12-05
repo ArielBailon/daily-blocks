@@ -1,0 +1,954 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T03:45:42.902Z",
+  "title": "Design System: Depth30",
+  "status": "exploration — pending choice (A pinned by the user; none chosen)",
+  "extensions": {
+    "colorMeta": {
+      "a-bg": {
+        "role": "neutral",
+        "displayName": "A Bg",
+        "canonical": "#101012",
+        "world": "A",
+        "tonalRamp": [
+          "oklch(15% 0.001 285.967)",
+          "oklch(26% 0.002 285.967)",
+          "oklch(37% 0.003 285.967)",
+          "oklch(48% 0.004 285.967)",
+          "oklch(60% 0.003 285.967)",
+          "oklch(72% 0.002 285.967)",
+          "oklch(84% 0.001 285.967)",
+          "oklch(95% 0.001 285.967)"
+        ]
+      },
+      "a-fg": {
+        "role": "neutral",
+        "displayName": "A Fg",
+        "canonical": "#ededf0",
+        "world": "A",
+        "tonalRamp": [
+          "oklch(15% 0.001 286.323)",
+          "oklch(26% 0.002 286.323)",
+          "oklch(37% 0.003 286.323)",
+          "oklch(48% 0.004 286.323)",
+          "oklch(60% 0.003 286.323)",
+          "oklch(72% 0.002 286.323)",
+          "oklch(84% 0.001 286.323)",
+          "oklch(95% 0.001 286.323)"
+        ]
+      },
+      "a-ac": {
+        "role": "primary",
+        "displayName": "A Ac",
+        "canonical": "#5b93ff",
+        "world": "A",
+        "tonalRamp": [
+          "oklch(15% 0.051 262.177)",
+          "oklch(26% 0.089 262.177)",
+          "oklch(37% 0.126 262.177)",
+          "oklch(48% 0.164 262.177)",
+          "oklch(60% 0.136 262.177)",
+          "oklch(72% 0.096 262.177)",
+          "oklch(84% 0.055 262.177)",
+          "oklch(95% 0.043 262.177)"
+        ]
+      },
+      "a-mu": {
+        "role": "neutral",
+        "displayName": "A Mu",
+        "canonical": "#99999c",
+        "world": "A",
+        "tonalRamp": [
+          "oklch(15% 0.001 286.284)",
+          "oklch(26% 0.002 286.284)",
+          "oklch(37% 0.003 286.284)",
+          "oklch(48% 0.004 286.284)",
+          "oklch(60% 0.003 286.284)",
+          "oklch(72% 0.002 286.284)",
+          "oklch(84% 0.001 286.284)",
+          "oklch(95% 0.001 286.284)"
+        ]
+      },
+      "a-ln": {
+        "role": "neutral",
+        "displayName": "A Ln",
+        "canonical": "#2f2f31",
+        "world": "A",
+        "tonalRamp": [
+          "oklch(15% 0.001 286.188)",
+          "oklch(26% 0.002 286.188)",
+          "oklch(37% 0.003 286.188)",
+          "oklch(48% 0.003 286.188)",
+          "oklch(60% 0.003 286.188)",
+          "oklch(72% 0.002 286.188)",
+          "oklch(84% 0.001 286.188)",
+          "oklch(95% 0.001 286.188)"
+        ]
+      },
+      "a-acf": {
+        "role": "neutral",
+        "displayName": "A Acf",
+        "canonical": "#000000",
+        "world": "A",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(37% 0 0)",
+          "oklch(48% 0 0)",
+          "oklch(60% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "a-arc-partial": {
+        "role": "secondary",
+        "displayName": "A Arc Partial",
+        "canonical": "#365289",
+        "world": "A",
+        "tonalRamp": [
+          "oklch(15% 0.029 262.688)",
+          "oklch(26% 0.05 262.688)",
+          "oklch(37% 0.072 262.688)",
+          "oklch(48% 0.093 262.688)",
+          "oklch(60% 0.078 262.688)",
+          "oklch(72% 0.054 262.688)",
+          "oklch(84% 0.031 262.688)",
+          "oklch(95% 0.024 262.688)"
+        ]
+      },
+      "a-arc-miss": {
+        "role": "secondary",
+        "displayName": "A Arc Miss",
+        "canonical": "#1b2436",
+        "world": "A",
+        "tonalRamp": [
+          "oklch(15% 0.011 263.634)",
+          "oklch(26% 0.019 263.634)",
+          "oklch(37% 0.027 263.634)",
+          "oklch(48% 0.035 263.634)",
+          "oklch(60% 0.029 263.634)",
+          "oklch(72% 0.02 263.634)",
+          "oklch(84% 0.012 263.634)",
+          "oklch(95% 0.009 263.634)"
+        ]
+      },
+      "b-lacquer": {
+        "role": "neutral",
+        "displayName": "B Lacquer",
+        "canonical": "#0d0c0b",
+        "world": "B",
+        "tonalRamp": [
+          "oklch(15% 0.001 67.627)",
+          "oklch(26% 0.001 67.627)",
+          "oklch(37% 0.002 67.627)",
+          "oklch(48% 0.003 67.627)",
+          "oklch(60% 0.002 67.627)",
+          "oklch(72% 0.002 67.627)",
+          "oklch(84% 0.001 67.627)",
+          "oklch(95% 0.001 67.627)"
+        ]
+      },
+      "b-surface": {
+        "role": "neutral",
+        "displayName": "B Surface",
+        "canonical": "#171513",
+        "world": "B",
+        "tonalRamp": [
+          "oklch(15% 0.002 67.526)",
+          "oklch(26% 0.003 67.526)",
+          "oklch(37% 0.004 67.526)",
+          "oklch(48% 0.005 67.526)",
+          "oklch(60% 0.004 67.526)",
+          "oklch(72% 0.003 67.526)",
+          "oklch(84% 0.002 67.526)",
+          "oklch(95% 0.001 67.526)"
+        ]
+      },
+      "b-ivory": {
+        "role": "neutral",
+        "displayName": "B Ivory",
+        "canonical": "#efe9dc",
+        "world": "B",
+        "tonalRamp": [
+          "oklch(15% 0.006 86.148)",
+          "oklch(26% 0.01 86.148)",
+          "oklch(37% 0.014 86.148)",
+          "oklch(48% 0.018 86.148)",
+          "oklch(60% 0.015 86.148)",
+          "oklch(72% 0.01 86.148)",
+          "oklch(84% 0.006 86.148)",
+          "oklch(95% 0.005 86.148)"
+        ]
+      },
+      "b-muted": {
+        "role": "neutral",
+        "displayName": "B Muted",
+        "canonical": "#aaa294",
+        "world": "B",
+        "tonalRamp": [
+          "oklch(15% 0.007 81.76)",
+          "oklch(26% 0.011 81.76)",
+          "oklch(37% 0.016 81.76)",
+          "oklch(48% 0.021 81.76)",
+          "oklch(60% 0.018 81.76)",
+          "oklch(72% 0.012 81.76)",
+          "oklch(84% 0.007 81.76)",
+          "oklch(95% 0.005 81.76)"
+        ]
+      },
+      "b-line": {
+        "role": "neutral",
+        "displayName": "B Line",
+        "canonical": "#2c2925",
+        "world": "B",
+        "tonalRamp": [
+          "oklch(15% 0.003 75.245)",
+          "oklch(26% 0.004 75.245)",
+          "oklch(37% 0.006 75.245)",
+          "oklch(48% 0.008 75.245)",
+          "oklch(60% 0.007 75.245)",
+          "oklch(72% 0.005 75.245)",
+          "oklch(84% 0.003 75.245)",
+          "oklch(95% 0.002 75.245)"
+        ]
+      },
+      "b-felt-red": {
+        "role": "primary",
+        "displayName": "B Felt Red",
+        "canonical": "#c8323a",
+        "world": "B",
+        "tonalRamp": [
+          "oklch(15% 0.056 23.19)",
+          "oklch(26% 0.097 23.19)",
+          "oklch(37% 0.138 23.19)",
+          "oklch(48% 0.179 23.19)",
+          "oklch(60% 0.149 23.19)",
+          "oklch(72% 0.104 23.19)",
+          "oklch(84% 0.06 23.19)",
+          "oklch(95% 0.047 23.19)"
+        ]
+      },
+      "b-brass": {
+        "role": "secondary",
+        "displayName": "B Brass",
+        "canonical": "#c9a227",
+        "world": "B",
+        "tonalRamp": [
+          "oklch(15% 0.041 89.726)",
+          "oklch(26% 0.072 89.726)",
+          "oklch(37% 0.102 89.726)",
+          "oklch(48% 0.132 89.726)",
+          "oklch(60% 0.11 89.726)",
+          "oklch(72% 0.077 89.726)",
+          "oklch(84% 0.044 89.726)",
+          "oklch(95% 0.034 89.726)"
+        ]
+      },
+      "b-arc-miss": {
+        "role": "secondary",
+        "displayName": "B Arc Miss",
+        "canonical": "#3a3631",
+        "world": "B",
+        "tonalRamp": [
+          "oklch(15% 0.003 73.558)",
+          "oklch(26% 0.005 73.558)",
+          "oklch(37% 0.008 73.558)",
+          "oklch(48% 0.01 73.558)",
+          "oklch(60% 0.008 73.558)",
+          "oklch(72% 0.006 73.558)",
+          "oklch(84% 0.003 73.558)",
+          "oklch(95% 0.003 73.558)"
+        ]
+      },
+      "c-black": {
+        "role": "neutral",
+        "displayName": "C Black",
+        "canonical": "#111111",
+        "world": "C",
+        "tonalRamp": [
+          "oklch(15% 0 89.876)",
+          "oklch(26% 0 89.876)",
+          "oklch(37% 0 89.876)",
+          "oklch(48% 0 89.876)",
+          "oklch(60% 0 89.876)",
+          "oklch(72% 0 89.876)",
+          "oklch(84% 0 89.876)",
+          "oklch(95% 0 89.876)"
+        ]
+      },
+      "c-surface": {
+        "role": "neutral",
+        "displayName": "C Surface",
+        "canonical": "#1b1b1b",
+        "world": "C",
+        "tonalRamp": [
+          "oklch(15% 0 89.876)",
+          "oklch(26% 0 89.876)",
+          "oklch(37% 0 89.876)",
+          "oklch(48% 0 89.876)",
+          "oklch(60% 0 89.876)",
+          "oklch(72% 0 89.876)",
+          "oklch(84% 0 89.876)",
+          "oklch(95% 0 89.876)"
+        ]
+      },
+      "c-white": {
+        "role": "neutral",
+        "displayName": "C White",
+        "canonical": "#f5f5f0",
+        "world": "C",
+        "tonalRamp": [
+          "oklch(15% 0.002 106.522)",
+          "oklch(26% 0.003 106.522)",
+          "oklch(37% 0.005 106.522)",
+          "oklch(48% 0.006 106.522)",
+          "oklch(60% 0.005 106.522)",
+          "oklch(72% 0.004 106.522)",
+          "oklch(84% 0.002 106.522)",
+          "oklch(95% 0.002 106.522)"
+        ]
+      },
+      "c-muted": {
+        "role": "neutral",
+        "displayName": "C Muted",
+        "canonical": "#b4b4ad",
+        "world": "C",
+        "tonalRamp": [
+          "oklch(15% 0.003 106.628)",
+          "oklch(26% 0.005 106.628)",
+          "oklch(37% 0.007 106.628)",
+          "oklch(48% 0.009 106.628)",
+          "oklch(60% 0.008 106.628)",
+          "oklch(72% 0.005 106.628)",
+          "oklch(84% 0.003 106.628)",
+          "oklch(95% 0.002 106.628)"
+        ]
+      },
+      "c-line": {
+        "role": "neutral",
+        "displayName": "C Line",
+        "canonical": "#2f2f2f",
+        "world": "C",
+        "tonalRamp": [
+          "oklch(15% 0 89.876)",
+          "oklch(26% 0 89.876)",
+          "oklch(37% 0 89.876)",
+          "oklch(48% 0 89.876)",
+          "oklch(60% 0 89.876)",
+          "oklch(72% 0 89.876)",
+          "oklch(84% 0 89.876)",
+          "oklch(95% 0 89.876)"
+        ]
+      },
+      "c-signal-yellow": {
+        "role": "primary",
+        "displayName": "C Signal Yellow",
+        "canonical": "#ffcc00",
+        "world": "C",
+        "tonalRamp": [
+          "oklch(15% 0.053 90.382)",
+          "oklch(26% 0.092 90.382)",
+          "oklch(37% 0.131 90.382)",
+          "oklch(48% 0.17 90.382)",
+          "oklch(60% 0.141 90.382)",
+          "oklch(72% 0.099 90.382)",
+          "oklch(84% 0.057 90.382)",
+          "oklch(95% 0.044 90.382)"
+        ]
+      },
+      "c-arc-partial": {
+        "role": "secondary",
+        "displayName": "C Arc Partial",
+        "canonical": "#8a8a84",
+        "world": "C",
+        "tonalRamp": [
+          "oklch(15% 0.003 106.649)",
+          "oklch(26% 0.005 106.649)",
+          "oklch(37% 0.007 106.649)",
+          "oklch(48% 0.008 106.649)",
+          "oklch(60% 0.007 106.649)",
+          "oklch(72% 0.005 106.649)",
+          "oklch(84% 0.003 106.649)",
+          "oklch(95% 0.002 106.649)"
+        ]
+      },
+      "d-paper": {
+        "role": "neutral",
+        "displayName": "D Paper",
+        "canonical": "#ffffff",
+        "world": "D",
+        "tonalRamp": [
+          "oklch(15% 0 89.876)",
+          "oklch(26% 0 89.876)",
+          "oklch(37% 0 89.876)",
+          "oklch(48% 0 89.876)",
+          "oklch(60% 0 89.876)",
+          "oklch(72% 0 89.876)",
+          "oklch(84% 0 89.876)",
+          "oklch(95% 0 89.876)"
+        ]
+      },
+      "d-graphite": {
+        "role": "neutral",
+        "displayName": "D Graphite",
+        "canonical": "#2a2a2a",
+        "world": "D",
+        "tonalRamp": [
+          "oklch(15% 0 89.876)",
+          "oklch(26% 0 89.876)",
+          "oklch(37% 0 89.876)",
+          "oklch(48% 0 89.876)",
+          "oklch(60% 0 89.876)",
+          "oklch(72% 0 89.876)",
+          "oklch(84% 0 89.876)",
+          "oklch(95% 0 89.876)"
+        ]
+      },
+      "d-muted": {
+        "role": "neutral",
+        "displayName": "D Muted",
+        "canonical": "#5f6368",
+        "world": "D",
+        "tonalRamp": [
+          "oklch(15% 0.003 253.914)",
+          "oklch(26% 0.005 253.914)",
+          "oklch(37% 0.007 253.914)",
+          "oklch(48% 0.009 253.914)",
+          "oklch(60% 0.008 253.914)",
+          "oklch(72% 0.005 253.914)",
+          "oklch(84% 0.003 253.914)",
+          "oklch(95% 0.002 253.914)"
+        ]
+      },
+      "d-line": {
+        "role": "neutral",
+        "displayName": "D Line",
+        "canonical": "#cddcec",
+        "world": "D",
+        "tonalRamp": [
+          "oklch(15% 0.008 249.869)",
+          "oklch(26% 0.014 249.869)",
+          "oklch(37% 0.02 249.869)",
+          "oklch(48% 0.026 249.869)",
+          "oklch(60% 0.022 249.869)",
+          "oklch(72% 0.015 249.869)",
+          "oklch(84% 0.009 249.869)",
+          "oklch(95% 0.007 249.869)"
+        ]
+      },
+      "d-grid": {
+        "role": "neutral",
+        "displayName": "D Grid",
+        "canonical": "#dce8f5",
+        "world": "D",
+        "tonalRamp": [
+          "oklch(15% 0.007 250.221)",
+          "oklch(26% 0.011 250.221)",
+          "oklch(37% 0.016 250.221)",
+          "oklch(48% 0.021 250.221)",
+          "oklch(60% 0.018 250.221)",
+          "oklch(72% 0.012 250.221)",
+          "oklch(84% 0.007 250.221)",
+          "oklch(95% 0.005 250.221)"
+        ]
+      },
+      "d-marker": {
+        "role": "primary",
+        "displayName": "D Marker",
+        "canonical": "#e3f04a",
+        "world": "D",
+        "tonalRamp": [
+          "oklch(15% 0.054 113.855)",
+          "oklch(26% 0.094 113.855)",
+          "oklch(37% 0.134 113.855)",
+          "oklch(48% 0.174 113.855)",
+          "oklch(60% 0.145 113.855)",
+          "oklch(72% 0.102 113.855)",
+          "oklch(84% 0.058 113.855)",
+          "oklch(95% 0.045 113.855)"
+        ]
+      },
+      "d-marker-ink": {
+        "role": "neutral",
+        "displayName": "D Marker Ink",
+        "canonical": "#1d1d1d",
+        "world": "D",
+        "tonalRamp": [
+          "oklch(15% 0 89.876)",
+          "oklch(26% 0 89.876)",
+          "oklch(37% 0 89.876)",
+          "oklch(48% 0 89.876)",
+          "oklch(60% 0 89.876)",
+          "oklch(72% 0 89.876)",
+          "oklch(84% 0 89.876)",
+          "oklch(95% 0 89.876)"
+        ]
+      },
+      "d-pen-red": {
+        "role": "secondary",
+        "displayName": "D Pen Red",
+        "canonical": "#c62828",
+        "world": "D",
+        "tonalRamp": [
+          "oklch(15% 0.058 26.725)",
+          "oklch(26% 0.101 26.725)",
+          "oklch(37% 0.143 26.725)",
+          "oklch(48% 0.186 26.725)",
+          "oklch(60% 0.155 26.725)",
+          "oklch(72% 0.108 26.725)",
+          "oklch(84% 0.062 26.725)",
+          "oklch(95% 0.048 26.725)"
+        ]
+      },
+      "d-ok-green": {
+        "role": "secondary",
+        "displayName": "D Ok Green",
+        "canonical": "#1e7a34",
+        "world": "D",
+        "tonalRamp": [
+          "oklch(15% 0.04 147.289)",
+          "oklch(26% 0.07 147.289)",
+          "oklch(37% 0.1 147.289)",
+          "oklch(48% 0.13 147.289)",
+          "oklch(60% 0.108 147.289)",
+          "oklch(72% 0.076 147.289)",
+          "oklch(84% 0.043 147.289)",
+          "oklch(95% 0.034 147.289)"
+        ]
+      },
+      "d-tag-blue": {
+        "role": "secondary",
+        "displayName": "D Tag Blue",
+        "canonical": "#2557a7",
+        "world": "D",
+        "tonalRamp": [
+          "oklch(15% 0.042 259.532)",
+          "oklch(26% 0.073 259.532)",
+          "oklch(37% 0.103 259.532)",
+          "oklch(48% 0.134 259.532)",
+          "oklch(60% 0.112 259.532)",
+          "oklch(72% 0.078 259.532)",
+          "oklch(84% 0.045 259.532)",
+          "oklch(95% 0.035 259.532)"
+        ]
+      },
+      "d-tag-red": {
+        "role": "secondary",
+        "displayName": "D Tag Red",
+        "canonical": "#b3261e",
+        "world": "D",
+        "tonalRamp": [
+          "oklch(15% 0.053 28.705)",
+          "oklch(26% 0.093 28.705)",
+          "oklch(37% 0.132 28.705)",
+          "oklch(48% 0.171 28.705)",
+          "oklch(60% 0.143 28.705)",
+          "oklch(72% 0.1 28.705)",
+          "oklch(84% 0.057 28.705)",
+          "oklch(95% 0.045 28.705)"
+        ]
+      },
+      "d-tag-violet": {
+        "role": "secondary",
+        "displayName": "D Tag Violet",
+        "canonical": "#6b4fa0",
+        "world": "D",
+        "tonalRamp": [
+          "oklch(15% 0.038 297.52)",
+          "oklch(26% 0.066 297.52)",
+          "oklch(37% 0.094 297.52)",
+          "oklch(48% 0.122 297.52)",
+          "oklch(60% 0.102 297.52)",
+          "oklch(72% 0.071 297.52)",
+          "oklch(84% 0.041 297.52)",
+          "oklch(95% 0.032 297.52)"
+        ]
+      },
+      "e-card": {
+        "role": "neutral",
+        "displayName": "E Card",
+        "canonical": "#fefefe",
+        "world": "E",
+        "tonalRamp": [
+          "oklch(15% 0 89.876)",
+          "oklch(26% 0 89.876)",
+          "oklch(37% 0 89.876)",
+          "oklch(48% 0 89.876)",
+          "oklch(60% 0 89.876)",
+          "oklch(72% 0 89.876)",
+          "oklch(84% 0 89.876)",
+          "oklch(95% 0 89.876)"
+        ]
+      },
+      "e-ink-blue": {
+        "role": "primary",
+        "displayName": "E Ink Blue",
+        "canonical": "#1f3a93",
+        "world": "E",
+        "tonalRamp": [
+          "oklch(15% 0.045 266.356)",
+          "oklch(26% 0.078 266.356)",
+          "oklch(37% 0.111 266.356)",
+          "oklch(48% 0.144 266.356)",
+          "oklch(60% 0.12 266.356)",
+          "oklch(72% 0.084 266.356)",
+          "oklch(84% 0.048 266.356)",
+          "oklch(95% 0.038 266.356)"
+        ]
+      },
+      "e-muted": {
+        "role": "neutral",
+        "displayName": "E Muted",
+        "canonical": "#56648a",
+        "world": "E",
+        "tonalRamp": [
+          "oklch(15% 0.019 268.525)",
+          "oklch(26% 0.033 268.525)",
+          "oklch(37% 0.047 268.525)",
+          "oklch(48% 0.061 268.525)",
+          "oklch(60% 0.051 268.525)",
+          "oklch(72% 0.035 268.525)",
+          "oklch(84% 0.02 268.525)",
+          "oklch(95% 0.016 268.525)"
+        ]
+      },
+      "e-line": {
+        "role": "neutral",
+        "displayName": "E Line",
+        "canonical": "#d3e0ee",
+        "world": "E",
+        "tonalRamp": [
+          "oklch(15% 0.007 250.086)",
+          "oklch(26% 0.012 250.086)",
+          "oklch(37% 0.018 250.086)",
+          "oklch(48% 0.023 250.086)",
+          "oklch(60% 0.019 250.086)",
+          "oklch(72% 0.013 250.086)",
+          "oklch(84% 0.008 250.086)",
+          "oklch(95% 0.006 250.086)"
+        ]
+      },
+      "e-rule": {
+        "role": "neutral",
+        "displayName": "E Rule",
+        "canonical": "#e3ebf4",
+        "world": "E",
+        "tonalRamp": [
+          "oklch(15% 0.004 251.16)",
+          "oklch(26% 0.008 251.16)",
+          "oklch(37% 0.011 251.16)",
+          "oklch(48% 0.014 251.16)",
+          "oklch(60% 0.012 251.16)",
+          "oklch(72% 0.008 251.16)",
+          "oklch(84% 0.005 251.16)",
+          "oklch(95% 0.004 251.16)"
+        ]
+      },
+      "e-stripe-red": {
+        "role": "primary",
+        "displayName": "E Stripe Red",
+        "canonical": "#d7262e",
+        "world": "E",
+        "tonalRamp": [
+          "oklch(15% 0.063 25.376)",
+          "oklch(26% 0.109 25.376)",
+          "oklch(37% 0.155 25.376)",
+          "oklch(48% 0.202 25.376)",
+          "oklch(60% 0.168 25.376)",
+          "oklch(72% 0.118 25.376)",
+          "oklch(84% 0.067 25.376)",
+          "oklch(95% 0.052 25.376)"
+        ]
+      },
+      "e-pencil": {
+        "role": "neutral",
+        "displayName": "E Pencil",
+        "canonical": "#4a4a50",
+        "world": "E",
+        "tonalRamp": [
+          "oklch(15% 0.003 285.956)",
+          "oklch(26% 0.005 285.956)",
+          "oklch(37% 0.007 285.956)",
+          "oklch(48% 0.01 285.956)",
+          "oklch(60% 0.008 285.956)",
+          "oklch(72% 0.006 285.956)",
+          "oklch(84% 0.003 285.956)",
+          "oklch(95% 0.002 285.956)"
+        ]
+      },
+      "e-arc-partial": {
+        "role": "secondary",
+        "displayName": "E Arc Partial",
+        "canonical": "#8e9bbd",
+        "world": "E",
+        "tonalRamp": [
+          "oklch(15% 0.016 268.605)",
+          "oklch(26% 0.027 268.605)",
+          "oklch(37% 0.039 268.605)",
+          "oklch(48% 0.05 268.605)",
+          "oklch(60% 0.042 268.605)",
+          "oklch(72% 0.029 268.605)",
+          "oklch(84% 0.017 268.605)",
+          "oklch(95% 0.013 268.605)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Screen title only; family/size/weight per world via --hf/--hs/--hw (A system-ui 600 26px, B Bodoni Moda 600 36px, C Hind 700 34px, D Patrick Hand 400 40px, E Kalam 700 38px)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings inside a screen, 19px in --hf."
+      },
+      "body": {
+        "displayName": "Body / item",
+        "purpose": "Block names at --itemfs (A,B 15; C 16; E 18 uppercase Kalam; D 20 Patrick Hand)."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Times, subtitles, previous-set values; tabular numerals."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Section labels and the collapsed-history row, --mu."
+      },
+      "tag": {
+        "displayName": "Tag",
+        "purpose": "Block tag (Deep/Gym/Pantallas) in --t1..--t3."
+      },
+      "nav-label": {
+        "displayName": "Nav label",
+        "purpose": "Tab bar labels under 24px line icons."
+      }
+    },
+    "worlds": {
+      "A": {
+        "name": "Esencial",
+        "pinned": true,
+        "vars": {
+          "--r": "6px",
+          "--ckr": "4px",
+          "--hw": "600",
+          "--hs": "26px",
+          "--rowh": "44px",
+          "--itemfs": "15px"
+        },
+        "derivation": "User sets bg/fg/ac. sf=bg; mu=mix(fg,bg,k) with k stepped from 0.38 until >=4.5:1; ln=mix(bg,fg,0.14); acf=black|white by higher contrast; ok=ac, wa=mix(bg,ac,0.5), bad=mix(bg,ac,0.15); navac=ac if >=3:1 else fg; okText=ac if >=4.5:1 else fg.",
+        "presets": {
+          "Grafito": [
+            "#101012",
+            "#ededf0",
+            "#5b93ff"
+          ],
+          "Papel": [
+            "#fbfbf9",
+            "#18181b",
+            "#2558c9"
+          ],
+          "Bosque": [
+            "#0f1712",
+            "#e5efe8",
+            "#4ade80"
+          ],
+          "Ámbar": [
+            "#14110c",
+            "#f3ece0",
+            "#f59e0b"
+          ],
+          "Rosa": [
+            "#fff5f7",
+            "#2a1a20",
+            "#d6336c"
+          ]
+        },
+        "signature": "Palette panel with live contrast ratio badges; Winter Arc states as accent intensities."
+      },
+      "B": {
+        "name": "Partitura",
+        "vars": {
+          "--r": "4px",
+          "--ckr": "50%",
+          "--hw": "600",
+          "--hs": "36px",
+          "--rowh": "48px",
+          "--itemfs": "15px",
+          "--strike": "#c8323a"
+        },
+        "signature": "Day staff: one measure per hour, notes on the tag's line, filled=done, hollow=partial, red playhead at now; Winter Arc as 90 measures."
+      },
+      "C": {
+        "name": "Aeropuerto amarillo",
+        "vars": {
+          "--r": "2px",
+          "--ckr": "2px",
+          "--hw": "700",
+          "--hs": "34px",
+          "--rowh": "48px",
+          "--itemfs": "16px",
+          "--ck": "#f5f5f0",
+          "--ckf": "#111111"
+        },
+        "signature": "Fixed yellow signage band: black pictogram tile, current block 30px, time 64px, next block under a 3px black rule."
+      },
+      "D": {
+        "name": "Cuaderno Deep Work",
+        "vars": {
+          "--r": "4px",
+          "--ckr": "3px",
+          "--hw": "400",
+          "--hs": "40px",
+          "--rowh": "44px",
+          "--itemfs": "20px",
+          "--paper": "linear-gradient(#dce8f5 1px, transparent 1px), linear-gradient(90deg, #dce8f5 1px, transparent 1px)",
+          "--papersz": "11px 11px",
+          "--nowbg": "color-mix(in srgb, #e3f04a 80%, transparent)"
+        },
+        "signature": "Hand-written tramos with left brackets on graph paper, marker band on now, pencil strike on done, records circled in red pen."
+      },
+      "E": {
+        "name": "Mixtape",
+        "vars": {
+          "--r": "6px",
+          "--ckr": "3px",
+          "--hw": "700",
+          "--hs": "38px",
+          "--rowh": "44px",
+          "--itemfs": "18px",
+          "--paper": "linear-gradient(transparent 43px, #d3e0ee 43px, #d3e0ee 44px)",
+          "--papersz": "100% 44px",
+          "--stripe": "#d7262e",
+          "--donec": "#1f3a93",
+          "--pending": "#4a4a50"
+        },
+        "signature": "Cara A / Cara B switch with side durations over a ruled tracklist; '· suena' marks the playing track; 10px red stripe on top."
+      }
+    },
+    "shadows": [
+      {
+        "name": "rest-timer",
+        "value": "0 10px 28px rgba(0, 0, 0, 0.28)",
+        "purpose": "Only shadow in the system: the floating rest timer over the set table."
+      }
+    ],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "390px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action (Empezar, Guardar, Entrar).",
+      "html": "<button class=\"ds-btn-primary\">Empezar Upper</button>",
+      "css": ".ds-btn-primary{min-height:48px;border:0;border-radius:var(--r,6px);background:var(--ac,#5b93ff);color:var(--acf,#000);font:700 15px system-ui,-apple-system,'Segoe UI',sans-serif;padding:0 20px;cursor:pointer}.ds-btn-primary:hover{opacity:.85}.ds-btn-primary:focus-visible{outline:2px solid var(--fg,#ededf0);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Secondary action (Planificar, Registrar, Cambiar plantilla).",
+      "html": "<button class=\"ds-btn-secondary\">Registrar</button>",
+      "css": ".ds-btn-secondary{min-height:44px;border:1px solid var(--ln,#2f2f31);border-radius:var(--r,6px);background:var(--sf,#101012);color:var(--fg,#ededf0);font:600 14px system-ui,-apple-system,'Segoe UI',sans-serif;padding:0 16px;cursor:pointer}.ds-btn-secondary:hover{opacity:.85}.ds-btn-secondary:focus-visible{outline:2px solid var(--ac,#5b93ff);outline-offset:2px}"
+    },
+    {
+      "name": "Block Row",
+      "kind": "custom",
+      "refersTo": "block-row",
+      "description": "Done, now and pending block rows with the 44px check target.",
+      "html": "<ol class=\"ds-list\"><li class=\"ds-row ds-done\"><span class=\"ds-t\">18:30</span><span class=\"ds-n\">Cook / Dinner</span><span class=\"ds-tag\"></span><button class=\"ds-ck\" aria-label=\"Marcar bloque 18:30\"><span class=\"ds-box\">✓</span></button></li><li class=\"ds-row ds-now\"><span class=\"ds-t\" style=\"font-weight:700\">19:00</span><span class=\"ds-n\">Cook / Dinner</span><span class=\"ds-tag\"></span><button class=\"ds-ck\" aria-label=\"Marcar bloque 19:00\"><span class=\"ds-box\"></span></button></li><li class=\"ds-row\"><span class=\"ds-t\">21:30</span><span class=\"ds-n\">Reading / Supplement</span><span class=\"ds-tag\">Pantallas</span><button class=\"ds-ck\" aria-label=\"Marcar bloque 21:30\"><span class=\"ds-box\"></span></button></li></ol>",
+      "css": ".ds-list{list-style:none;margin:0;padding:0;background:var(--sf,#101012);border:1px solid var(--ln,#2f2f31);border-radius:var(--r,6px);overflow:hidden;color:var(--fg,#ededf0);font-family:system-ui,-apple-system,'Segoe UI',sans-serif}.ds-row{display:grid;grid-template-columns:50px minmax(0,1fr) auto 44px;align-items:center;gap:8px;min-height:var(--rowh,44px);padding:0 4px 0 12px;border-bottom:1px solid var(--ln,#2f2f31)}.ds-t{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mu,#99999c)}.ds-n{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-tag{font-size:11px;font-weight:700;color:var(--mu,#99999c)}.ds-ck{width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;padding:0;cursor:pointer}.ds-ck:focus-visible{outline:2px solid var(--ac,#5b93ff);outline-offset:-4px}.ds-box{width:22px;height:22px;box-sizing:border-box;border-radius:var(--ckr,4px);border:2px solid var(--mu,#99999c);display:grid;place-items:center;font-size:14px;font-weight:700}.ds-done .ds-n{color:var(--mu,#99999c);text-decoration:line-through;text-decoration-thickness:2px}.ds-done .ds-box{background:var(--ac,#5b93ff);border-color:var(--ac,#5b93ff);color:var(--acf,#000)}.ds-now{background:color-mix(in srgb,var(--ac,#5b93ff) 16%,transparent)}"
+    },
+    {
+      "name": "Bottom Navigation",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "Fixed five-tab bar.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Principal\"><a href=\"#\" class=\"ds-tab ds-on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M8 9h8M8 13h8M8 17h5\"/></svg><span>Hoy</span></a><a href=\"#\" class=\"ds-tab\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/></svg><span>Historial</span></a><a href=\"#\" class=\"ds-tab\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M12 3v18M4 7.5l16 9M20 7.5l-16 9\"/></svg><span>Winter Arc</span></a><a href=\"#\" class=\"ds-tab\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11\"/></svg><span>Fitness</span></a><a href=\"#\" class=\"ds-tab\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"5\" cy=\"12\" r=\"1.8\"/><circle cx=\"12\" cy=\"12\" r=\"1.8\"/><circle cx=\"19\" cy=\"12\" r=\"1.8\"/></svg><span>Más</span></a></nav>",
+      "css": ".ds-nav{height:80px;box-sizing:border-box;padding:6px 6px 22px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--nav,#101012);border-top:1px solid var(--ln,#2f2f31);font-family:system-ui,-apple-system,'Segoe UI',sans-serif}.ds-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;text-decoration:none;font-size:11px;font-weight:600;color:var(--mu,#99999c)}.ds-tab.ds-on{color:var(--navac,#5b93ff)}.ds-tab:hover{opacity:.85}.ds-tab:focus-visible{outline:2px solid var(--ac,#5b93ff);outline-offset:-2px}"
+    },
+    {
+      "name": "Segmented Tabs",
+      "kind": "chip",
+      "refersTo": "segmented-tabs",
+      "description": "Fitness section switch, underline style.",
+      "html": "<div class=\"ds-seg\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\" class=\"ds-seg-t ds-on\">Resumen</button><button role=\"tab\" aria-selected=\"false\" class=\"ds-seg-t\">Rutina</button><button role=\"tab\" aria-selected=\"false\" class=\"ds-seg-t\">Historial</button><button role=\"tab\" aria-selected=\"false\" class=\"ds-seg-t\">Progreso</button></div>",
+      "css": ".ds-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--ln,#2f2f31)}.ds-seg-t{min-height:44px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:transparent;color:var(--mu,#99999c);font:700 13px system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}.ds-seg-t.ds-on{color:var(--fg,#ededf0);border-bottom-color:var(--ac,#5b93ff)}.ds-seg-t:focus-visible{outline:2px solid var(--ac,#5b93ff);outline-offset:-2px}"
+    },
+    {
+      "name": "Weight Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Daily weight entry with Registrar.",
+      "html": "<div class=\"ds-field\"><input class=\"ds-input\" inputmode=\"decimal\" placeholder=\"Peso de hoy\" aria-label=\"Peso en ayunas (kg)\"><button class=\"ds-field-btn\">Registrar</button></div>",
+      "css": ".ds-field{display:flex;gap:8px}.ds-input{flex:1;min-height:48px;box-sizing:border-box;padding:0 14px;border-radius:var(--r,6px);border:1px solid var(--ln,#2f2f31);background:var(--bg,#101012);color:var(--fg,#ededf0);font:16px system-ui,-apple-system,'Segoe UI',sans-serif}.ds-input:focus-visible{outline:2px solid var(--ac,#5b93ff);outline-offset:1px}.ds-field-btn{min-height:48px;border:1px solid var(--ln,#2f2f31);border-radius:var(--r,6px);background:var(--sf,#101012);color:var(--fg,#ededf0);font:600 14px system-ui,-apple-system,'Segoe UI',sans-serif;padding:0 16px;cursor:pointer}"
+    },
+    {
+      "name": "Rest Timer",
+      "kind": "custom",
+      "refersTo": "rest-timer",
+      "description": "Floating inverted rest bar in Entreno activo; the system's only shadow.",
+      "html": "<div class=\"ds-rest\"><div class=\"ds-rest-c\"><p class=\"ds-rest-l\">Descanso</p><p class=\"ds-rest-v\">1:42</p></div><button class=\"ds-rest-b\" aria-label=\"Quitar 30 segundos\">−30</button><button class=\"ds-rest-b\" aria-label=\"Añadir 30 segundos\">+30</button><button class=\"ds-rest-s\">Saltar</button></div>",
+      "css": ".ds-rest{border-radius:var(--r,6px);background:var(--fg,#ededf0);color:var(--bg,#101012);padding:10px 10px 10px 16px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 28px rgba(0,0,0,.28);font-family:system-ui,-apple-system,'Segoe UI',sans-serif}.ds-rest-c{flex:1}.ds-rest-l{margin:0;font-size:12px;font-weight:700;opacity:.75}.ds-rest-v{margin:0;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}.ds-rest-b{width:48px;height:44px;border-radius:var(--r,6px);border:1.5px solid currentColor;background:transparent;color:inherit;font:700 13px inherit;cursor:pointer}.ds-rest-s{height:44px;padding:0 14px;border-radius:var(--r,6px);border:0;background:var(--ac,#5b93ff);color:var(--acf,#000);font:800 13px inherit;cursor:pointer}.ds-rest-b:focus-visible,.ds-rest-s:focus-visible{outline:2px solid var(--ac,#5b93ff);outline-offset:2px}"
+    },
+    {
+      "name": "Signage Band (C)",
+      "kind": "custom",
+      "refersTo": "signage-band",
+      "description": "C · Aeropuerto amarillo signature: current and next block at monumental scale.",
+      "html": "<div class=\"ds-band\" role=\"status\"><div class=\"ds-band-now\"><span class=\"ds-pict\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M7 3v8a2 2 0 0 0 4 0V3M9 13v8M17 3c-2 0-3 2.5-3 6 0 2 1 3 3 3v9\"/></svg></span><span><span class=\"ds-band-n\">Cook / Dinner</span><span class=\"ds-band-t\">19:00</span></span></div><div class=\"ds-band-next\"><span class=\"ds-pict ds-pict-s\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M4 12h15M13 6l6 6-6 6\"/></svg></span><span class=\"ds-band-nn\">Games</span><span class=\"ds-band-nt\">20:00</span></div></div>",
+      "css": ".ds-band{background:#ffcc00;color:#111;font-family:'Hind',system-ui,sans-serif}.ds-band-now{padding:16px 16px 14px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}.ds-pict{width:64px;height:64px;background:#111;color:#fff;display:grid;place-items:center}.ds-pict-s{height:44px}.ds-band-n{display:block;font-size:30px;font-weight:700;line-height:1.05}.ds-band-t{display:block;font-size:64px;font-weight:700;line-height:.95;font-variant-numeric:tabular-nums}.ds-band-next{border-top:3px solid #111;padding:10px 16px;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center}.ds-band-nn{font-size:24px;font-weight:700}.ds-band-nt{font-size:36px;font-weight:700;font-variant-numeric:tabular-nums}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Read it, thumb it, done",
+    "overview": "One-handed, glance-first: the current block and the next decision must be readable and markable in seconds, between sets or on the move. Every world shares the same mobile skeleton (one-line header with progress, dense list of 44 px rows, check on the right, fixed five-tab bar) and expresses itself only through tokens and one signature move. Worlds swap CSS custom properties on a wrapper; markup is identical.",
+    "keyCharacteristics": [
+      "One skeleton, five token sets; a world is a `vars` object, not a layout.",
+      "44 px minimum touch target everywhere a thumb lands; checks are 44 × 44 hit areas around a 22–24 px box.",
+      "Flat surfaces separated by 1 px lines; the only shadow is the floating rest timer.",
+      "Tabular numerals for every time, weight, and rep.",
+      "Past blocks collapse behind a single \"N bloques hechos · Mostrar\" row so the first viewport starts one block before now."
+    ],
+    "rules": [
+      {
+        "name": "The Three-Inputs Rule (A)",
+        "body": "Esencial stores only bg, fg, accent; every other color is derived and contrast-checked, never hand-set.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reserved Signal Rule",
+        "body": "In C, signal yellow marks now/next and the primary action only; checks use the neutral `--ck` (off-white).",
+        "section": "colors"
+      },
+      {
+        "name": "The Hand-Only-For-Writing Rule",
+        "body": "Hand faces carry what the user \"wrote\"; controls, labels and numbers in tables stay in the body font.",
+        "section": "typography"
+      },
+      {
+        "name": "The Start-at-Now Rule",
+        "body": "Hoy opens one block before now; earlier blocks fold into one 44 px \"N hechos · Mostrar\" row.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "**Do** keep every tappable control at 44 px minimum; checks are a 44 × 44 target regardless of box size.",
+      "**Do** express a world through the token roles above; markup stays shared.",
+      "**Do** keep `--mu` at ≥ 4.5:1 against `--bg`; in A, derive it and show the ratio to the user.",
+      "**Do** use tabular numerals for times, kilos, reps and durations."
+    ],
+    "donts": [
+      "**Don't** add cards with shadows or decorative containers; surfaces are flat and separated by 1 px lines.",
+      "**Don't** spend C's signal yellow on checks, tags or decoration.",
+      "**Don't** set block names or UI chrome in a hand face outside D and E's written content."
+    ]
+  }
+}

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 const CARD = "flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4";
 const CARD_TITLE =
-  "text-sm font-semibold uppercase tracking-wide text-foreground/60";
+  "text-sm font-semibold uppercase tracking-wide text-muted-foreground";
 
 export default async function FitnessDashboardPage() {
   const [data, deload] = await Promise.all([loadDashboard(), loadDeloadState()]);
@@ -47,7 +47,7 @@ export default async function FitnessDashboardPage() {
             <section className={CARD}>
               <h2 className={CARD_TITLE}>Mejores marcas (1RM estimado)</h2>
               {data.topPRs.length === 0 ? (
-                <p className="text-foreground/60">
+                <p className="text-muted-foreground">
                   Aún no hay marcas. Termina tu primera sesión para empezar.
                 </p>
               ) : (
@@ -67,7 +67,7 @@ export default async function FitnessDashboardPage() {
                         <span className="font-semibold">
                           {formatSet(pr.weightKg, pr.reps)}
                         </span>
-                        <span className="block text-xs text-foreground/50">
+                        <span className="block text-xs text-muted-foreground">
                           {formatDateShort(pr.date)}
                         </span>
                       </span>
@@ -79,11 +79,11 @@ export default async function FitnessDashboardPage() {
 
             <section className={CARD}>
               <h2 className={CARD_TITLE}>Cardio semanal</h2>
-              <ul className="flex flex-col gap-1 text-foreground/80">
+              <ul className="flex flex-col gap-1 text-muted-foreground">
                 <li>5 × 20 min post-sesión en zona 2 (8–12 % de inclinación)</li>
                 <li>2 × 60 min de paseo, jueves y domingo</li>
               </ul>
-              <p className="text-sm text-foreground/60">Total: ~220 min</p>
+              <p className="text-sm text-muted-foreground">Total: ~220 min</p>
             </section>
           </div>
         </div>
@@ -96,7 +96,7 @@ function Stat({ value, label }: { value: string | number; label: string }) {
   return (
     <div className="rounded-xl border border-muted bg-surface p-3">
       <p className="text-2xl font-bold tabular-nums">{value}</p>
-      <p className="text-xs text-foreground/60">{label}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
     </div>
   );
 }

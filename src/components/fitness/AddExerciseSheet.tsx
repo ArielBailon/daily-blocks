@@ -82,12 +82,12 @@ export function AddExerciseSheet({
 
         <div className="flex-1 overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           {groups.length === 0 ? (
-            <p className="text-foreground/60">Ningún ejercicio coincide.</p>
+            <p className="text-muted-foreground">Ningún ejercicio coincide.</p>
           ) : (
             <div className="flex flex-col gap-4">
               {groups.map((group) => (
                   <section key={group.key}>
-                    <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-foreground/50">
+                    <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       {group.label}
                     </h3>
                     <ul>

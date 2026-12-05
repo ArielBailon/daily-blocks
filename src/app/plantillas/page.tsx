@@ -19,7 +19,7 @@ export default async function PlantillasPage({
     <main className="flex flex-1 flex-col px-4 py-10 sm:px-6">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <h1 className="text-3xl font-bold">Plantillas</h1>
-        <p className="text-sm text-foreground/60">
+        <p className="text-sm text-muted-foreground">
           &ldquo;Generar día&rdquo; carga en los bloques vacíos la plantilla que
           elijas; la predeterminada viene preseleccionada.
         </p>

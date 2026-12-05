@@ -13,7 +13,7 @@ import { Sparkline } from "./Sparkline";
 
 const FIELD_CLASS =
   "min-h-11 w-full rounded-lg border border-muted bg-background px-3 py-2 tabular-nums outline-none focus:border-accent";
-const LABEL_CLASS = "text-xs uppercase tracking-wide text-foreground/60";
+const LABEL_CLASS = "text-xs uppercase tracking-wide text-muted-foreground";
 
 const GOAL_FIELDS = [
   { key: "startKg", label: "Peso inicial (kg)" },
@@ -87,14 +87,14 @@ export function WeightCard({
     <section className="flex flex-col gap-4 rounded-xl border border-muted bg-surface p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/60">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Peso
           </h2>
           <p className="mt-1 text-4xl font-bold tabular-nums">
             {formatKg(currentKg)}
           </p>
           {entries.length === 0 && (
-            <p className="text-xs text-foreground/50">
+            <p className="text-xs text-muted-foreground">
               Aún sin registros, valor de partida.
             </p>
           )}
@@ -104,7 +104,7 @@ export function WeightCard({
           <p className="font-semibold tabular-nums">
             {goal.goalLowKg}–{goal.goalHighKg} kg
           </p>
-          <p className="text-sm text-foreground/70 tabular-nums">
+          <p className="text-sm text-muted-foreground tabular-nums">
             {toGo > 0 ? `Faltan ${toGo} kg` : "Meta alcanzada"}
           </p>
         </div>
@@ -129,14 +129,14 @@ export function WeightCard({
             className="fill-accent"
           />
         </svg>
-        <div className="flex justify-between text-xs text-foreground/50 tabular-nums">
+        <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
           <span>{goal.startKg} kg</span>
           <span>{goal.goalLowKg}–{goal.goalHighKg} kg</span>
         </div>
       </div>
 
       {arrival && (
-        <p className="text-sm text-foreground/70">
+        <p className="text-sm text-muted-foreground">
           {arrival.weeks === 0
             ? "Ya estás en el punto medio de tu meta."
             : `Sin fecha fija. A ${goal.targetRateKgPerWeek} kg/semana te faltan ~${arrival.weeks} semanas, llegada estimada ${formatDateLong(arrival.arrivalDate)}.`}
@@ -192,7 +192,7 @@ export function WeightCard({
           <button
             type="button"
             onClick={() => setEditingGoal(true)}
-            className="min-h-11 text-sm text-foreground/70 underline underline-offset-4 hover:text-foreground"
+            className="min-h-11 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
           >
             Editar meta
           </button>
