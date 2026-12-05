@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ROW_LIST, SECTION, SECTION_LABEL } from "@/components/layout/sections";
 
 type Day = { key: string; label: string; subtitle: string; dayOfWeek: number };
 
@@ -48,22 +49,20 @@ export function QuickStart({
   const byWeekday = new Map(days.map((d) => [d.dayOfWeek, d]));
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-        Inicio rápido
-      </h2>
+    <section className={SECTION}>
+      <h2 className={SECTION_LABEL}>Inicio rápido</h2>
 
       {active && (
         <Link
           href="/fitness/workout"
-          className="flex min-h-12 items-center justify-between gap-3 rounded-lg bg-accent px-4 py-2 font-semibold text-accent-foreground transition-colors hover:bg-accent/85"
+          className="flex min-h-12 items-center justify-between gap-3 rounded-md bg-accent px-4 text-[15px] font-bold text-accent-foreground transition-colors hover:bg-accent/85"
         >
           <span>Continuar {active.name}</span>
           <span aria-hidden="true">→</span>
         </Link>
       )}
 
-      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <ul className={ROW_LIST}>
         {Array.from({ length: 7 }, (_, i) => i + 1).map((weekday) => {
           const day = byWeekday.get(weekday);
           const isToday = weekday === todayWeekday;
@@ -71,23 +70,22 @@ export function QuickStart({
             return (
               <li
                 key={weekday}
-                className="flex min-h-14 flex-col justify-center rounded-lg border border-dashed border-muted px-4 py-2 text-muted-foreground"
+                className="flex min-h-11 flex-col justify-center border-b border-muted px-1 py-2 text-muted-foreground last:border-b-0"
               >
-                <span className="font-semibold">
+                <span className="text-[15px] font-semibold">
                   {WEEKDAY_SHORT[weekday]} · Descanso
                 </span>
-                <span className="text-sm">Paseo de ~60 min con mi perra</span>
+                <span className="text-[13px]">Paseo de ~60 min con mi perra</span>
               </li>
             );
           }
-          const classes = `flex min-h-14 w-full flex-col justify-center rounded-lg border px-4 py-2 text-left transition-colors ${
-            isToday
-              ? "border-accent bg-accent/10"
-              : "border-muted hover:border-accent"
+          const classes = `flex min-h-11 w-full items-center justify-between gap-3 px-1 py-2 text-left transition-colors hover:text-accent ${
+            isToday ? "bg-accent/16" : ""
           }`;
           const content = (
             <>
-              <span className="font-semibold">
+              <span className="flex min-w-0 flex-col">
+              <span className="text-[15px] font-semibold">
                 {day.label}
                 {isToday && (
                   <span className="ml-2 text-xs font-normal text-accent">
@@ -95,11 +93,15 @@ export function QuickStart({
                   </span>
                 )}
               </span>
-              <span className="text-sm text-muted-foreground">{day.subtitle}</span>
+              <span className="text-[13px] text-muted-foreground">{day.subtitle}</span>
+              </span>
+              <span aria-hidden="true" className="shrink-0 text-muted-foreground">
+                →
+              </span>
             </>
           );
           return (
-            <li key={weekday}>
+            <li key={weekday} className="border-b border-muted last:border-b-0">
               {active ? (
                 <Link href="/fitness/workout" className={classes}>
                   {content}

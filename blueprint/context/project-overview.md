@@ -1,6 +1,6 @@
 # daily-blocks - Project Overview
 
-<!-- blueprint:source-hash aaf7d897054bec5460e0a60021b108632b7983c842f50495f65a82d8dd6bb6fb -->
+<!-- blueprint:source-hash 0484eb4592d064f018cdb65286b8565e934ebe3201775828308198c14fe04171 -->
 
 > A personal day planner that splits the day into 30-minute blocks, each with
 > a free-text activity, an optional tag and a completion checkbox, keeps an
@@ -173,7 +173,9 @@ per-block bars of 28 with a whole-day panel, and removed the Ahora half of 29.
     nav Hoy · Historial · Winter Arc · Fitness · Más (Más = Plantillas +
     Ajustes) and one-line headers; 38c Hoy dense rows, done blocks collapsed,
     opens at the current block; 38d Historial, Winter Arc, Plantillas; 38e
-    Fitness views; 38f Login and Ajustes.
+    Fitness read views (segmented control, Resumen, Historial, session
+    detail, Progreso); 38g Entreno (Rutina and the active workout: set table,
+    floating rest timer; built before 38f); 38f Login and Ajustes.
 36. **Preparación open source** - setup script, README, repository layer,
     docker-compose with an internal scheduler, generic seed, license (MIT or
     AGPL, user picks), optional GitHub provider via Auth.js.

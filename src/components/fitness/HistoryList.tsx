@@ -5,6 +5,7 @@ import { useState } from "react";
 import { formatDateLong, formatSet } from "@/lib/fitness/format";
 import type { HistorySession } from "@/lib/fitness/history";
 import { TrophyIcon } from "./TrophyIcon";
+import { SECONDARY_BUTTON } from "@/components/layout/sections";
 
 export function HistoryList({
   initialSessions,
@@ -48,7 +49,7 @@ export function HistoryList({
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <ul className="border-y border-muted">
         {sessions.map((session) => (
           <SessionCard
             key={session.id}
@@ -70,7 +71,7 @@ export function HistoryList({
           type="button"
           disabled={loading}
           onClick={loadMore}
-          className="min-h-12 rounded-lg border border-muted px-5 transition-colors hover:border-accent disabled:opacity-50"
+          className={SECONDARY_BUTTON}
         >
           {loading ? "Cargando…" : "Cargar más"}
         </button>
@@ -111,19 +112,19 @@ function SessionCard({
   }
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
-      <header className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">{session.name}</h2>
-        <p className="text-sm text-muted-foreground first-letter:uppercase">
+    <li className="flex flex-col gap-3 border-b border-muted py-3 last:border-b-0">
+      <header className="flex flex-col gap-0.5">
+        <h2 className="text-[15px] font-semibold">{session.name}</h2>
+        <p className="text-[13px] text-muted-foreground first-letter:uppercase">
           {formatDateLong(session.date)}
         </p>
-        <p className="text-sm tabular-nums text-muted-foreground">
+        <p className="text-[13px] tabular-nums text-muted-foreground">
           {session.durationMin !== null && `${session.durationMin} min · `}
           {session.totalSets} series
         </p>
         <Link
           href={`/fitness/history/${session.id}`}
-          className="self-start text-sm underline underline-offset-4 hover:text-accent"
+          className="flex min-h-11 items-center self-start text-sm underline underline-offset-4 hover:text-accent"
         >
           Ver resumen
         </Link>
@@ -164,7 +165,7 @@ function SessionCard({
         </div>
       </details>
 
-      <div className="border-t border-muted pt-3">
+      <div>
         {error && (
           <p role="alert" className="mb-2 text-sm text-status-red">
             {error}
@@ -180,14 +181,14 @@ function SessionCard({
                 type="button"
                 disabled={deleting}
                 onClick={remove}
-                className="min-h-11 rounded-lg bg-status-red px-5 font-semibold text-accent-foreground disabled:opacity-50"
+                className="min-h-11 rounded-md bg-status-red px-4 text-sm font-semibold text-accent-foreground disabled:opacity-50"
               >
                 Sí, eliminar
               </button>
               <button
                 type="button"
                 onClick={() => setConfirming(false)}
-                className="min-h-11 rounded-lg border border-muted px-5 transition-colors hover:border-accent"
+                className={SECONDARY_BUTTON}
               >
                 Cancelar
               </button>

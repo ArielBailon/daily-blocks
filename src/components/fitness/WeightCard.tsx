@@ -10,10 +10,16 @@ import {
   projectArrival,
 } from "@/lib/fitness/weight";
 import { Sparkline } from "./Sparkline";
+import {
+  FIELD,
+  PRIMARY_BUTTON,
+  SECONDARY_BUTTON,
+  SECTION,
+  SECTION_LABEL,
+} from "@/components/layout/sections";
 
-const FIELD_CLASS =
-  "min-h-11 w-full rounded-lg border border-muted bg-background px-3 py-2 tabular-nums outline-none focus:border-accent";
-const LABEL_CLASS = "text-xs uppercase tracking-wide text-muted-foreground";
+const FIELD_CLASS = FIELD;
+const LABEL_CLASS = "text-[13px] font-bold text-muted-foreground";
 
 const GOAL_FIELDS = [
   { key: "startKg", label: "Peso inicial (kg)" },
@@ -84,12 +90,10 @@ export function WeightCard({
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-muted bg-surface p-4">
+    <section className={`${SECTION} gap-4`}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Peso
-          </h2>
+          <h2 className={SECTION_LABEL}>Peso</h2>
           <p className="mt-1 text-4xl font-bold tabular-nums">
             {formatKg(currentKg)}
           </p>
@@ -161,7 +165,7 @@ export function WeightCard({
           <button
             type="submit"
             disabled={saving}
-            className="min-h-11 shrink-0 rounded-lg bg-accent px-5 font-semibold text-accent-foreground transition-colors enabled:hover:bg-accent/85 disabled:opacity-50"
+            className={`${PRIMARY_BUTTON} shrink-0`}
           >
             {saving ? "Guardando" : "Registrar"}
           </button>
@@ -279,14 +283,14 @@ function GoalForm({
         <button
           type="submit"
           disabled={saving}
-          className="min-h-11 rounded-lg bg-accent px-5 font-semibold text-accent-foreground transition-colors enabled:hover:bg-accent/85 disabled:opacity-50"
+          className={PRIMARY_BUTTON}
         >
           Guardar meta
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="min-h-11 rounded-lg border border-muted px-5 transition-colors hover:border-accent"
+          className={SECONDARY_BUTTON}
         >
           Cancelar
         </button>

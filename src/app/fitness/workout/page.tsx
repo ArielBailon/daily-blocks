@@ -41,7 +41,7 @@ export default async function WorkoutPage() {
   return (
     <main className="flex flex-1 flex-col px-4 py-8 sm:px-6">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-        <ScreenHeader title="Workout" />
+        <ScreenHeader title="Rutina" />
 
         {days.map((day) => (
           <details

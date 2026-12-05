@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS: { href: string; label: string }[] = [
-  { href: "/fitness", label: "Dashboard" },
-  { href: "/fitness/workout", label: "Workout" },
-  { href: "/fitness/history", label: "History" },
-  { href: "/fitness/progress", label: "Progress" },
+  { href: "/fitness", label: "Resumen" },
+  { href: "/fitness/workout", label: "Rutina" },
+  { href: "/fitness/history", label: "Historial" },
+  { href: "/fitness/progress", label: "Progreso" },
 ];
 
 function RunningDot() {
@@ -31,16 +31,16 @@ export function FitnessTabs({ sessionActive }: { sessionActive: boolean }) {
     <div className="px-4 sm:px-6">
       <nav
         aria-label="Fitness"
-        className="mx-auto flex w-full max-w-5xl gap-1 border-b border-muted"
+        className="mx-auto grid w-full max-w-5xl grid-cols-4 border-b border-muted"
       >
         {TABS.map(({ href, label }) => (
           <Link
             key={href}
             href={href}
             aria-current={isActive(href) ? "page" : undefined}
-            className={`-mb-px flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 first:pl-0 ${
+            className={`-mb-px flex min-h-11 items-center justify-center gap-1.5 border-b-2 text-sm font-semibold ${
               isActive(href)
-                ? "border-accent font-semibold text-accent"
+                ? "border-accent text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >

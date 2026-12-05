@@ -4,13 +4,13 @@ import { WeightCard } from "@/components/fitness/WeightCard";
 import { loadDashboard } from "@/lib/fitness/dashboard";
 import { loadDeloadState } from "@/lib/fitness/deload-state";
 import { formatDateShort, formatSet } from "@/lib/fitness/format";
+import { ROW, ROW_LIST, SECTION, SECTION_LABEL } from "@/components/layout/sections";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 
 export const dynamic = "force-dynamic";
 
-const CARD = "flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4";
-const CARD_TITLE =
-  "text-sm font-semibold uppercase tracking-wide text-muted-foreground";
+const CARD = SECTION;
+const CARD_TITLE = SECTION_LABEL;
 
 export default async function FitnessDashboardPage() {
   const [data, deload] = await Promise.all([loadDashboard(), loadDeloadState()]);
@@ -19,7 +19,7 @@ export default async function FitnessDashboardPage() {
   return (
     <main className="flex flex-1 flex-col px-4 py-8 sm:px-6">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-        <ScreenHeader title="Dashboard" />
+        <ScreenHeader title="Resumen" />
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
           <div className="flex flex-col gap-6">
@@ -29,10 +29,13 @@ export default async function FitnessDashboardPage() {
               todayKey={data.todayKey}
             />
 
-            <section className="grid grid-cols-3 gap-3">
-              <Stat value={stats.streak} label="Racha (días)" />
-              <Stat value={`${stats.thisWeek} / 5`} label="Esta semana" />
-              <Stat value={stats.total} label="Sesiones" />
+            <section className={SECTION}>
+              <h2 className={SECTION_LABEL}>Esta semana</h2>
+              <dl className={ROW_LIST}>
+                <Stat value={stats.streak} label="Racha (días)" />
+                <Stat value={`${stats.thisWeek} / 5`} label="Esta semana" />
+                <Stat value={stats.total} label="Sesiones" />
+              </dl>
             </section>
           </div>
 
@@ -52,12 +55,9 @@ export default async function FitnessDashboardPage() {
                   Aún no hay marcas. Termina tu primera sesión para empezar.
                 </p>
               ) : (
-                <ol className="flex flex-col gap-2">
+                <ol className={ROW_LIST}>
                   {data.topPRs.map((pr, i) => (
-                    <li
-                      key={pr.exerciseId}
-                      className="flex items-baseline justify-between gap-3"
-                    >
+                    <li key={pr.exerciseId} className={ROW}>
                       <span>
                         <span className="mr-2 text-pr-gold tabular-nums">
                           {i + 1}
@@ -80,11 +80,11 @@ export default async function FitnessDashboardPage() {
 
             <section className={CARD}>
               <h2 className={CARD_TITLE}>Cardio semanal</h2>
-              <ul className="flex flex-col gap-1 text-muted-foreground">
-                <li>5 × 20 min post-sesión en zona 2 (8–12 % de inclinación)</li>
-                <li>2 × 60 min de paseo, jueves y domingo</li>
+              <ul className={`${ROW_LIST} text-muted-foreground`}>
+                <li className={ROW}>5 × 20 min post-sesión en zona 2 (8–12 % de inclinación)</li>
+                <li className={ROW}>2 × 60 min de paseo, jueves y domingo</li>
               </ul>
-              <p className="text-sm text-muted-foreground">Total: ~220 min</p>
+              <p className="text-[13px] text-muted-foreground">Total: ~220 min</p>
             </section>
           </div>
         </div>
@@ -95,9 +95,9 @@ export default async function FitnessDashboardPage() {
 
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
-    <div className="rounded-xl border border-muted bg-surface p-3">
-      <p className="text-2xl font-bold tabular-nums">{value}</p>
-      <p className="text-xs text-muted-foreground">{label}</p>
+    <div className={ROW}>
+      <dt>{label}</dt>
+      <dd className="font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }

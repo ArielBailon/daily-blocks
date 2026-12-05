@@ -4,11 +4,15 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { DeloadState } from "@/lib/fitness/deload-state";
 import { formatDateShort } from "@/lib/fitness/format";
+import {
+  PRIMARY_BUTTON,
+  SECONDARY_BUTTON,
+  SECTION,
+  SECTION_LABEL,
+} from "@/components/layout/sections";
 
-const PRIMARY =
-  "min-h-11 rounded-lg bg-accent px-5 font-semibold text-accent-foreground transition-colors enabled:hover:bg-accent/85 disabled:opacity-50";
-const SECONDARY =
-  "min-h-11 rounded-lg border border-muted px-5 transition-colors hover:border-accent disabled:opacity-50";
+const PRIMARY = PRIMARY_BUTTON;
+const SECONDARY = SECONDARY_BUTTON;
 
 // Deload week (34d): the detector's suggestion, or the scheduled/running week.
 export function DeloadCard({ state }: { state: DeloadState }) {
@@ -39,8 +43,8 @@ export function DeloadCard({ state }: { state: DeloadState }) {
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-status-yellow bg-surface p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Descarga</h2>
+    <section className={`${SECTION} border-y border-muted py-3`}>
+      <h2 className={SECTION_LABEL}>Descarga</h2>
 
       {state.kind === "suggest" ? (
         <>
@@ -75,7 +79,7 @@ export function DeloadCard({ state }: { state: DeloadState }) {
                 type="button"
                 disabled={busy}
                 onClick={() => call(`/api/fitness/deload/${state.id}`, "DELETE", "No se pudo cancelar la descarga")}
-                className="min-h-11 rounded-lg bg-status-red px-5 font-semibold text-accent-foreground disabled:opacity-50"
+                className="min-h-11 rounded-md bg-status-red px-4 text-sm font-semibold text-accent-foreground disabled:opacity-50"
               >
                 Sí, cancelar
               </button>

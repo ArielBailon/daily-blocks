@@ -312,11 +312,14 @@
     - [x] 38d. Historial, Winter Arc y Plantillas - mismas reglas: líneas
           finas en lugar de tarjetas; los estados del reto como intensidades
           del acento.
-    - [ ] 38e. Fitness - resumen, rutina, entreno activo, historial, detalle
-          de sesión y progreso con filas de 44 px, tabla de series táctil y
-          timer de descanso.
+    - [x] 38e. Vistas de Fitness - control segmentado arriba (Resumen,
+          Rutina, Historial, Progreso) y Resumen, Historial, detalle de sesión
+          y Progreso con filas de 44 px y líneas finas.
     - [ ] 38f. Login y Ajustes - pantalla de entrada mínima y Ajustes en
           secciones de filas.
+    - [ ] 38g. Entreno - Rutina (lista de días) y entreno activo con filas de
+          44 px, tabla de series táctil y timer de descanso flotante. Se
+          construye antes que 38f (`/feature 38g`).
 - [ ] 39. Descanso visible en segundo plano - saber cuánto falta sin abrir la
       app: cuando la app pasa a segundo plano (`visibilitychange` a hidden)
       con un timer de descanso activo, se muestra una notificación silenciosa

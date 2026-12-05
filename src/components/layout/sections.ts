@@ -5,3 +5,12 @@ export const SECTION_LABEL = "text-[13px] font-bold text-muted-foreground";
 export const ROW_LIST = "border-y border-muted";
 export const ROW =
   "flex min-h-11 items-center justify-between gap-3 border-b border-muted py-2 text-[15px] last:border-b-0";
+
+// DESIGN Buttons and Inputs (38e): primary 48 px accent, secondary 44 px with
+// a 1 px line, fields 48 px on the background with a 1 px line.
+export const PRIMARY_BUTTON =
+  "min-h-12 rounded-md bg-accent px-5 text-[15px] font-bold text-accent-foreground transition-colors enabled:hover:bg-accent/85 disabled:opacity-50";
+export const SECONDARY_BUTTON =
+  "min-h-11 rounded-md border border-muted px-4 text-sm font-semibold transition-colors enabled:hover:border-accent disabled:opacity-50";
+export const FIELD =
+  "min-h-12 w-full rounded-md border border-muted bg-background px-3 text-base tabular-nums outline-none focus:border-accent";

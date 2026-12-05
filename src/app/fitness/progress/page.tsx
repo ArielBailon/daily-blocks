@@ -8,12 +8,13 @@ import { loadExerciseProgress, loadWeekVolume } from "@/lib/fitness/progress";
 import { plannedVolume } from "@/lib/fitness/volume";
 import { addDays, localDateKey, weekStart } from "@/lib/fitness/week";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
+import { SECTION, SECTION_LABEL } from "@/components/layout/sections";
 
 export const dynamic = "force-dynamic";
 
 const SPARKLINE_SESSIONS = 12;
 const NAV_BUTTON =
-  "flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-muted px-3 transition-colors";
+  "flex min-h-11 min-w-11 items-center justify-center rounded-md border border-muted px-3 transition-colors";
 
 export default async function ProgressPage({
   searchParams,
@@ -45,13 +46,11 @@ export default async function ProgressPage({
   return (
     <main className="flex flex-1 flex-col px-4 py-8 sm:px-6">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-        <ScreenHeader title="Progress" />
+        <ScreenHeader title="Progreso" />
 
-        <section className="flex flex-col gap-4 rounded-xl border border-muted bg-surface p-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              Series por semana
-            </h2>
+        <section className={`${SECTION} gap-3`}>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className={SECTION_LABEL}>Series por semana</h2>
             <nav aria-label="Semana" className="flex items-center justify-between gap-2 sm:justify-end">
               <Link
                 href={`/fitness/progress?semana=${addDays(week, -7)}`}
@@ -85,17 +84,15 @@ export default async function ProgressPage({
           <VolumeChart done={done} planned={planned} />
         </section>
 
-        <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Ejercicios
-          </h2>
+        <section className={SECTION}>
+          <h2 className={SECTION_LABEL}>Ejercicios</h2>
           {sorted.length === 0 ? (
             <p className="text-muted-foreground">
               Aún no hay ejercicios registrados. Termina una sesión para ver tu
               progreso aquí.
             </p>
           ) : (
-            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <ul className="border-y border-muted">
               {sorted.map((exercise) => {
                 const recent = exercise.sessions.slice(-SPARKLINE_SESSIONS);
                 // Bodyweight exercises never have a max weight, so chart reps instead.
@@ -103,10 +100,10 @@ export default async function ProgressPage({
                 return (
                   <li
                     key={exercise.exerciseId}
-                    className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4"
+                    className="flex flex-col gap-2 border-b border-muted py-3 last:border-b-0"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-semibold leading-snug">
+                      <h3 className="text-[15px] font-semibold leading-snug">
                         {exercise.name}
                       </h3>
                       <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
