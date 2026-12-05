@@ -56,3 +56,17 @@ export function findCurrentAndNext<T extends { startTime: string }>(
   const next = blocks.find((b) => toMinutes(b.startTime) > minutes);
   return { current: null, next: next ?? null };
 }
+
+// Start-at-Now rule (38c): how many leading blocks fold away on today's list
+// so the first visible row is the block just before the current one. With no
+// current block it anchors on the next one; after the last block only the last
+// stays. Blocks must be ordered by start time.
+export function foldCount<T extends { startTime: string }>(
+  blocks: T[],
+  minutes: number
+): number {
+  const { current, next } = findCurrentAndNext(blocks, minutes);
+  const anchor = current ?? next;
+  const index = anchor ? blocks.indexOf(anchor) : blocks.length;
+  return Math.max(0, index - 1);
+}

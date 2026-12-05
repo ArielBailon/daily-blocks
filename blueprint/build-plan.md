@@ -305,7 +305,7 @@
     - [x] 38b. Estructura - barra inferior fija de cinco pestañas (Hoy,
           Historial, Winter Arc, Fitness, Más; Más agrupa Plantillas y
           Ajustes) y cabeceras de una línea con título y estado.
-    - [ ] 38c. Hoy - lista densa de filas de 44 px con hora, actividad,
+    - [x] 38c. Hoy - lista densa de filas de 44 px con hora, actividad,
           etiqueta y check a la derecha; los bloques ya hechos se agrupan en
           una fila "N bloques hechos · Mostrar" y la vista abre en el bloque
           actual.

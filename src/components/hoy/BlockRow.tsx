@@ -24,6 +24,8 @@ export function BlockRow({
   initialTag,
   canComplete,
   canFocus,
+  isNow = false,
+  hidden = false,
 }: {
   dateKey: string;
   id: number;
@@ -33,6 +35,10 @@ export function BlockRow({
   initialTag: BlockTag | null;
   canComplete: boolean;
   canFocus: boolean;
+  // Today's current block gets the "now" tint (38c).
+  isNow?: boolean;
+  // Folded rows stay mounted so pending saves and focus marks keep working.
+  hidden?: boolean;
 }) {
   const [activity, setActivity] = useState(initialActivity);
   const [completed, setCompleted] = useState(initialCompleted);
@@ -169,40 +175,20 @@ export function BlockRow({
 
   return (
     <li
-      className={`border-b border-muted last:border-b-0 ${
-        isOnTheHour(startTime) ? "bg-foreground/[0.025]" : ""
-      }`}
+      hidden={hidden}
+      className={`border-b border-muted last:border-b-0 ${isNow ? "bg-accent/16" : ""}`}
     >
-      <div className="flex focus-within:ring-1 focus-within:ring-inset focus-within:ring-accent/40">
-        <div className="flex w-20 shrink-0 flex-col items-end justify-center border-r border-muted px-3 py-2">
-          <span
-            className={`text-sm tabular-nums ${
-              isOnTheHour(startTime)
-                ? "font-semibold text-foreground"
-                : "text-muted-foreground"
-            }`}
-          >
-            {startTime}
-          </span>
-          <select
-            value={tag ?? ""}
-            aria-label={`Etiqueta ${startTime}`}
-            onChange={(e) => handleTagChange(e.target.value)}
-            className={`w-full cursor-pointer appearance-none truncate bg-transparent text-right text-xs [text-align-last:right] outline-none ${
-              tag ? "text-accent" : "text-foreground/40"
-            }`}
-          >
-            {/* The native picker takes its colors from the options, not the transparent select. */}
-            <option value="" className={OPTION_CLASS}>
-              —
-            </option>
-            {BLOCK_TAGS.map((t) => (
-              <option key={t} value={t} className={OPTION_CLASS}>
-                {BLOCK_TAG_LABELS[t]}
-              </option>
-            ))}
-          </select>
-        </div>
+      {/* Dense 44 px row (38c): time | activity | tag | focus | check. */}
+      <div className="flex h-11 items-center focus-within:ring-1 focus-within:ring-inset focus-within:ring-accent/40">
+        <span
+          className={`w-[50px] shrink-0 pl-1 text-[13px] tabular-nums ${
+            isOnTheHour(startTime)
+              ? "font-semibold text-foreground"
+              : "text-muted-foreground"
+          }`}
+        >
+          {startTime}
+        </span>
         <input
           type="text"
           maxLength={200}
@@ -210,10 +196,28 @@ export function BlockRow({
           aria-label={`Actividad ${startTime}`}
           onChange={(e) => handleActivityChange(e.target.value)}
           onBlur={handleActivityBlur}
-          className={`min-h-12 min-w-0 flex-1 bg-transparent px-3 py-3 outline-none ${
+          className={`h-11 min-w-0 flex-1 overflow-hidden text-ellipsis bg-transparent px-2 text-[15px] outline-none ${
             completed ? "text-muted-foreground line-through" : ""
           }`}
         />
+        <select
+          value={tag ?? ""}
+          aria-label={`Etiqueta ${startTime}`}
+          onChange={(e) => handleTagChange(e.target.value)}
+          className={`h-11 max-w-24 shrink-0 cursor-pointer appearance-none truncate bg-transparent px-1 text-right text-[11px] font-bold [text-align-last:right] outline-none ${
+            tag ? "text-accent" : "text-muted-foreground"
+          }`}
+        >
+          {/* The native picker takes its colors from the options, not the transparent select. */}
+          <option value="" className={OPTION_CLASS}>
+            —
+          </option>
+          {BLOCK_TAGS.map((t) => (
+            <option key={t} value={t} className={OPTION_CLASS}>
+              {BLOCK_TAG_LABELS[t]}
+            </option>
+          ))}
+        </select>
         {canFocus && (
           <button
             type="button"
@@ -223,7 +227,7 @@ export function BlockRow({
             }
             disabled={!loaded || session !== null || busy}
             onClick={() => setPickerOpen(true)}
-            className="flex h-12 w-12 shrink-0 items-center justify-center text-accent transition-colors enabled:hover:text-foreground disabled:opacity-30"
+            className="flex h-11 w-11 shrink-0 items-center justify-center text-accent transition-colors enabled:hover:text-foreground disabled:opacity-30"
           >
             {/* An SVG, because the ▶ character renders as a colored emoji on some systems. */}
             <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 fill-current">
@@ -232,25 +236,38 @@ export function BlockRow({
           </button>
         )}
         <label
-          className={`flex h-12 w-12 shrink-0 items-center justify-center ${
+          className={`relative flex h-11 w-11 shrink-0 items-center justify-center ${
             canComplete ? "cursor-pointer" : "cursor-not-allowed"
           }`}
         >
+          {/* A real checkbox drawn as a 22 px box; the glyph is a sibling SVG. */}
           <input
             type="checkbox"
             checked={completed}
             aria-label={`Completado ${startTime}`}
             disabled={!canComplete}
             onChange={(e) => handleCompletedChange(e.target.checked)}
-            className="h-4 w-4 cursor-pointer accent-accent disabled:cursor-not-allowed disabled:opacity-40"
+            className="peer h-[22px] w-[22px] cursor-pointer appearance-none rounded border-2 border-muted-foreground checked:border-accent checked:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40"
           />
+          <svg
+            aria-hidden
+            viewBox="0 0 24 24"
+            className="pointer-events-none absolute hidden h-4 w-4 text-accent-foreground peer-checked:block peer-disabled:opacity-40"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
         </label>
       </div>
       {pickerOpen && (
         <PresetPicker blockId={id} onClose={() => setPickerOpen(false)} />
       )}
       {error && (
-        <p role="alert" className="px-3 pb-2 pl-23 text-xs text-accent">
+        <p role="alert" className="px-3 pb-2 pl-[54px] text-xs text-accent">
           {error}
         </p>
       )}

@@ -1,8 +1,9 @@
 import { closePastPlans, getDayPlan } from "@/lib/daily-plan";
 import { redirect } from "next/navigation";
-import { parseDateKey, resolveToday, toDateKey } from "@/lib/date";
-import { GenerateDayForm } from "@/components/hoy/GenerateDayForm";
-import { BlockRow } from "@/components/hoy/BlockRow";
+import { localMinutesOfDay, parseDateKey, resolveToday, toDateKey } from "@/lib/date";
+import { foldCount } from "@/lib/blocks";
+import { BlockList } from "@/components/hoy/BlockList";
+import { PlanPanel } from "@/components/hoy/PlanPanel";
 import { DEFAULT_END, DEFAULT_START } from "@/lib/default-blocks";
 import { listPresets } from "@/lib/presets";
 import { FocusProvider } from "@/components/focus/FocusProvider";
@@ -10,7 +11,6 @@ import { FocusBar } from "@/components/focus/FocusBar";
 import { PcTimePanel } from "@/components/activitywatch/PcTimePanel";
 import { DistractionAlert } from "@/components/activitywatch/DistractionAlert";
 import { formatDateLong } from "@/lib/fitness/format";
-import { ScreenHeader } from "@/components/layout/ScreenHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +37,9 @@ export default async function HoyPage({
   const blocks = plan?.blocks ?? [];
   const dateKey = toDateKey(date);
   const isFuture = date.getTime() > today.getTime();
+  // Start-at-Now (38c): fold earlier blocks on today's list only, computed once.
+  const nowMinutes = localMinutesOfDay();
+  const folded = isFuture ? 0 : foldCount(blocks, nowMinutes);
   const doneCount = blocks.filter((b) => b.completed).length;
   const longDate = formatDateLong(dateKey);
   const title = isFuture ? longDate : "Hoy";
@@ -56,49 +59,49 @@ export default async function HoyPage({
     >
     <main className="flex flex-1 flex-col px-4 py-10 sm:px-6">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-        <ScreenHeader title={title} status={status} />
+        <PlanPanel
+          key={dateKey}
+          title={title}
+          status={status}
+          form={{
+            dateKey,
+            todayKey: toDateKey(today),
+            hasBlocks: blocks.length > 0,
+            initialStart: plan?.startTime ?? DEFAULT_START,
+            initialEnd: plan?.endTime ?? DEFAULT_END,
+            presets: presets.map(({ id, name, isDefault }) => ({ id, name, isDefault })),
+          }}
+        />
 
         <DistractionAlert dateKey={dateKey} />
-
-        <GenerateDayForm
-          key={dateKey}
-          dateKey={dateKey}
-          todayKey={toDateKey(today)}
-          hasBlocks={blocks.length > 0}
-          initialStart={plan?.startTime ?? DEFAULT_START}
-          initialEnd={plan?.endTime ?? DEFAULT_END}
-          presets={presets.map(({ id, name, isDefault }) => ({ id, name, isDefault }))}
-        />
 
         <div className="flex flex-col gap-6 md:flex-row-reverse md:items-start">
           <div className="flex flex-col gap-6 md:w-72 md:shrink-0 md:empty:hidden">
             <PcTimePanel dateKey={dateKey} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="overflow-hidden rounded-xl border border-muted bg-surface">
-              {blocks.length === 0 ? (
-                <p className="px-4 py-6 text-sm text-muted-foreground">
-                  Todavía no generaste este día. Elige el horario y pulsa Generar
-                  día.
-                </p>
-              ) : (
-                <ol>
-                  {blocks.map((block) => (
-                    <BlockRow
-                      key={block.id}
-                      dateKey={dateKey}
-                      id={block.id}
-                      startTime={block.startTime}
-                      initialActivity={block.activity}
-                      initialCompleted={block.completed}
-                      initialTag={block.tag}
-                      canComplete={!isFuture}
-                      canFocus={!isFuture}
-                    />
-                  ))}
-                </ol>
-              )}
-            </div>
+            {blocks.length === 0 ? (
+              <p className="py-6 text-sm text-muted-foreground">
+                Todavía no generaste este día. Elige el horario y pulsa Generar
+                día.
+              </p>
+            ) : (
+              <BlockList
+                dateKey={dateKey}
+                blocks={blocks.map(({ id, startTime, activity, completed, tag }) => ({
+                  id,
+                  startTime,
+                  activity,
+                  completed,
+                  tag,
+                }))}
+                folded={folded}
+                isToday={!isFuture}
+                initialMinutes={nowMinutes}
+                canComplete={!isFuture}
+                canFocus={!isFuture}
+              />
+            )}
           </div>
         </div>
 

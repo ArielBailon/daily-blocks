@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildBlockTimes,
   findCurrentAndNext,
+  foldCount,
   isValidRange,
 } from "@/lib/blocks";
 
@@ -77,5 +78,40 @@ describe("findCurrentAndNext", () => {
       current: null,
       next: null,
     });
+  });
+});
+
+describe("foldCount", () => {
+  const day = ["07:00", "07:30", "08:00", "08:30", "09:00", "09:30", "10:00"].map(
+    (startTime) => ({ startTime })
+  );
+  const at = (h: number, m: number) => h * 60 + m;
+
+  it("keeps the block before the current one visible", () => {
+    expect(foldCount(day, at(9, 40))).toBe(4); // 09:30 current, 09:00 first visible
+  });
+
+  it("treats a block boundary as the start of the later block", () => {
+    expect(foldCount(day, at(9, 30))).toBe(4);
+    expect(foldCount(day, at(9, 29))).toBe(3);
+  });
+
+  it("anchors on the next block inside a gap", () => {
+    const gappy = ["07:00", "07:30", "10:00", "10:30"].map((startTime) => ({ startTime }));
+    expect(foldCount(gappy, at(9, 0))).toBe(1); // next is 10:00, 07:30 stays
+  });
+
+  it("folds nothing before the day starts or in its first two blocks", () => {
+    expect(foldCount(day, at(6, 0))).toBe(0);
+    expect(foldCount(day, at(7, 10))).toBe(0);
+    expect(foldCount(day, at(7, 45))).toBe(0);
+  });
+
+  it("keeps only the last block once the day is over", () => {
+    expect(foldCount(day, at(22, 0))).toBe(day.length - 1);
+  });
+
+  it("folds nothing on an empty list", () => {
+    expect(foldCount([], at(9, 0))).toBe(0);
   });
 });
