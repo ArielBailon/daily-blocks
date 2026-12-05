@@ -19,17 +19,18 @@ import type { Suggestion } from "@/lib/fitness/progression";
 import { STATUS_CHIP } from "@/lib/fitness/status-chip";
 import type { PreviousSet } from "@/lib/fitness/sessions";
 import { NOTES_MAX } from "@/lib/validation/fitness";
+import { CheckMark } from "@/components/layout/CheckMark";
+import { SECONDARY_BUTTON } from "@/components/layout/sections";
 
 const GRID = "grid grid-cols-[1.75rem_1fr_4.5rem_4rem_2.75rem] items-center gap-2";
+// Set-table fields (38g): 44 px, centered, 4 px corners (DESIGN Inputs).
 const INPUT_CLASS =
-  "h-11 w-full rounded-lg border border-muted bg-background px-2 text-center tabular-nums outline-none placeholder:text-foreground/30 focus:border-accent";
+  "h-11 w-full rounded border border-muted bg-background px-2 text-center text-base tabular-nums outline-none placeholder:text-foreground/30 focus:border-accent";
 const STEP_INPUT_CLASS =
-  "h-12 min-w-0 flex-1 rounded-lg border border-muted bg-background px-1 text-center text-lg tabular-nums outline-none placeholder:text-foreground/30 focus:border-accent";
+  "h-12 min-w-0 flex-1 rounded border border-muted bg-background px-1 text-center text-lg tabular-nums outline-none placeholder:text-foreground/30 focus:border-accent";
 // Steppers: at least 48 × 48 px touch targets.
 const STEP_BUTTON =
-  "flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-muted text-xl font-semibold transition-colors hover:border-accent active:bg-accent/20";
-const SECONDARY_BUTTON =
-  "min-h-11 rounded-lg border border-muted px-4 text-sm transition-colors hover:border-accent";
+  "flex h-12 w-12 shrink-0 items-center justify-center rounded border border-muted text-xl font-semibold transition-colors hover:border-accent active:bg-accent/20";
 const LINK_BUTTON =
   "min-h-11 px-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground";
 
@@ -127,13 +128,9 @@ function CheckButton({
       aria-checked={checked}
       aria-label={label}
       onClick={onClick}
-      className={`flex h-11 w-11 items-center justify-center rounded-lg border text-lg ${
-        checked
-          ? "border-status-green bg-status-green text-accent-foreground"
-          : "border-muted text-foreground/30"
-      }`}
+      className="flex h-11 w-11 items-center justify-center"
     >
-      ✓
+      <CheckMark checked={checked} />
     </button>
   );
 }
@@ -156,7 +153,7 @@ function FixedNotes({
     const id = inputId;
     return (
       <div className="flex flex-col gap-2">
-        <label htmlFor={id} className="text-xs uppercase tracking-wide text-muted-foreground">
+        <label htmlFor={id} className="text-[13px] font-bold text-muted-foreground">
           Notas fijas de {exerciseName}
         </label>
         <textarea
@@ -170,7 +167,7 @@ function FixedNotes({
             if (e.key === "Escape") setEditing(false);
           }}
           placeholder="Asiento, agarre, placa…"
-          className="w-full rounded-lg border border-muted bg-background px-3 py-2 text-sm outline-none focus:border-accent"
+          className="w-full rounded-md border border-muted bg-background px-3 py-2 text-base outline-none focus:border-accent"
         />
         <button type="button" onClick={() => setEditing(false)} className={`${SECONDARY_BUTTON} self-start`}>
           Listo
@@ -190,7 +187,7 @@ function FixedNotes({
   return (
     <div className="flex items-start gap-2 text-sm">
       <p className="min-w-0 flex-1 whitespace-pre-line text-muted-foreground">
-        <span className="mr-1 text-xs uppercase tracking-wide text-muted-foreground">Notas</span>
+        <span className="mr-1 text-[13px] font-bold text-muted-foreground">Notas</span>
         {text}
       </p>
       <button
@@ -254,10 +251,10 @@ export function ExerciseCard({
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
+    <section className="flex flex-col gap-3 border-t border-muted pt-4">
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="text-lg font-semibold leading-snug">{exercise.name}</h2>
+          <h2 className="text-[15px] font-semibold leading-snug">{exercise.name}</h2>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             {exercise.muscleLabel && (
               <span className="rounded-full border border-muted px-2 py-0.5 text-xs text-muted-foreground">
@@ -297,7 +294,7 @@ export function ExerciseCard({
 
       <div className="flex flex-col gap-2">
         <div
-          className={`${GRID} text-xs uppercase tracking-wide text-muted-foreground`}
+          className={`${GRID} text-[11px] font-bold text-muted-foreground`}
         >
           <span>Set</span>
           <span>Anterior</span>
@@ -353,8 +350,8 @@ export function ExerciseCard({
             <div key={i} className="flex flex-col gap-1">
               {i === current ? (
                 <div
-                  className={`flex flex-col gap-2 rounded-lg p-1 ring-1 ring-accent/40 ${
-                    set.completed ? "bg-status-green/20" : "bg-accent/5"
+                  className={`flex flex-col gap-2 rounded p-1 ring-1 ring-accent/40 ${
+                    set.completed ? "bg-accent/16" : "bg-accent/5"
                   }`}
                 >
                   <div className="grid grid-cols-[1.75rem_1fr_2.75rem] items-center gap-2">
@@ -415,8 +412,8 @@ export function ExerciseCard({
                 </div>
               ) : (
                 <div
-                  className={`${GRID} rounded-lg ${
-                    set.completed ? "bg-status-green/20" : ""
+                  className={`${GRID} rounded ${
+                    set.completed ? "bg-accent/16" : ""
                   }`}
                 >
                   {setNumber}
@@ -491,7 +488,7 @@ export function ExerciseCard({
               <button
                 type="button"
                 onClick={onRemove}
-                className="min-h-11 rounded-lg bg-status-red px-4 font-semibold text-accent-foreground"
+                className="min-h-11 rounded-md bg-status-red px-4 text-sm font-semibold text-accent-foreground"
               >
                 Quitar
               </button>

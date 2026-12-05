@@ -2,6 +2,13 @@
 
 import { useState } from "react";
 import type { Readiness } from "@/lib/fitness/modifiers";
+import {
+  PRIMARY_BUTTON,
+  ROW,
+  SECONDARY_BUTTON,
+  SECTION,
+  SECTION_LABEL,
+} from "@/components/layout/sections";
 
 type Key = keyof Readiness;
 
@@ -11,8 +18,7 @@ const ROWS: { key: Key; label: string; hint: string }[] = [
   { key: "pain", label: "Dolor", hint: "1 = nada · 5 = mucho" },
 ];
 
-const SECONDARY =
-  "min-h-11 rounded-lg border border-muted px-4 transition-colors hover:border-accent disabled:opacity-50";
+const SECONDARY = SECONDARY_BUTTON;
 
 // "Estado de hoy" (33b): optional readiness check and return mode. Each save
 // returns new suggestions; the parent applies them and reports success.
@@ -59,10 +65,8 @@ export function TodayState({
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-        Estado de hoy
-      </h2>
+    <section className={SECTION}>
+      <h2 className={SECTION_LABEL}>Estado de hoy</h2>
 
       {showForm ? (
         <div className="flex flex-col gap-3">
@@ -79,7 +83,7 @@ export function TodayState({
                     aria-pressed={choice[key] === n}
                     aria-label={`${label} ${n}`}
                     onClick={() => setChoice((c) => ({ ...c, [key]: n }))}
-                    className={`min-h-11 min-w-11 flex-1 rounded-lg border tabular-nums transition-colors ${
+                    className={`min-h-11 min-w-11 flex-1 rounded-md border tabular-nums transition-colors ${
                       choice[key] === n
                         ? "border-accent bg-accent text-accent-foreground"
                         : "border-muted hover:border-accent"
@@ -96,7 +100,7 @@ export function TodayState({
               type="button"
               disabled={!complete || busy}
               onClick={save}
-              className="min-h-11 rounded-lg bg-accent px-5 font-semibold text-accent-foreground transition-colors enabled:hover:bg-accent/85 disabled:opacity-50"
+              className={PRIMARY_BUTTON}
             >
               Guardar
             </button>
@@ -116,7 +120,7 @@ export function TodayState({
         </div>
       ) : (
         readiness && (
-          <p className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <p className={`${ROW} border-y border-muted`}>
             <span className="tabular-nums">
               Sueño {readiness.sleep} · Energía {readiness.energy} · Dolor {readiness.pain}
             </span>
@@ -127,7 +131,7 @@ export function TodayState({
         )
       )}
 
-      <p className="flex flex-wrap items-center justify-between gap-2 text-sm">
+      <p className={`${ROW} border-b border-muted`}>
         {returnSession !== null ? (
           <>
             <span className="font-semibold">Retorno {returnSession}/3</span>

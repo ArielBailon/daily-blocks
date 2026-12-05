@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { SECONDARY_BUTTON } from "@/components/layout/sections";
 
 export type SubstituteOption = { id: number; label: string };
 
@@ -47,7 +48,7 @@ export function SubstituteSheet({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 rounded-lg border border-muted px-4 text-sm transition-colors hover:border-accent"
+            className={SECONDARY_BUTTON}
           >
             Cerrar
           </button>
@@ -62,14 +63,14 @@ export function SubstituteSheet({
           {options.length === 0 ? (
             <p className="text-muted-foreground">No hay sustitutos disponibles.</p>
           ) : (
-            <ul>
+            <ul className="border-y border-muted">
               {options.map((o) => (
-                <li key={o.id}>
+                <li className="border-b border-muted last:border-b-0" key={o.id}>
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => onPick(o.id)}
-                    className="min-h-11 w-full rounded-lg px-2 py-2 text-left transition-colors hover:bg-foreground/5 disabled:opacity-50"
+                    className="min-h-11 w-full px-1 py-2 text-left text-[15px] transition-colors hover:bg-foreground/5 disabled:opacity-50"
                   >
                     {o.label}
                   </button>

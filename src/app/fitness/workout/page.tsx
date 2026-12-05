@@ -43,15 +43,16 @@ export default async function WorkoutPage() {
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
         <ScreenHeader title="Rutina" />
 
+        <div className="border-y border-muted">
         {days.map((day) => (
           <details
             key={day.id}
             open={day.dayOfWeek === todayWeekday}
-            className="group rounded-xl border border-muted bg-surface"
+            className="group border-b border-muted last:border-b-0"
           >
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-1 py-2 [&::-webkit-details-marker]:hidden">
               <span className="flex flex-col">
-                <span className="font-semibold">
+                <span className="text-[15px] font-semibold">
                   {day.label}
                   {day.dayOfWeek === todayWeekday && (
                     <span className="ml-2 text-xs font-normal text-accent">
@@ -59,7 +60,7 @@ export default async function WorkoutPage() {
                     </span>
                   )}
                 </span>
-                <span className="text-sm text-muted-foreground">
+                <span className="text-[13px] text-muted-foreground">
                   {day.subtitle}
                 </span>
               </span>
@@ -71,10 +72,13 @@ export default async function WorkoutPage() {
               </span>
             </summary>
 
-            <div className="flex flex-col gap-4 border-t border-muted p-4">
-              <ol className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 px-1 pb-4">
+              <ol className="border-y border-muted">
                 {day.exercises.map((x, i) => (
-                  <li key={x.id} className="flex gap-3">
+                  <li
+                    key={x.id}
+                    className="flex min-h-11 items-center gap-3 border-b border-muted py-2 last:border-b-0"
+                  >
                     <span className="w-5 shrink-0 text-right tabular-nums text-muted-foreground">
                       {i + 1}
                     </span>
@@ -98,6 +102,7 @@ export default async function WorkoutPage() {
             </div>
           </details>
         ))}
+        </div>
 
         <p className="text-sm text-muted-foreground">
           Compuestos a RIR 2, aislamientos a RIR 1 (la última serie puede ir a

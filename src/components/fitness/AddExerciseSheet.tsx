@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { normalizeSearch } from "@/lib/fitness/draft";
+import { FIELD, SECONDARY_BUTTON } from "@/components/layout/sections";
 import { MUSCLE_GROUPS, type MuscleKey } from "@/lib/fitness/seed-data";
 
 export type CatalogExercise = {
@@ -69,12 +70,12 @@ export function AddExerciseSheet({
             aria-label="Buscar ejercicio"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="h-11 min-w-0 flex-1 rounded-lg border border-muted bg-background px-3 outline-none focus:border-accent"
+            className={`${FIELD} h-11 min-h-11 min-w-0 flex-1`}
           />
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 rounded-lg border border-muted px-4 text-sm transition-colors hover:border-accent"
+            className={SECONDARY_BUTTON}
           >
             Cerrar
           </button>
@@ -87,17 +88,17 @@ export function AddExerciseSheet({
             <div className="flex flex-col gap-4">
               {groups.map((group) => (
                   <section key={group.key}>
-                    <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <h3 className="mb-1 text-[13px] font-bold text-muted-foreground">
                       {group.label}
                     </h3>
-                    <ul>
+                    <ul className="border-y border-muted">
                       {group.items.map((e) => (
-                        <li key={e.id}>
+                        <li className="border-b border-muted last:border-b-0" key={e.id}>
                           <button
                             type="button"
                             disabled={busy}
                             onClick={() => onPick(e.id)}
-                            className="min-h-11 w-full rounded-lg px-2 py-2 text-left transition-colors hover:bg-foreground/5 disabled:opacity-50"
+                            className="min-h-11 w-full px-1 py-2 text-left text-[15px] transition-colors hover:bg-foreground/5 disabled:opacity-50"
                           >
                             {e.name}
                           </button>

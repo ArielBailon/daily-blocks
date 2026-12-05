@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 
+// Floating rest timer (38g): the one shadowed layer in DESIGN.md, docked 12 px
+// above the tab bar and 12 px from the sides, with inverted colors.
 const BAR_CLASS =
-  "fixed inset-x-0 bottom-(--nav-h) z-40 border-t border-muted bg-surface px-4 py-3";
+  "fixed inset-x-3 bottom-[calc(var(--nav-h)+12px)] z-40 mx-auto max-w-3xl rounded-md bg-foreground px-4 py-3 text-background shadow-[0_10px_28px_rgba(0,0,0,0.28)]";
 const BUTTON =
-  "min-h-11 min-w-14 rounded-lg border border-muted px-3 text-sm font-semibold tabular-nums transition-colors hover:border-accent";
+  "min-h-11 min-w-14 rounded-md border border-background/30 px-3 text-sm font-semibold tabular-nums transition-colors hover:border-background";
 
 export function formatRest(ms: number): string {
   const total = Math.ceil(ms / 1000);
@@ -28,14 +30,14 @@ export function RestTimerBar({
   const time = formatRest(remainingMs);
   return (
     <div className={BAR_CLASS}>
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
+      <div className="flex w-full flex-col gap-2">
         <div className="flex items-center gap-2">
           <div
             role="timer"
             aria-label={`Descanso: quedan ${time}`}
             className="mr-auto flex flex-col"
           >
-            <span className="text-xs uppercase tracking-wide text-muted-foreground">Descanso</span>
+            <span className="text-[13px] font-bold opacity-70">Descanso</span>
             <span className="text-3xl font-bold tabular-nums">{time}</span>
           </div>
           <button type="button" onClick={() => onAdjust(-30)} aria-label="Quitar 30 segundos" className={BUTTON}>
@@ -47,20 +49,20 @@ export function RestTimerBar({
           <button
             type="button"
             onClick={onSkip}
-            className="min-h-11 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent/85"
+            className="min-h-11 rounded-md bg-accent px-4 text-sm font-bold text-accent-foreground transition-colors hover:bg-accent/85"
           >
             Saltar
           </button>
         </div>
         {syncError && (
-          <p role="alert" className="text-xs text-status-red">
+          <p role="alert" className="text-xs font-bold text-background">
             {syncError}
           </p>
         )}
         {pushOff && (
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-background opacity-80">
             Sin notificaciones: el aviso solo suena con la app abierta.{" "}
-            <Link href="/ajustes" className="underline underline-offset-2 hover:text-foreground">
+            <Link href="/ajustes" className="font-semibold underline underline-offset-2">
               Actívalas en Ajustes.
             </Link>
           </p>

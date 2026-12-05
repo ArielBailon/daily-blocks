@@ -24,6 +24,14 @@ import { TodayState } from "./TodayState";
 import { useRestTimer } from "./useRestTimer";
 import { useSessionAutosave } from "./useSessionAutosave";
 import { useWakeLock } from "./useWakeLock";
+import { CheckMark } from "@/components/layout/CheckMark";
+import {
+  FIELD,
+  PRIMARY_BUTTON,
+  SECONDARY_BUTTON as SHARED_SECONDARY,
+  SECTION,
+  SECTION_LABEL,
+} from "@/components/layout/sections";
 
 // Post-session walk inputs (37).
 const WALK_INPUTS: Record<WalkField, { label: string; inputMode: "decimal" | "numeric" }> = {
@@ -86,8 +94,8 @@ function useElapsed(startedAt: string): { text: string; now: number | null } {
 const formatClock = (ms: number) =>
   new Date(ms).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
 
-const SECONDARY_BUTTON =
-  "min-h-11 rounded-lg border border-muted px-5 transition-colors hover:border-accent disabled:opacity-50";
+// Shared Esencial controls (38g).
+const SECONDARY_BUTTON = SHARED_SECONDARY;
 
 export function ActiveWorkout({
   initial,
@@ -346,11 +354,11 @@ export function ActiveWorkout({
       <header className="sticky top-0 z-10 border-b border-muted bg-background/95 px-4 py-3 backdrop-blur sm:px-6">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate text-xs text-muted-foreground first-letter:uppercase">
+            <p className="truncate text-[13px] text-muted-foreground first-letter:uppercase">
               {formatDateLong(initial.date)}
             </p>
             <div className="flex min-w-0 items-center gap-2">
-              <h1 className="truncate text-xl font-bold">{initial.name}</h1>
+              <h1 className="truncate text-[19px] leading-tight font-semibold">{initial.name}</h1>
               {initial.deload && (
                 <span className="shrink-0 rounded-full border border-status-yellow px-2 py-0.5 text-xs font-semibold text-status-yellow">
                   Descarga
@@ -364,13 +372,13 @@ export function ActiveWorkout({
             </div>
           </div>
           <div className="shrink-0 text-right">
-            <p className="text-xl font-semibold tabular-nums">{elapsed}</p>
-            <p className="text-xs tabular-nums text-muted-foreground">
+            <p className="text-[19px] font-semibold tabular-nums">{elapsed}</p>
+            <p className="text-[13px] tabular-nums text-muted-foreground">
               {doneSets}/{allSets.length} series
             </p>
             {finishEstimate && (
               <p
-                className={`text-xs tabular-nums ${finishEstimate.warn ? "font-semibold text-status-yellow" : "text-muted-foreground"}`}
+                className={`text-[13px] tabular-nums ${finishEstimate.warn ? "font-semibold text-status-yellow" : "text-muted-foreground"}`}
               >
                 Salida ~{formatClock(finishEstimate.endMs)}
                 {finishEstimate.warn && ` · ${finishEstimate.totalMin} min`}
@@ -428,7 +436,7 @@ export function ActiveWorkout({
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
-            className="min-h-12 rounded-xl border border-dashed border-muted px-4 transition-colors hover:border-accent"
+            className={SECONDARY_BUTTON}
           >
             + Añadir ejercicio
           </button>
@@ -440,32 +448,21 @@ export function ActiveWorkout({
             onChange={changeCooldown}
           />
 
-          <section className="rounded-xl border border-muted bg-surface p-4">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              Cardio post-sesión
-            </h2>
+          <section className={SECTION}>
+            <h2 className={SECTION_LABEL}>Cardio post-sesión</h2>
             <button
               type="button"
               role="checkbox"
               aria-checked={cardioDone}
               onClick={() => changeCardio(!cardioDone)}
-              className="flex min-h-11 w-full items-center gap-3 py-1 text-left"
+              className="flex min-h-11 w-full items-center gap-3 border-y border-muted px-1 py-1 text-left text-[15px]"
             >
-              <span
-                aria-hidden="true"
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
-                  cardioDone
-                    ? "border-status-green bg-status-green text-accent-foreground"
-                    : "border-muted"
-                }`}
-              >
-                {cardioDone && "✓"}
-              </span>
+              <CheckMark checked={cardioDone} />
               <span className={cardioDone ? "text-muted-foreground line-through" : ""}>
                 Caminata inclinada en zona 2
               </span>
             </button>
-            <div className="mt-3 grid grid-cols-2 gap-3">
+            <div className="mt-1 grid grid-cols-2 gap-3">
               {WALK_FIELD_KEYS.map((field) => {
                 const id = `walk-${field}`;
                 const error = walkErrors[field];
@@ -473,7 +470,7 @@ export function ActiveWorkout({
                   <div key={field} className="flex flex-col gap-1">
                     <label
                       htmlFor={id}
-                      className="text-xs uppercase tracking-wide text-muted-foreground"
+                      className="text-[13px] font-bold text-muted-foreground"
                     >
                       {WALK_INPUTS[field].label}
                     </label>
@@ -486,9 +483,7 @@ export function ActiveWorkout({
                       onChange={(e) => changeWalk(field, e.target.value)}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={error ? `${id}-error` : undefined}
-                      className={`min-h-11 w-full rounded-lg border bg-background px-3 py-2 tabular-nums outline-none focus:border-accent ${
-                        error ? "border-status-red" : "border-muted"
-                      }`}
+                      className={`${FIELD} ${error ? "border-status-red" : ""}`}
                     />
                     {error && (
                       <p id={`${id}-error`} role="alert" className="text-xs text-status-red">
@@ -501,7 +496,7 @@ export function ActiveWorkout({
             </div>
           </section>
 
-          <section className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
+          <section className={`${SECTION} border-t border-muted pt-4`}>
             {actionError && (
               <p role="alert" className="text-sm text-status-red">
                 {actionError}
@@ -515,7 +510,7 @@ export function ActiveWorkout({
                     type="button"
                     disabled={working}
                     onClick={discard}
-                    className="min-h-11 rounded-lg bg-status-red px-5 font-semibold text-accent-foreground disabled:opacity-50"
+                    className="min-h-11 rounded-md bg-status-red px-4 text-sm font-semibold text-accent-foreground disabled:opacity-50"
                   >
                     Sí, descartar
                   </button>
@@ -540,7 +535,7 @@ export function ActiveWorkout({
                       type="button"
                       disabled={working}
                       onClick={() => finish(n)}
-                      className="min-h-11 rounded-lg border border-muted tabular-nums transition-colors hover:border-accent disabled:opacity-50"
+                      className="min-h-11 rounded-md border border-muted tabular-nums transition-colors hover:border-accent disabled:opacity-50"
                     >
                       {n}
                     </button>
@@ -571,7 +566,7 @@ export function ActiveWorkout({
                   type="button"
                   disabled={working}
                   onClick={() => finish()}
-                  className="min-h-12 flex-1 rounded-lg bg-accent px-5 font-semibold text-accent-foreground transition-colors enabled:hover:bg-accent/85 disabled:opacity-50"
+                  className={`${PRIMARY_BUTTON} flex-1`}
                 >
                   Terminar sesión
                 </button>

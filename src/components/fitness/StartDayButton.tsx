@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { PRIMARY_BUTTON } from "@/components/layout/sections";
 
 export function StartDayButton({
   routineDayKey,
@@ -43,7 +44,7 @@ export function StartDayButton({
         type="button"
         disabled={starting}
         onClick={start}
-        className="min-h-12 rounded-lg bg-accent px-5 font-semibold text-accent-foreground transition-colors enabled:hover:bg-accent/85 disabled:opacity-50"
+        className={`${PRIMARY_BUTTON} min-h-14`}
       >
         {starting ? "Creando sesión…" : `Empezar ${label}`}
       </button>

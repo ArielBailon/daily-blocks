@@ -317,7 +317,7 @@
           y Progreso con filas de 44 px y líneas finas.
     - [ ] 38f. Login y Ajustes - pantalla de entrada mínima y Ajustes en
           secciones de filas.
-    - [ ] 38g. Entreno - Rutina (lista de días) y entreno activo con filas de
+    - [x] 38g. Entreno - Rutina (lista de días) y entreno activo con filas de
           44 px, tabla de series táctil y timer de descanso flotante. Se
           construye antes que 38f (`/feature 38g`).
 - [ ] 39. Descanso visible en segundo plano - saber cuánto falta sin abrir la

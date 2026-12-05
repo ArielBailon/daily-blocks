@@ -1,5 +1,8 @@
 "use client";
 
+import { CheckMark } from "@/components/layout/CheckMark";
+import { ROW_LIST, SECTION, SECTION_LABEL } from "@/components/layout/sections";
+
 export function Checklist({
   title,
   items,
@@ -22,37 +25,26 @@ export function Checklist({
   }
 
   return (
-    <section className="flex flex-col gap-2 rounded-xl border border-muted bg-surface p-4">
+    <section className={SECTION}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-          {title}
-        </h2>
-        <span className="text-sm tabular-nums text-muted-foreground">
+        <h2 className={SECTION_LABEL}>{title}</h2>
+        <span className="text-[13px] tabular-nums text-muted-foreground">
           {checked.length}/{items.length}
         </span>
       </div>
-      <ul className="flex flex-col">
+      <ul className={ROW_LIST}>
         {items.map((text, i) => {
           const done = checked.includes(i);
           return (
-            <li key={i}>
+            <li key={i} className="border-b border-muted last:border-b-0">
               <button
                 type="button"
                 role="checkbox"
                 aria-checked={done}
                 onClick={() => toggle(i)}
-                className="flex min-h-11 w-full items-center gap-3 py-1 text-left"
+                className="flex min-h-11 w-full items-center gap-3 px-1 py-1 text-left text-[15px]"
               >
-                <span
-                  aria-hidden="true"
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
-                    done
-                      ? "border-status-green bg-status-green text-accent-foreground"
-                      : "border-muted"
-                  }`}
-                >
-                  {done && "✓"}
-                </span>
+                <CheckMark checked={done} />
                 <span className={done ? "text-muted-foreground line-through" : ""}>
                   {text}
                 </span>
