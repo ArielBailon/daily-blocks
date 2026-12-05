@@ -1,10 +1,8 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { FIELD, PRIMARY_BUTTON, SECTION_LABEL } from "@/components/layout/sections";
 
-const FIELD_CLASS =
-  "min-h-11 w-full rounded-lg border border-muted bg-background px-3 py-2 outline-none focus:border-accent";
-const LABEL_CLASS = "text-xs uppercase tracking-wide text-muted-foreground";
 
 type ErrorBody = { error?: string };
 
@@ -40,9 +38,9 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
+    <form onSubmit={submit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <label htmlFor="password" className={LABEL_CLASS}>
+        <label htmlFor="password" className={SECTION_LABEL}>
           Contraseña
         </label>
         <input
@@ -59,7 +57,7 @@ export function LoginForm({ next }: { next: string }) {
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "login-error" : undefined}
-          className={FIELD_CLASS}
+          className={FIELD}
         />
       </div>
       {error && (
@@ -70,7 +68,7 @@ export function LoginForm({ next }: { next: string }) {
       <button
         type="submit"
         disabled={pending || password.length === 0}
-        className="min-h-11 rounded-lg bg-accent px-5 font-semibold text-accent-foreground transition-colors enabled:hover:bg-accent/85 disabled:opacity-50"
+        className={`${PRIMARY_BUTTON} w-full`}
       >
         {pending ? "Entrando" : "Entrar"}
       </button>

@@ -289,7 +289,7 @@
       sesión se precargan con los valores de la última caminata hecha. Se
       guardan solos con el auto-guardado (migración aditiva: columnas nullable
       en WorkoutSession), se ven en el detalle de History y salen en la API v1.
-- [ ] 38. Rediseño Esencial (opción A) - la app más rápida de leer y marcar:
+- [x] 38. Rediseño Esencial (opción A) - la app más rápida de leer y marcar:
       sin tarjetas, sombras ni adornos; filas de 44 px, líneas finas, números
       tabulares y fuente del sistema. Referencia: `DESIGN.md` (mundo A) y el
       lienzo de direcciones. Un paso revisado por sub-feature.
@@ -315,7 +315,7 @@
     - [x] 38e. Vistas de Fitness - control segmentado arriba (Resumen,
           Rutina, Historial, Progreso) y Resumen, Historial, detalle de sesión
           y Progreso con filas de 44 px y líneas finas.
-    - [ ] 38f. Login y Ajustes - pantalla de entrada mínima y Ajustes en
+    - [x] 38f. Login y Ajustes - pantalla de entrada mínima y Ajustes en
           secciones de filas.
     - [x] 38g. Entreno - Rutina (lista de días) y entreno activo con filas de
           44 px, tabla de series táctil y timer de descanso flotante. Se

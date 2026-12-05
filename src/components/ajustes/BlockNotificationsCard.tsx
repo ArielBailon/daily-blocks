@@ -1,14 +1,14 @@
 "use client";
 
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { FIELD, ROW, ROW_LIST, SECTION, SECTION_LABEL } from "@/components/layout/sections";
 import { BLOCK_TAGS, BLOCK_TAG_LABELS, type BlockTag } from "@/lib/block-tags";
 import type { NotificationSettingsValues } from "@/lib/notifications/block-pushes";
 import { notificationSettingsFields } from "@/lib/validation/push";
 
 type Field = keyof NotificationSettingsValues;
 const SAVE_DELAY_MS = 600;
-const FIELD_CLASS =
-  "min-h-11 rounded-lg border border-muted bg-background px-3 py-2 outline-none focus:border-accent aria-[invalid=true]:border-status-red";
+const FIELD_CLASS = `${FIELD} aria-[invalid=true]:border-status-red`;
 
 // IANA zones of this browser, read once (a stable reference for useSyncExternalStore).
 let zoneCache: string[] | null = null;
@@ -82,15 +82,15 @@ export function BlockNotificationsCard({ initial }: { initial: NotificationSetti
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-muted bg-surface p-4">
-      <h2 className="text-xl font-semibold">Avisos de bloques</h2>
+    <section className={`${SECTION} gap-4`}>
+      <h2 className={SECTION_LABEL}>Avisos de bloques</h2>
       <p className="text-sm text-muted-foreground">
         Un aviso cuando cambia la actividad entre bloques. Necesitas activar las notificaciones arriba.
       </p>
 
       <div className="flex flex-col gap-1">
-        <div className="flex items-center justify-between gap-3">
-          <label htmlFor="bn-lead">Antelación (min)</label>
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          <label htmlFor="bn-lead" className="text-[15px]">Antelación (min)</label>
           <input
             id="bn-lead"
             type="text"
@@ -100,7 +100,7 @@ export function BlockNotificationsCard({ initial }: { initial: NotificationSetti
             onChange={(e) => changeLead(e.target.value)}
             aria-invalid={errors.blockLeadMin ? true : undefined}
             aria-describedby={errors.blockLeadMin ? "bn-lead-error" : "bn-lead-hint"}
-            className={`${FIELD_CLASS} w-24 tabular-nums`}
+            className={FIELD_CLASS.replace("w-full", "w-24")}
           />
         </div>
         {errors.blockLeadMin ? (
@@ -115,9 +115,10 @@ export function BlockNotificationsCard({ initial }: { initial: NotificationSetti
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs uppercase tracking-wide text-muted-foreground">Silenciar etiquetas</legend>
+        <legend className={`${SECTION_LABEL} mb-2`}>Silenciar etiquetas</legend>
+        <div className={ROW_LIST}>
         {BLOCK_TAGS.map((tag) => (
-          <label key={tag} className="flex min-h-11 items-center gap-3">
+          <label key={tag} className={`${ROW} cursor-pointer justify-start`}>
             <input
               type="checkbox"
               checked={muted.includes(tag)}
@@ -127,6 +128,7 @@ export function BlockNotificationsCard({ initial }: { initial: NotificationSetti
             {BLOCK_TAG_LABELS[tag]}
           </label>
         ))}
+        </div>
         {errors.mutedTags && (
           <p role="alert" className="text-sm text-status-red">
             {errors.mutedTags}
@@ -135,7 +137,7 @@ export function BlockNotificationsCard({ initial }: { initial: NotificationSetti
       </fieldset>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="bn-zone">Zona horaria de los avisos</label>
+        <label htmlFor="bn-zone" className="text-[15px]">Zona horaria de los avisos</label>
         <select
           id="bn-zone"
           value={timeZone}

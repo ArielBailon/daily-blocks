@@ -21,13 +21,13 @@ export default async function LoginPage({
       <div className="flex w-full max-w-sm flex-col gap-6">
         <h1 className="flex items-center gap-3 text-3xl font-bold">
           {/* /icon/ is public, so the logo loads before signing in. */}
-          <Image src="/icon/192.png" alt="" width={48} height={48} className="rounded-xl" priority />
+          <Image src="/icon/192.png" alt="" width={48} height={48} className="rounded-md" priority />
           Depth30
         </h1>
         {configured ? (
           <LoginForm next={safeNext(typeof next === "string" ? next : null)} />
         ) : (
-          <p role="alert" className="rounded-xl border border-muted bg-surface p-4 text-status-red">
+          <p role="alert" className="text-[15px] text-status-red">
             La autenticación no está configurada. Define APP_PASSWORD_HASH y
             SESSION_SECRET en el entorno.
           </p>

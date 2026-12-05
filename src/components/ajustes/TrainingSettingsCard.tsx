@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { FIELD, SECTION, SECTION_LABEL } from "@/components/layout/sections";
 import type { FitnessSettingsValues } from "@/lib/fitness/params";
 import { parsePlateList } from "@/lib/fitness/plates";
 import { fitnessSettingsFields } from "@/lib/validation/fitness";
@@ -8,8 +9,7 @@ import { fitnessSettingsFields } from "@/lib/validation/fitness";
 type Key = keyof FitnessSettingsValues;
 
 const SAVE_DELAY_MS = 600;
-const FIELD_CLASS =
-  "min-h-11 w-24 rounded-lg border border-muted bg-background px-3 py-2 tabular-nums outline-none focus:border-accent aria-[invalid=true]:border-status-red";
+const FIELD_CLASS = `${FIELD.replace("w-full", "w-24")} text-right aria-[invalid=true]:border-status-red`;
 
 const GROUPS: { title: string; unit: string; fields: { key: Key; label: string }[] }[] = [
   {
@@ -142,24 +142,24 @@ export function TrainingSettingsCard({ initial }: { initial: FitnessSettingsValu
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-muted bg-surface p-4">
-      <h2 className="text-xl font-semibold">Entrenamiento</h2>
+    <section className={`${SECTION} gap-4`}>
+      <h2 className={SECTION_LABEL}>Entrenamiento</h2>
       <p className="text-sm text-muted-foreground">
         Valores por defecto. Un ejercicio puede tener su propio descanso o escalón.
       </p>
 
       {GROUPS.map((group) => (
-        <fieldset key={group.title} className="flex flex-col gap-3">
-          <legend className="mb-1 text-xs uppercase tracking-wide text-muted-foreground">
+        <fieldset key={group.title} className="flex flex-col">
+          <legend className={`${SECTION_LABEL} mb-2`}>
             {group.title} ({group.unit})
           </legend>
           {group.fields.map(({ key, label }) => {
             const id = `fs-${key}`;
             const err = fieldErrors[key];
             return (
-              <div key={key} className="flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-3">
-                  <label htmlFor={id}>{label}</label>
+              <div key={key} className="flex flex-col gap-1 border-b border-muted py-2 first-of-type:border-t">
+                <div className="flex min-h-11 items-center justify-between gap-3">
+                  <label htmlFor={id} className="text-[15px]">{label}</label>
                   <input
                     id={id}
                     type="text"

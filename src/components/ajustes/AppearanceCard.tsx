@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ROW_LIST, SECTION, SECTION_LABEL } from "@/components/layout/sections";
 import {
   DEFAULT_APPEARANCE,
   PRESETS,
@@ -75,13 +76,13 @@ export function AppearanceCard({ initial }: { initial: Appearance }) {
   const ratioFor = (field: Field) => (field === "accent" ? accentRatio : textRatio);
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-muted bg-surface p-4">
-      <h2 className="text-xl font-semibold">Tu paleta</h2>
+    <section className={`${SECTION} gap-4`}>
+      <h2 className={SECTION_LABEL}>Tu paleta</h2>
       <p className="text-sm text-muted-foreground">
         Elige fondo, texto y acento. El resto de colores se calcula solo.
       </p>
 
-      <div className="flex flex-col">
+      <div className={ROW_LIST}>
         {ROWS.map(({ field, label }) => {
           const ratio = ratioFor(field);
           const verdict = contrastLabel(ratio);
@@ -123,7 +124,7 @@ export function AppearanceCard({ initial }: { initial: Appearance }) {
       )}
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold text-muted-foreground">Paletas rápidas</h3>
+        <h3 className={SECTION_LABEL}>Paletas rápidas</h3>
         <div className="flex flex-wrap gap-2">
           {PRESETS.map(({ name, ...colors }) => (
             <button

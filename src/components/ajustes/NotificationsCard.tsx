@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PRIMARY_BUTTON, SECONDARY_BUTTON, SECTION, SECTION_LABEL } from "@/components/layout/sections";
 
 type State = "checking" | "unsupported" | "not_configured" | "denied" | "off" | "on";
 
-const BUTTON =
-  "min-h-11 rounded-lg bg-accent px-5 font-semibold text-accent-foreground transition-colors enabled:hover:bg-accent/85 disabled:opacity-50";
-const SECONDARY =
-  "min-h-11 rounded-lg border border-muted px-5 transition-colors enabled:hover:border-accent disabled:opacity-50";
+const BUTTON = PRIMARY_BUTTON;
+const SECONDARY = SECONDARY_BUTTON;
 
 function keyToBytes(base64url: string): Uint8Array<ArrayBuffer> {
   const base64 = (base64url + "=".repeat((4 - (base64url.length % 4)) % 4))
@@ -149,8 +148,8 @@ export function NotificationsCard({ publicKey }: { publicKey: string | null }) {
     });
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-muted bg-surface p-4">
-      <h2 className="text-xl font-semibold">Notificaciones</h2>
+    <section className={`${SECTION} gap-4`}>
+      <h2 className={SECTION_LABEL}>Notificaciones</h2>
 
       {state === "checking" && <p className="text-muted-foreground">Revisando este dispositivo…</p>}
 
