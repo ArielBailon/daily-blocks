@@ -1,6 +1,11 @@
 import Link from "next/link";
 import type { ArcDayResult } from "@/lib/arc/summary";
-import { STATUS_CLASSES, STATUS_LABELS } from "@/components/winter-arc/status";
+import {
+  STATUS_CLASSES,
+  STATUS_LABELS,
+  STATUS_ORDER,
+} from "@/components/winter-arc/status";
+import { SECTION, SECTION_LABEL } from "@/components/layout/sections";
 
 export function ArcGrid({
   days,
@@ -12,8 +17,8 @@ export function ArcGrid({
   selected: number | null;
 }) {
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+    <section className={SECTION}>
+      <h2 className={SECTION_LABEL}>
         90 días
       </h2>
       <ol className="grid grid-cols-6 gap-1.5 sm:grid-cols-10">
@@ -31,10 +36,13 @@ export function ArcGrid({
                 className={`flex h-10 items-center justify-center rounded-md text-sm tabular-nums ${
                   STATUS_CLASSES[day.status]
                 } ${
-                  isToday
-                    ? "ring-2 ring-accent ring-offset-2 ring-offset-background"
+                  // An accent ring would vanish on an accent cell: underline today instead.
+                  isToday ? "font-bold underline decoration-2 underline-offset-2" : ""
+                } ${
+                  isSelected
+                    ? "ring-2 ring-foreground ring-offset-2 ring-offset-background"
                     : ""
-                } ${isSelected ? "outline-2 outline-foreground" : ""}`}
+                }`}
               >
                 {day.dayNumber}
               </Link>
@@ -42,6 +50,14 @@ export function ArcGrid({
           );
         })}
       </ol>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
+        {STATUS_ORDER.map((status) => (
+          <li key={status} className="flex items-center gap-1.5">
+            <span aria-hidden className={`h-3 w-3 rounded-sm ${STATUS_CLASSES[status]}`} />
+            <span className="first-letter:uppercase">{STATUS_LABELS[status]}</span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

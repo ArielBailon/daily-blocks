@@ -76,6 +76,28 @@ describe("deriveTokens", () => {
   });
 });
 
+describe("arc tokens", () => {
+  it("derives parcial and no cumplido as accent intensities for every preset", () => {
+    for (const p of PRESETS) {
+      const t = deriveTokens(p);
+      expect(t["--arc-partial"]).toBe(mix(p.background, p.accent, 0.5));
+      expect(t["--arc-missed"]).toBe(mix(p.background, p.accent, 0.15));
+    }
+  });
+
+  it("puts black or white on parcial, whichever reads better", () => {
+    for (const p of PRESETS) {
+      const t = deriveTokens(p);
+      const on = t["--arc-partial-foreground"];
+      const other = on === "#000000" ? "#ffffff" : "#000000";
+      expect(["#000000", "#ffffff"]).toContain(on);
+      expect(contrastRatio(on, t["--arc-partial"])).toBeGreaterThanOrEqual(
+        contrastRatio(other, t["--arc-partial"])
+      );
+    }
+  });
+});
+
 describe("rootCss", () => {
   it("emits every token and the color scheme", () => {
     const css = rootCss(PRESETS[1]);
@@ -84,5 +106,12 @@ describe("rootCss", () => {
     expect(css).toContain("--muted-foreground:");
     expect(css).toContain("color-scheme:light");
     expect(colorScheme("#101012")).toBe("dark");
+  });
+
+  it("includes the arc tokens", () => {
+    const css = rootCss(PRESETS[0]);
+    expect(css).toContain("--arc-partial:");
+    expect(css).toContain("--arc-partial-foreground:");
+    expect(css).toContain("--arc-missed:");
   });
 });

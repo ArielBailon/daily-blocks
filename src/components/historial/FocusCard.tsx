@@ -1,3 +1,4 @@
+import { ROW, ROW_LIST, SECTION, SECTION_LABEL } from "@/components/layout/sections";
 import { formatFocusMinutes, type FocusDaySummary } from "@/lib/focus/metrics";
 
 export function FocusCard({ summary }: { summary: FocusDaySummary }) {
@@ -10,16 +11,14 @@ export function FocusCard({ summary }: { summary: FocusDaySummary }) {
   ];
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
-      <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-        Foco
-      </h3>
+    <section className={SECTION}>
+      <h3 className={SECTION_LABEL}>Foco</h3>
       {sessions === 0 ? (
         <p className="text-sm text-muted-foreground">Sin sesiones de foco.</p>
       ) : (
-        <dl className="flex flex-col gap-2">
+        <dl className={ROW_LIST}>
           {rows.map(({ label, value }) => (
-            <div key={label} className="flex items-baseline justify-between gap-3">
+            <div key={label} className={ROW}>
               <dt>{label}</dt>
               <dd className="tabular-nums font-semibold">{value}</dd>
             </div>

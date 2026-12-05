@@ -11,6 +11,7 @@ import {
 } from "@/lib/focus/metrics";
 import { computeArc } from "@/lib/arc/summary";
 import { arcProgress, currentWeek, parseDayParam } from "@/lib/arc/view";
+import { ROW, ROW_LIST, SECTION, SECTION_LABEL } from "@/components/layout/sections";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { ArcGrid } from "@/components/winter-arc/ArcGrid";
 import { DayDetail } from "@/components/winter-arc/DayDetail";
@@ -68,19 +69,18 @@ export default async function WinterArcPage({
           }
         />
 
-        <section className="flex gap-8 rounded-xl border border-muted bg-surface p-4">
-          <div>
-            <p className="text-3xl font-bold tabular-nums">
-              {summary.streak.current}
-            </p>
-            <p className="text-sm text-muted-foreground">Racha actual</p>
-          </div>
-          <div>
-            <p className="text-3xl font-bold tabular-nums">
-              {summary.streak.best}
-            </p>
-            <p className="text-sm text-muted-foreground">Mejor racha</p>
-          </div>
+        <section className={SECTION}>
+          <h2 className={SECTION_LABEL}>Rachas</h2>
+          <dl className={ROW_LIST}>
+            <div className={ROW}>
+              <dt>Racha actual</dt>
+              <dd className="font-semibold tabular-nums">{summary.streak.current}</dd>
+            </div>
+            <div className={ROW}>
+              <dt>Mejor racha</dt>
+              <dd className="font-semibold tabular-nums">{summary.streak.best}</dd>
+            </div>
+          </dl>
         </section>
 
         <div className="grid gap-6 md:grid-cols-2">

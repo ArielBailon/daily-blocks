@@ -31,7 +31,7 @@ export function HistoryDatePicker({
         max={maxKey}
         value={dateKey ?? ""}
         onChange={(e) => handleChange(e.target.value)}
-        className="w-fit rounded-lg border border-muted bg-surface px-3 py-2 tabular-nums outline-none focus:border-accent"
+        className="min-h-12 w-fit rounded-md border border-muted bg-background px-3 text-base tabular-nums outline-none focus:border-accent"
       />
     </div>
   );

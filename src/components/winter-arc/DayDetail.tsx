@@ -1,5 +1,6 @@
 import type { ArcDayResult } from "@/lib/arc/summary";
 import { STATUS_LABELS } from "@/components/winter-arc/status";
+import { ROW, ROW_LIST, SECTION } from "@/components/layout/sections";
 import { parseDateKey } from "@/lib/date";
 import { formatFocusMinutes, type FocusDaySummary } from "@/lib/focus/metrics";
 
@@ -25,8 +26,8 @@ export function DayDetail({
   const sessions = focus.completed + focus.abandoned;
   const date = parseDateKey(day.date);
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
-      <h2 className="text-xl">
+    <section className={SECTION}>
+      <h2 className="text-[19px] leading-tight font-semibold">
         Día {day.dayNumber}
         {date && (
           <span className="text-muted-foreground">
@@ -39,11 +40,11 @@ export function DayDetail({
         Estado: {STATUS_LABELS[day.status]}
         {!day.hasPlan && " · sin plan registrado"}
       </p>
-      <ul className="flex flex-col gap-2">
+      <ul className={ROW_LIST}>
         {RULES.map(({ id, label }) => {
           const rule = day.rules[id];
           return (
-            <li key={id} className="flex items-baseline justify-between gap-3">
+            <li key={id} className={ROW}>
               <span>{label}</span>
               <span className="tabular-nums">
                 {rule.applicable ? (
@@ -62,7 +63,7 @@ export function DayDetail({
             </li>
           );
         })}
-        <li className="flex items-baseline justify-between gap-3">
+        <li className={ROW}>
           <span>Foco</span>
           <span className="tabular-nums">
             {sessions === 0 ? (

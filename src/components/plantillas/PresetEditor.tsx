@@ -24,10 +24,11 @@ interface PresetData {
 
 type Row = { activity: string; tag: BlockTag | null };
 
+// DESIGN Inputs and Buttons (38d).
 const FIELD_CLASS =
-  "rounded-lg border border-muted bg-surface px-3 py-2 outline-none focus:border-accent";
+  "min-h-12 rounded-md border border-muted bg-background px-3 text-base outline-none focus:border-accent";
 const BUTTON_CLASS =
-  "rounded-lg border border-muted px-4 py-2 text-sm transition-colors enabled:hover:border-accent disabled:opacity-50";
+  "min-h-11 rounded-md border border-muted px-4 text-sm font-semibold transition-colors enabled:hover:border-accent disabled:opacity-50";
 const OPTION_CLASS = "bg-surface text-left text-sm text-foreground";
 
 // Rows shown: the usual day range, widened to cover any block outside it.
@@ -233,7 +234,7 @@ export function PresetEditor({
           type="button"
           disabled={busy || !dirty}
           onClick={handleSave}
-          className="rounded-lg bg-accent px-5 py-2 text-accent-foreground transition-colors enabled:hover:bg-accent/85 disabled:opacity-50"
+          className="min-h-12 rounded-md bg-accent px-5 text-[15px] font-bold text-accent-foreground transition-colors enabled:hover:bg-accent/85 disabled:opacity-50"
         >
           {busy ? "Guardando…" : "Guardar"}
         </button>
@@ -276,62 +277,56 @@ export function PresetEditor({
 
       {message && <Message {...message} />}
 
-      <div className="overflow-hidden rounded-xl border border-muted bg-surface">
-        <ol>
-          {times.map((time) => {
-            const row = rows[time] ?? { activity: "", tag: null };
-            return (
-              <li
-                key={time}
-                className={`flex border-b border-muted last:border-b-0 focus-within:ring-1 focus-within:ring-inset focus-within:ring-accent/40 ${
-                  isOnTheHour(time) ? "bg-foreground/[0.025]" : ""
+      <ol className="border-y border-muted">
+        {times.map((time) => {
+          const row = rows[time] ?? { activity: "", tag: null };
+          return (
+            <li
+              key={time}
+              className="flex h-11 items-center border-b border-muted last:border-b-0 focus-within:ring-1 focus-within:ring-inset focus-within:ring-accent/40"
+            >
+              <span
+                className={`w-[50px] shrink-0 pl-1 text-[13px] tabular-nums ${
+                  isOnTheHour(time)
+                    ? "font-semibold text-foreground"
+                    : "text-muted-foreground"
                 }`}
               >
-                <div className="flex w-20 shrink-0 flex-col items-end justify-center border-r border-muted px-3 py-2">
-                  <span
-                    className={`text-sm tabular-nums ${
-                      isOnTheHour(time)
-                        ? "font-semibold text-foreground"
-                        : "text-muted-foreground"
-                    }`}
-                  >
-                    {time}
-                  </span>
-                  <select
-                    value={row.tag ?? ""}
-                    aria-label={`Etiqueta ${time}`}
-                    onChange={(e) =>
-                      setRow(time, {
-                        tag: e.target.value === "" ? null : (e.target.value as BlockTag),
-                      })
-                    }
-                    className={`w-full cursor-pointer appearance-none truncate bg-transparent text-right text-xs [text-align-last:right] outline-none ${
-                      row.tag ? "text-accent" : "text-foreground/40"
-                    }`}
-                  >
-                    <option value="" className={OPTION_CLASS}>
-                      —
-                    </option>
-                    {BLOCK_TAGS.map((t) => (
-                      <option key={t} value={t} className={OPTION_CLASS}>
-                        {BLOCK_TAG_LABELS[t]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <input
-                  type="text"
-                  maxLength={200}
-                  value={row.activity}
-                  aria-label={`Actividad ${time}`}
-                  onChange={(e) => setRow(time, { activity: e.target.value })}
-                  className="min-h-12 min-w-0 flex-1 bg-transparent px-3 py-3 outline-none"
-                />
-              </li>
-            );
-          })}
-        </ol>
-      </div>
+                {time}
+              </span>
+              <input
+                type="text"
+                maxLength={200}
+                value={row.activity}
+                aria-label={`Actividad ${time}`}
+                onChange={(e) => setRow(time, { activity: e.target.value })}
+                className="h-11 min-w-0 flex-1 overflow-hidden text-ellipsis bg-transparent px-2 text-[15px] outline-none"
+              />
+              <select
+                value={row.tag ?? ""}
+                aria-label={`Etiqueta ${time}`}
+                onChange={(e) =>
+                  setRow(time, {
+                    tag: e.target.value === "" ? null : (e.target.value as BlockTag),
+                  })
+                }
+                className={`h-11 max-w-24 shrink-0 cursor-pointer appearance-none truncate bg-transparent px-2 text-right text-[11px] font-bold [text-align-last:right] outline-none ${
+                  row.tag ? "text-accent" : "text-muted-foreground"
+                }`}
+              >
+                <option value="" className={OPTION_CLASS}>
+                  —
+                </option>
+                {BLOCK_TAGS.map((t) => (
+                  <option key={t} value={t} className={OPTION_CLASS}>
+                    {BLOCK_TAG_LABELS[t]}
+                  </option>
+                ))}
+              </select>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

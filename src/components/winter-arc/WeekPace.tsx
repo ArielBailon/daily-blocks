@@ -1,5 +1,6 @@
 import type { WeekResult, WeeklyRuleId } from "@/lib/arc/rules";
 import { formatFocusMinutes } from "@/lib/focus/metrics";
+import { ROW, ROW_LIST, SECTION, SECTION_LABEL } from "@/components/layout/sections";
 
 const RULES: { id: WeeklyRuleId; label: string }[] = [
   { id: "GYM", label: "Gym (días)" },
@@ -15,13 +16,11 @@ export function WeekPace({
   focusMinutes: number;
 }) {
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-        Semana actual
-      </h2>
-      <ul className="flex flex-col gap-2">
+    <section className={SECTION}>
+      <h2 className={SECTION_LABEL}>Semana actual</h2>
+      <ul className={ROW_LIST}>
         {RULES.map(({ id, label }) => (
-          <li key={id} className="flex items-baseline justify-between gap-3">
+          <li key={id} className={ROW}>
             <span>{label}</span>
             <span className="tabular-nums">
               <span className="font-semibold">{week.rules[id].count}</span>
@@ -29,7 +28,7 @@ export function WeekPace({
             </span>
           </li>
         ))}
-        <li className="flex items-baseline justify-between gap-3">
+        <li className={ROW}>
           <span>Foco</span>
           <span className="font-semibold tabular-nums">
             {formatFocusMinutes(focusMinutes)}

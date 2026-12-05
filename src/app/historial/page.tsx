@@ -87,40 +87,30 @@ export default async function HistorialPage({
                   {focus && <FocusCard summary={focus} />}
                 </div>
 
-                <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-muted bg-surface">
+                <div className="min-w-0 flex-1">
                   {plan.blocks.length === 0 ? (
-                    <p className="px-4 py-6 text-sm text-muted-foreground">
+                    <p className="py-6 text-sm text-muted-foreground">
                       Este día no tiene bloques.
                     </p>
                   ) : (
-                    <ol>
+                    <ol className="border-y border-muted">
                       {plan.blocks.map((block) => (
                         <li
                           key={block.id}
-                          className={`flex border-b border-muted last:border-b-0 ${
-                            isOnTheHour(block.startTime)
-                              ? "bg-foreground/[0.025]"
-                              : ""
-                          }`}
+                          className="flex min-h-11 items-center border-b border-muted last:border-b-0"
                         >
-                          <div className="flex w-20 shrink-0 flex-col items-end justify-center border-r border-muted px-3 py-2">
-                            <span
-                              className={`text-sm tabular-nums ${
-                                isOnTheHour(block.startTime)
-                                  ? "font-semibold text-foreground"
-                                  : "text-muted-foreground"
-                              }`}
-                            >
-                              {block.startTime}
-                            </span>
-                            {block.tag && (
-                              <span className="text-xs text-accent">
-                                {BLOCK_TAG_LABELS[block.tag]}
-                              </span>
-                            )}
-                          </div>
                           <span
-                            className={`min-h-12 min-w-0 flex-1 break-words px-3 py-3 ${
+                            className={`w-[50px] shrink-0 pl-1 text-[13px] tabular-nums ${
+                              isOnTheHour(block.startTime)
+                                ? "font-semibold text-foreground"
+                                : "text-muted-foreground"
+                            }`}
+                          >
+                            {block.startTime}
+                          </span>
+                          {/* Wraps instead of truncating: this is the only place to read it. */}
+                          <span
+                            className={`min-w-0 flex-1 break-words px-2 py-2.5 text-[15px] ${
                               block.completed
                                 ? "text-muted-foreground line-through"
                                 : ""
@@ -128,15 +118,37 @@ export default async function HistorialPage({
                           >
                             {block.activity}
                           </span>
-                          <span className="flex h-12 w-12 shrink-0 items-center justify-center">
-                            <input
-                              type="checkbox"
-                              checked={block.completed}
-                              readOnly
-                              disabled
-                              aria-label={`Completado ${block.startTime}`}
-                              className="h-4 w-4 accent-accent"
-                            />
+                          {block.tag && (
+                            <span className="shrink-0 px-1 text-[11px] font-bold text-accent">
+                              {BLOCK_TAG_LABELS[block.tag]}
+                            </span>
+                          )}
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center">
+                            <span
+                              aria-hidden
+                              className={`flex h-[22px] w-[22px] items-center justify-center rounded border-2 ${
+                                block.completed
+                                  ? "border-accent bg-accent text-accent-foreground"
+                                  : "border-muted-foreground"
+                              }`}
+                            >
+                              {block.completed && (
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  className="h-4 w-4"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="3"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                >
+                                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                                </svg>
+                              )}
+                            </span>
+                            <span className="sr-only">
+                              {block.completed ? "hecho" : "pendiente"}
+                            </span>
                           </span>
                         </li>
                       ))}

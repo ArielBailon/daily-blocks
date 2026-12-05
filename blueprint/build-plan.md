@@ -309,7 +309,7 @@
           etiqueta y check a la derecha; los bloques ya hechos se agrupan en
           una fila "N bloques hechos · Mostrar" y la vista abre en el bloque
           actual.
-    - [ ] 38d. Historial, Winter Arc y Plantillas - mismas reglas: líneas
+    - [x] 38d. Historial, Winter Arc y Plantillas - mismas reglas: líneas
           finas en lugar de tarjetas; los estados del reto como intensidades
           del acento.
     - [ ] 38e. Fitness - resumen, rutina, entreno activo, historial, detalle

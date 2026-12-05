@@ -77,9 +77,16 @@ export type ThemeTokens = Record<
   | "--muted"
   | "--muted-foreground"
   | "--accent"
-  | "--accent-foreground",
+  | "--accent-foreground"
+  | "--arc-partial"
+  | "--arc-partial-foreground"
+  | "--arc-missed",
   string
 >;
+
+/** Black or white, whichever reads better on `fill`. */
+const onColor = (fill: string) =>
+  contrastRatio(fill, "#000000") >= contrastRatio(fill, "#ffffff") ? "#000000" : "#ffffff";
 
 export function deriveTokens({ background: bg, foreground: fg, accent: ac }: Appearance): ThemeTokens {
   return {
@@ -89,7 +96,12 @@ export function deriveTokens({ background: bg, foreground: fg, accent: ac }: App
     "--muted": mix(bg, fg, 0.14),
     "--muted-foreground": mutedForeground(bg, fg),
     "--accent": ac,
-    "--accent-foreground": contrastRatio(ac, "#000000") >= contrastRatio(ac, "#ffffff") ? "#000000" : "#ffffff",
+    "--accent-foreground": onColor(ac),
+    // Winter Arc day states as accent intensities (38d): cumplido is the
+    // accent itself, parcial 50 %, no cumplido 15 %.
+    "--arc-partial": mix(bg, ac, 0.5),
+    "--arc-partial-foreground": onColor(mix(bg, ac, 0.5)),
+    "--arc-missed": mix(bg, ac, 0.15),
   };
 }
 

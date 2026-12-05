@@ -1,5 +1,6 @@
 import type { ArcSummary, RuleId } from "@/lib/arc/summary";
 import { percent } from "@/lib/arc/view";
+import { ROW, ROW_LIST, SECTION, SECTION_LABEL } from "@/components/layout/sections";
 
 const RULES: { id: RuleId; label: string; scope: string }[] = [
   { id: "DEEP", label: "Deep", scope: "días" },
@@ -11,16 +12,14 @@ const RULES: { id: RuleId; label: string; scope: string }[] = [
 
 export function RulePercentages({ rules }: { rules: ArcSummary["rules"] }) {
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-muted bg-surface p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-        Cumplimiento por regla
-      </h2>
-      <ul className="flex flex-col gap-2">
+    <section className={SECTION}>
+      <h2 className={SECTION_LABEL}>Cumplimiento por regla</h2>
+      <ul className={ROW_LIST}>
         {RULES.map(({ id, label, scope }) => {
           const { passed, total } = rules[id];
           const pct = percent(passed, total);
           return (
-            <li key={id} className="flex items-baseline justify-between gap-3">
+            <li key={id} className={ROW}>
               <span>{label}</span>
               <span className="tabular-nums text-muted-foreground">
                 {pct === null ? (
