@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { closePastPlans, getDayPlan } from "@/lib/daily-plan";
 import { redirect } from "next/navigation";
 import { parseDateKey, resolveToday, toDateKey } from "@/lib/date";
@@ -10,6 +9,8 @@ import { FocusProvider } from "@/components/focus/FocusProvider";
 import { FocusBar } from "@/components/focus/FocusBar";
 import { PcTimePanel } from "@/components/activitywatch/PcTimePanel";
 import { DistractionAlert } from "@/components/activitywatch/DistractionAlert";
+import { formatDateLong } from "@/lib/fitness/format";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,12 @@ export default async function HoyPage({
   const blocks = plan?.blocks ?? [];
   const dateKey = toDateKey(date);
   const isFuture = date.getTime() > today.getTime();
+  const doneCount = blocks.filter((b) => b.completed).length;
+  const longDate = formatDateLong(dateKey);
+  const title = isFuture ? longDate : "Hoy";
+  const status = isFuture
+    ? `Día futuro · ${blocks.length > 0 ? `${blocks.length} bloques` : "sin generar"}`
+    : `${longDate} · ${blocks.length > 0 ? `${doneCount} de ${blocks.length} hechos` : "sin generar"}`;
 
   return (
     <FocusProvider
@@ -49,10 +56,7 @@ export default async function HoyPage({
     >
     <main className="flex flex-1 flex-col px-4 py-10 sm:px-6">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-        <h1 className="flex items-center gap-3 text-3xl font-bold">
-          <Image src="/icon/192.png" alt="" width={40} height={40} className="rounded-lg" priority />
-          Depth30
-        </h1>
+        <ScreenHeader title={title} status={status} />
 
         <DistractionAlert dateKey={dateKey} />
 

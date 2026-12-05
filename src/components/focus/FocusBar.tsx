@@ -9,7 +9,7 @@ import { BreakScreen } from "./BreakScreen";
 import { useRemainingMs } from "./useRemainingMs";
 
 const BAR_CLASS =
-  "fixed inset-x-0 bottom-0 z-40 border-t border-muted bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]";
+  "fixed inset-x-0 bottom-(--nav-h) z-40 border-t border-muted bg-surface px-4 py-3";
 const BUTTON_CLASS =
   "min-h-11 rounded-lg border border-muted px-4 text-sm transition-colors enabled:hover:border-accent disabled:opacity-50";
 

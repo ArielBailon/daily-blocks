@@ -17,6 +17,9 @@
   --status-red: #d9776b;
   /* Personal records (trophy pills, PR highlights); dark text sits on top. */
   --pr-gold: #e6b422;
+  /* Bottom tab bar (38b): 58 px of tabs plus at least 22 px of bottom safe area.
+     FocusBar and RestTimerBar sit on top of it. */
+  --nav-h: calc(58px + max(22px, env(safe-area-inset-bottom)));
 }
 
 @theme inline {

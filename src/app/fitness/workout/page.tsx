@@ -7,6 +7,7 @@ import {
 } from "@/lib/fitness/sessions";
 import type { MuscleMap } from "@/lib/fitness/seed-data";
 import { isoWeekday, localDateKey } from "@/lib/fitness/week";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,7 @@ export default async function WorkoutPage() {
   return (
     <main className="flex flex-1 flex-col px-4 py-8 sm:px-6">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-        <h1 className="text-3xl font-bold">Workout</h1>
+        <ScreenHeader title="Workout" />
 
         {days.map((day) => (
           <details

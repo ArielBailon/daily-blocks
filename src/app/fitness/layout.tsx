@@ -12,8 +12,7 @@ export default async function FitnessLayout({
   });
 
   return (
-    // Bottom padding keeps content clear of the fixed mobile tab bar.
-    <div className="flex flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <div className="flex flex-1 flex-col">
       <FitnessTabs sessionActive={active !== null} />
       {children}
     </div>

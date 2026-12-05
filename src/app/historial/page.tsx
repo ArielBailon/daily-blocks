@@ -3,6 +3,7 @@ import { closePastPlans, getDayPlan } from "@/lib/daily-plan";
 import { parseDateKey, resolveToday, toDateKey } from "@/lib/date";
 import { isOnTheHour } from "@/lib/blocks";
 import { BLOCK_TAG_LABELS } from "@/lib/block-tags";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { HistoryDatePicker } from "@/components/historial/HistoryDatePicker";
 import { FocusCard } from "@/components/historial/FocusCard";
 import { PcTimePanel } from "@/components/activitywatch/PcTimePanel";
@@ -53,7 +54,16 @@ export default async function HistorialPage({
   return (
     <main className="flex flex-1 flex-col px-4 py-10 sm:px-6">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-        <h1 className="text-3xl font-bold">Historial</h1>
+        <ScreenHeader
+          title="Historial"
+          status={
+            !date
+              ? "Elige una fecha"
+              : plan && plan.blocks.length > 0
+                ? `${dayFormat.format(date)} · ${plan.blocks.filter((b) => b.completed).length} de ${plan.blocks.length} hechos`
+                : dayFormat.format(date)
+          }
+        />
 
         <HistoryDatePicker
           dateKey={date ? toDateKey(date) : null}
@@ -66,10 +76,6 @@ export default async function HistorialPage({
           </p>
         ) : (
           <>
-            <h2 className="text-xl first-letter:uppercase">
-              {dayFormat.format(date)}
-            </h2>
-
             {!plan ? (
               <p className="text-muted-foreground">
                 No hay nada registrado para este día.

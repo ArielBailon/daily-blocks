@@ -11,6 +11,7 @@ import {
 } from "@/lib/focus/metrics";
 import { computeArc } from "@/lib/arc/summary";
 import { arcProgress, currentWeek, parseDayParam } from "@/lib/arc/view";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { ArcGrid } from "@/components/winter-arc/ArcGrid";
 import { DayDetail } from "@/components/winter-arc/DayDetail";
 import { RulePercentages } from "@/components/winter-arc/RulePercentages";
@@ -56,14 +57,16 @@ export default async function WinterArcPage({
   return (
     <main className="flex flex-1 flex-col px-4 py-10 sm:px-6">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-        <header className="flex flex-col gap-1">
-          <h1 className="text-3xl font-bold">Winter Arc</h1>
-          <p className="text-muted-foreground">
-            {progress.kind === "before" && `El reto empieza el ${ARC_START}.`}
-            {progress.kind === "during" && `Día ${progress.day} de ${ARC_DAYS}`}
-            {progress.kind === "after" && `El reto de ${ARC_DAYS} días terminó.`}
-          </p>
-        </header>
+        <ScreenHeader
+          title="Winter Arc"
+          status={
+            progress.kind === "before"
+              ? `El reto empieza el ${ARC_START}.`
+              : progress.kind === "during"
+                ? `Día ${progress.day} de ${ARC_DAYS}`
+                : `El reto de ${ARC_DAYS} días terminó.`
+          }
+        />
 
         <section className="flex gap-8 rounded-xl border border-muted bg-surface p-4">
           <div>

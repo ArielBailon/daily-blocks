@@ -7,6 +7,7 @@ import { formatDateShort, formatSet } from "@/lib/fitness/format";
 import { loadExerciseProgress, loadWeekVolume } from "@/lib/fitness/progress";
 import { plannedVolume } from "@/lib/fitness/volume";
 import { addDays, localDateKey, weekStart } from "@/lib/fitness/week";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,7 @@ export default async function ProgressPage({
   return (
     <main className="flex flex-1 flex-col px-4 py-8 sm:px-6">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-        <h1 className="text-3xl font-bold">Progress</h1>
+        <ScreenHeader title="Progress" />
 
         <section className="flex flex-col gap-4 rounded-xl border border-muted bg-surface p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

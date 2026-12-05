@@ -1,4 +1,5 @@
 import { listPresets } from "@/lib/presets";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { PresetEditor } from "@/components/plantillas/PresetEditor";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,10 @@ export default async function PlantillasPage({
   return (
     <main className="flex flex-1 flex-col px-4 py-10 sm:px-6">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-        <h1 className="text-3xl font-bold">Plantillas</h1>
+        <ScreenHeader
+          title="Plantillas"
+          status={`${presets.length} ${presets.length === 1 ? "plantilla" : "plantillas"}`}
+        />
         <p className="text-sm text-muted-foreground">
           &ldquo;Generar día&rdquo; carga en los bloques vacíos la plantilla que
           elijas; la predeterminada viene preseleccionada.

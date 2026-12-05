@@ -4,6 +4,7 @@ import { WeightCard } from "@/components/fitness/WeightCard";
 import { loadDashboard } from "@/lib/fitness/dashboard";
 import { loadDeloadState } from "@/lib/fitness/deload-state";
 import { formatDateShort, formatSet } from "@/lib/fitness/format";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export default async function FitnessDashboardPage() {
   return (
     <main className="flex flex-1 flex-col px-4 py-8 sm:px-6">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-        <h1 className="text-3xl font-bold">Dashboard</h1>
+        <ScreenHeader title="Dashboard" />
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
           <div className="flex flex-col gap-6">

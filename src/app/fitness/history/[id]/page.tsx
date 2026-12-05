@@ -5,6 +5,7 @@ import { formatDateLong } from "@/lib/fitness/format";
 import { loadSessionSummary } from "@/lib/fitness/session-summary";
 import { STATUS_CHIP } from "@/lib/fitness/status-chip";
 import { formatWalk } from "@/lib/fitness/walk";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -27,13 +28,12 @@ export default async function SessionSummaryPage(props: PageProps<"/fitness/hist
   return (
     <main className="flex flex-1 flex-col px-4 py-8 sm:px-6">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-        <header className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1">
           <Link href="/fitness/history" className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
             ← Historial
           </Link>
-          <p className="text-sm text-muted-foreground first-letter:uppercase">{formatDateLong(s.date)}</p>
-          <h1 className="text-3xl font-bold">{s.name}</h1>
-        </header>
+          <ScreenHeader title={s.name} status={formatDateLong(s.date)} />
+        </div>
 
         <section className={`${CARD} sm:flex-row sm:justify-between`}>
           <p>

@@ -302,7 +302,7 @@
           rápidas (Grafito, Papel, Bosque, Ámbar, Rosa) y medidor de contraste
           que avisa (AA, solo grande, falla) sin bloquear. Fuente del sistema
           en toda la app.
-    - [ ] 38b. Estructura - barra inferior fija de cinco pestañas (Hoy,
+    - [x] 38b. Estructura - barra inferior fija de cinco pestañas (Hoy,
           Historial, Winter Arc, Fitness, Más; Más agrupa Plantillas y
           Ajustes) y cabeceras de una línea con título y estado.
     - [ ] 38c. Hoy - lista densa de filas de 44 px con hora, actividad,
