@@ -196,28 +196,40 @@ export function BlockRow({
           aria-label={`Actividad ${startTime}`}
           onChange={(e) => handleActivityChange(e.target.value)}
           onBlur={handleActivityBlur}
-          className={`h-11 min-w-0 flex-1 overflow-hidden text-ellipsis bg-transparent px-2 text-[15px] outline-none ${
+          // 16 px: iOS Safari zooms into any field smaller than that on focus.
+          className={`h-11 min-w-0 flex-1 overflow-hidden text-ellipsis bg-transparent px-2 text-base outline-none ${
             completed ? "text-muted-foreground line-through" : ""
           }`}
         />
-        <select
-          value={tag ?? ""}
-          aria-label={`Etiqueta ${startTime}`}
-          onChange={(e) => handleTagChange(e.target.value)}
-          className={`h-11 max-w-24 shrink-0 cursor-pointer appearance-none truncate bg-transparent px-1 text-right text-[11px] font-bold [text-align-last:right] outline-none ${
-            tag ? "text-accent" : "text-muted-foreground"
-          }`}
-        >
-          {/* The native picker takes its colors from the options, not the transparent select. */}
-          <option value="" className={OPTION_CLASS}>
-            —
-          </option>
-          {BLOCK_TAGS.map((t) => (
-            <option key={t} value={t} className={OPTION_CLASS}>
-              {BLOCK_TAG_LABELS[t]}
+        {/* The 11 px label is drawn by the span; the real select sits on top,
+            transparent and at 16 px so iOS Safari does not zoom on focus. The
+            row's focus-within ring shows keyboard focus. */}
+        <div className="relative h-11 w-20 shrink-0">
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none flex h-full items-center justify-end truncate px-1 text-[11px] font-bold ${
+              tag ? "text-accent" : "text-muted-foreground"
+            }`}
+          >
+            {tag ? BLOCK_TAG_LABELS[tag] : "—"}
+          </span>
+          <select
+            value={tag ?? ""}
+            aria-label={`Etiqueta ${startTime}`}
+            onChange={(e) => handleTagChange(e.target.value)}
+            className="absolute inset-0 h-full w-full cursor-pointer appearance-none bg-transparent text-base opacity-0 outline-none"
+          >
+            {/* The native picker takes its colors from the options, not the transparent select. */}
+            <option value="" className={OPTION_CLASS}>
+              —
             </option>
-          ))}
-        </select>
+            {BLOCK_TAGS.map((t) => (
+              <option key={t} value={t} className={OPTION_CLASS}>
+                {BLOCK_TAG_LABELS[t]}
+              </option>
+            ))}
+          </select>
+        </div>
         {canFocus && (
           <button
             type="button"

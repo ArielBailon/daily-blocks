@@ -90,7 +90,6 @@ export function useRestTimer({
   // would be skewed by the time until hydration) and is measured on every
   // answer against the midpoint of its request.
   const [offsetMs, setOffsetMs] = useState(0);
-  const [nowMs, setNowMs] = useState(() => Date.now());
   const [serverPush, setServerPush] = useState(true);
   const [syncError, setSyncError] = useState<string | null>(null);
   const pushReady = usePushReady();
@@ -142,7 +141,6 @@ export function useRestTimer({
       unlockAudio();
       const rest = restAfterDone(exercises, sessionExerciseId);
       // Start at once with the local rule; the server's answer replaces it.
-      setNowMs(Date.now());
       setTimer((prev) =>
         rest
           ? { endsAtMs: Date.now() + offsetMs + rest.restSec * 1000, version: prev?.version ?? 0 }
@@ -170,15 +168,17 @@ export function useRestTimer({
     void send({ op: "skip" });
   }, [send]);
 
-  // The interval only repaints and detects the end; the remaining time is
+  // Only detects the end; RestTimerBar repaints the countdown itself, so the
+  // workout screen does not re-render while resting. The remaining time is
   // always derived from endsAt, so it stays exact after a reload or a pause.
   useEffect(() => {
     if (!timer) return;
-    const id = setInterval(() => {
-      const now = Date.now();
-      const remaining = timer.endsAtMs - (now + offsetMs);
+    let id: ReturnType<typeof setTimeout> | undefined;
+    const check = () => {
+      const remaining = timer.endsAtMs - (Date.now() + offsetMs);
       if (remaining > 0) {
-        setNowMs(now);
+        // Timeouts can fire a little early: check again until it is over.
+        id = setTimeout(check, remaining);
         return;
       }
       if (alerted.current !== timer.endsAtMs) {
@@ -189,15 +189,15 @@ export function useRestTimer({
         }
       }
       setTimer((current) => (current === timer ? null : current));
-    }, 250);
-    return () => clearInterval(id);
+    };
+    check();
+    return () => clearTimeout(id);
   }, [timer, offsetMs, sessionId]);
 
-  const remainingMs = timer ? timer.endsAtMs - (nowMs + offsetMs) : 0;
-
   return {
-    active: timer !== null && remainingMs > 0,
-    remainingMs: Math.max(0, remainingMs),
+    active: timer !== null,
+    endsAtMs: timer?.endsAtMs ?? 0,
+    offsetMs,
     // Unknown (still checking) counts as ready, so the notice does not flash.
     pushOff: pushReady === false || !serverPush,
     syncError,

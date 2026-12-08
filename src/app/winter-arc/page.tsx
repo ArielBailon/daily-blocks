@@ -2,7 +2,7 @@ import { closePastPlans } from "@/lib/daily-plan";
 import { parseDateKey, resolveToday, toDateKey } from "@/lib/date";
 import { ARC_DAYS, ARC_START } from "@/lib/arc/config";
 import { loadArcPlans } from "@/lib/arc/load";
-import { addDays, arcEnd } from "@/lib/arc/rules";
+import { addDays } from "@/lib/arc/rules";
 import { loadFocusSessionsByDay } from "@/lib/focus/load";
 import {
   emptyFocusSummary,
@@ -10,7 +10,7 @@ import {
   summarizeByDay,
 } from "@/lib/focus/metrics";
 import { computeArc } from "@/lib/arc/summary";
-import { arcProgress, currentWeek, parseDayParam } from "@/lib/arc/view";
+import { arcFocusRange, arcProgress, currentWeek, parseDayParam } from "@/lib/arc/view";
 import { ROW, ROW_LIST, SECTION, SECTION_LABEL } from "@/components/layout/sections";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { ArcGrid } from "@/components/winter-arc/ArcGrid";
@@ -29,20 +29,20 @@ export default async function WinterArcPage({
   const { date: today } = resolveToday();
   const todayKey = toDateKey(today);
 
-  await closePastPlans(today);
-  const summary = computeArc(await loadArcPlans(), todayKey);
+  const range = arcFocusRange();
+  const focusFrom = parseDateKey(range.from);
+  const focusTo = parseDateKey(range.to);
+  // One round trip: closing past days only touches the `closed` flag, which
+  // this page does not read.
+  const [, plans, focusSessions] = await Promise.all([
+    closePastPlans(today),
+    loadArcPlans(),
+    focusFrom && focusTo ? loadFocusSessionsByDay(focusFrom, focusTo) : null,
+  ]);
+  const summary = computeArc(plans, todayKey);
   const progress = arcProgress(todayKey);
   const week = currentWeek(summary, todayKey);
-
-  // The first arc week can begin before the arc, so load from its Monday.
-  const focusFrom = parseDateKey(
-    week && week.weekStart < ARC_START ? week.weekStart : ARC_START
-  );
-  const focusTo = parseDateKey(arcEnd());
-  const focusByDay =
-    focusFrom && focusTo
-      ? summarizeByDay(await loadFocusSessionsByDay(focusFrom, focusTo))
-      : {};
+  const focusByDay = focusSessions ? summarizeByDay(focusSessions) : {};
   const weekFocusMinutes = week
     ? focusTotalForDays(
         focusByDay,

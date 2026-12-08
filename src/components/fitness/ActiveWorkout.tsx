@@ -94,6 +94,53 @@ function useElapsed(startedAt: string): { text: string; now: number | null } {
 const formatClock = (ms: number) =>
   new Date(ms).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
 
+// Elapsed time, set count and estimated finish (34b). The clock ticks here, so
+// each second repaints only this block, not the whole workout.
+function SessionClock({
+  startedAt,
+  doneSets,
+  totalSets,
+  paceSecPerSet,
+  sessionWarnMin,
+}: {
+  startedAt: string;
+  doneSets: number;
+  totalSets: number;
+  paceSecPerSet: SessionDto["paceSecPerSet"];
+  sessionWarnMin: SessionDto["sessionWarnMin"];
+}) {
+  const { text: elapsed, now } = useElapsed(startedAt);
+  // Only remaining sets count; rendered after mount.
+  const finishEstimate =
+    now === null
+      ? null
+      : estimateFinish({
+          startedAtMs: new Date(startedAt).getTime(),
+          nowMs: now,
+          doneSets,
+          remainingSets: totalSets - doneSets,
+          historyPaceSec: paceSecPerSet,
+          warnMin: sessionWarnMin,
+        });
+
+  return (
+    <div className="shrink-0 text-right">
+      <p className="text-[19px] font-semibold tabular-nums">{elapsed}</p>
+      <p className="text-[13px] tabular-nums text-muted-foreground">
+        {doneSets}/{totalSets} series
+      </p>
+      {finishEstimate && (
+        <p
+          className={`text-[13px] tabular-nums ${finishEstimate.warn ? "font-semibold text-status-yellow" : "text-muted-foreground"}`}
+        >
+          Salida ~{formatClock(finishEstimate.endMs)}
+          {finishEstimate.warn && ` · ${finishEstimate.totalMin} min`}
+        </p>
+      )}
+    </div>
+  );
+}
+
 // Shared Esencial controls (38g).
 const SECONDARY_BUTTON = SHARED_SECONDARY;
 
@@ -107,7 +154,6 @@ export function ActiveWorkout({
   const router = useRouter();
   const autosave = useSessionAutosave(initial.id);
   const { queue, flush, structural, dropExercise } = autosave;
-  const { text: elapsed, now } = useElapsed(initial.startedAt);
   // This screen only exists while the session is IN_PROGRESS: keep it lit.
   useWakeLock();
 
@@ -149,18 +195,6 @@ export function ActiveWorkout({
 
   const allSets = exercises.flatMap((e) => e.sets);
   const doneSets = allSets.filter((s) => s.completed).length;
-  // Estimated finish (34b): only remaining sets count; rendered after mount.
-  const finishEstimate =
-    now === null
-      ? null
-      : estimateFinish({
-          startedAtMs: new Date(initial.startedAt).getTime(),
-          nowMs: now,
-          doneSets,
-          remainingSets: allSets.length - doneSets,
-          historyPaceSec: initial.paceSecPerSet,
-          warnMin: initial.sessionWarnMin,
-        });
 
   function changeSets(exerciseId: number, sets: DraftSet[]) {
     setExercises((prev) =>
@@ -371,20 +405,13 @@ export function ActiveWorkout({
               )}
             </div>
           </div>
-          <div className="shrink-0 text-right">
-            <p className="text-[19px] font-semibold tabular-nums">{elapsed}</p>
-            <p className="text-[13px] tabular-nums text-muted-foreground">
-              {doneSets}/{allSets.length} series
-            </p>
-            {finishEstimate && (
-              <p
-                className={`text-[13px] tabular-nums ${finishEstimate.warn ? "font-semibold text-status-yellow" : "text-muted-foreground"}`}
-              >
-                Salida ~{formatClock(finishEstimate.endMs)}
-                {finishEstimate.warn && ` · ${finishEstimate.totalMin} min`}
-              </p>
-            )}
-          </div>
+          <SessionClock
+            startedAt={initial.startedAt}
+            doneSets={doneSets}
+            totalSets={allSets.length}
+            paceSecPerSet={initial.paceSecPerSet}
+            sessionWarnMin={initial.sessionWarnMin}
+          />
         </div>
         <div className="mx-auto w-full max-w-3xl">
           {autosave.error ? (
@@ -586,7 +613,8 @@ export function ActiveWorkout({
 
       {rest.active && (
         <RestTimerBar
-          remainingMs={rest.remainingMs}
+          endsAtMs={rest.endsAtMs}
+          offsetMs={rest.offsetMs}
           pushOff={rest.pushOff}
           syncError={rest.syncError}
           onAdjust={rest.adjust}

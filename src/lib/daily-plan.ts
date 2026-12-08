@@ -94,9 +94,16 @@ export async function generateDay(input: {
   }
 }
 
+// Last day this server instance closed past plans for. The update only changes
+// something once a day, so later requests that day skip the query. Recorded
+// only after a successful update, so a failure is retried on the next request.
+let closedFor: number | null = null;
+
 export async function closePastPlans(today: Date) {
+  if (closedFor === today.getTime()) return;
   await prisma.dailyPlan.updateMany({
     where: { date: { lt: today }, closed: false },
     data: { closed: true },
   });
+  closedFor = today.getTime();
 }

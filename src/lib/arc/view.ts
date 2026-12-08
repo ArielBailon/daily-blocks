@@ -32,6 +32,13 @@ export function currentWeek(
   return summary.weeks.find((w) => w.weekStart === weekStart) ?? null;
 }
 
+// Days whose focus the view needs: from the Monday of the arc's first week
+// (it may start before the arc) to the last arc day. Fixed, so it can load in
+// parallel with the plans instead of waiting for the summary.
+export function arcFocusRange(start: string = ARC_START): { from: string; to: string } {
+  return { from: weekStartOf(start), to: arcEnd(start) };
+}
+
 // Whole percentage, or null when nothing was evaluated yet.
 export function percent(passed: number, total: number): number | null {
   return total === 0 ? null : Math.round((passed / total) * 100);

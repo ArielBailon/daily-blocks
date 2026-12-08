@@ -25,3 +25,15 @@ export function activeTab(pathname: string): TabKey | null {
   }
   return null;
 }
+
+// True for a plain primary click, which navigates in place. Clicks with a
+// modifier key open the link elsewhere, so the current tab must not change.
+export function isPlainClick(e: {
+  button: number;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+}): boolean {
+  return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+}

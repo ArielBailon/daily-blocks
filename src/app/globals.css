@@ -51,6 +51,13 @@ body {
 
 /* Tailwind v4 preflight resets buttons to cursor: default. */
 @layer base {
+  /* Native feel on touch: no gray flash on tap (controls have their own
+     active states) and no double-tap-zoom wait before a tap fires. */
+  html {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   input[type="checkbox"]:not(:disabled),

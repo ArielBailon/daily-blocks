@@ -42,13 +42,16 @@ export default async function HistorialPage({
     date = parsed;
   }
 
-  await closePastPlans(today);
-  const plan = date ? await getDayPlan(date) : null;
+  // One round trip: closing past days only touches the `closed` flag, which
+  // this page does not read.
+  const [, plan, focusSessions] = await Promise.all([
+    closePastPlans(today),
+    date ? getDayPlan(date) : null,
+    date ? loadFocusSessionsByDay(date, date) : null,
+  ]);
   const focus =
-    date && plan
-      ? summarizeFocus(
-          (await loadFocusSessionsByDay(date, date))[toDateKey(date)] ?? []
-        )
+    date && plan && focusSessions
+      ? summarizeFocus(focusSessions[toDateKey(date)] ?? [])
       : null;
 
   return (

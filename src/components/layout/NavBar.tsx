@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
-import { activeTab, TABS, type TabKey } from "@/lib/navigation";
+import { useState, type ReactNode } from "react";
+import { activeTab, isPlainClick, TABS, type TabKey } from "@/lib/navigation";
 
 // 24 px line icons (DESIGN.md › Navigation), drawn like FitnessTabs.
 const ICONS: Record<TabKey, ReactNode> = {
@@ -38,8 +38,16 @@ const ICONS: Record<TabKey, ReactNode> = {
 // FocusBar and RestTimerBar also use to sit on top of it.
 export function NavBar() {
   const pathname = usePathname();
+  // The tapped tab lights up at once, before the next screen arrives, and
+  // gives way to the route as soon as it changes.
+  const [tapped, setTapped] = useState<TabKey | null>(null);
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (pathname !== seenPath) {
+    setSeenPath(pathname);
+    setTapped(null);
+  }
   if (pathname === "/login") return null;
-  const current = activeTab(pathname);
+  const current = tapped ?? activeTab(pathname);
 
   return (
     <>
@@ -57,7 +65,10 @@ export function NavBar() {
                 <Link
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold leading-none ${
+                  onClick={(e) => {
+                    if (isPlainClick(e)) setTapped(key);
+                  }}
+                  className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold leading-none active:opacity-60 ${
                     active ? "text-accent" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >

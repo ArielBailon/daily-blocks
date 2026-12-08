@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 // Floating rest timer (38g): the one shadowed layer in DESIGN.md, docked 12 px
 // above the tab bar and 12 px from the sides, with inverted colors.
@@ -14,20 +15,33 @@ export function formatRest(ms: number): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
+// The bar owns the countdown tick, so only it repaints while resting.
+function useRemaining(endsAtMs: number, offsetMs: number): number {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 250);
+    return () => clearInterval(id);
+  }, []);
+  return Math.max(0, endsAtMs - (nowMs + offsetMs));
+}
+
 export function RestTimerBar({
-  remainingMs,
+  endsAtMs,
+  offsetMs,
   pushOff,
   syncError,
   onAdjust,
   onSkip,
 }: {
-  remainingMs: number;
+  endsAtMs: number;
+  // Server clock minus device clock.
+  offsetMs: number;
   pushOff: boolean;
   syncError: string | null;
   onAdjust: (deltaSec: 30 | -30) => void;
   onSkip: () => void;
 }) {
-  const time = formatRest(remainingMs);
+  const time = formatRest(useRemaining(endsAtMs, offsetMs));
   return (
     <div className={BAR_CLASS}>
       <div className="flex w-full flex-col gap-2">

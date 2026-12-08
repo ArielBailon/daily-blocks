@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { computeArc } from "@/lib/arc/summary";
-import { arcProgress, currentWeek, parseDayParam, percent } from "@/lib/arc/view";
+import {
+  arcFocusRange,
+  arcProgress,
+  currentWeek,
+  parseDayParam,
+  percent,
+} from "@/lib/arc/view";
 
 describe("arcProgress", () => {
   it("is before the start", () => {
@@ -56,5 +62,14 @@ describe("parseDayParam", () => {
     expect(parseDayParam("1.5")).toBeNull();
     expect(parseDayParam(["1", "2"])).toBeNull();
     expect(parseDayParam(undefined)).toBeNull();
+  });
+});
+
+describe("arcFocusRange", () => {
+  it("starts on the Monday of the first arc week and ends on the last day", () => {
+    expect(arcFocusRange("2026-10-03")).toEqual({ from: "2026-09-28", to: "2026-12-31" });
+  });
+  it("starts on the arc start when it is a Monday", () => {
+    expect(arcFocusRange("2026-09-28")).toEqual({ from: "2026-09-28", to: "2026-12-26" });
   });
 });

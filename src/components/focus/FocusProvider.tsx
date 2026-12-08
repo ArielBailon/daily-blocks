@@ -58,14 +58,18 @@ const JSON_HEADERS = { "content-type": "application/json" };
 export function FocusProvider({
   dateKey,
   blocks,
+  initialSession,
   children,
 }: {
   dateKey: string;
   blocks: FocusBlock[];
+  // Read by the page on the server so the focus controls work from the first
+  // paint. Undefined when that read failed: the provider then loads it itself.
+  initialSession?: FocusSessionDto | null;
   children: ReactNode;
 }) {
-  const [session, setSession] = useState<FocusSessionDto | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [session, setSession] = useState<FocusSessionDto | null>(initialSession ?? null);
+  const [loaded, setLoaded] = useState(initialSession !== undefined);
   const [error, setError] = useState<string | null>(null);
   const [coverage, setCoverage] = useState<CoverageInfo | null>(null);
   const [busy, setBusy] = useState(false);
@@ -74,7 +78,7 @@ export function FocusProvider({
   const offsetRef = useRef(0);
 
   // Last session the server told us about, even a finished one.
-  const lastSeen = useRef<FocusSessionDto | null>(null);
+  const lastSeen = useRef<FocusSessionDto | null>(initialSession ?? null);
   const markedSessions = useRef(new Set<number>());
   const blocksRef = useRef(blocks);
   useEffect(() => {
@@ -225,6 +229,8 @@ export function FocusProvider({
     return () => document.removeEventListener("pointerdown", unlockAudio);
   }, []);
 
+  // Also runs when the page already passed the session: a fresh answer
+  // measures the server clock offset without the delay until hydration.
   useEffect(() => {
     const first = setTimeout(() => void reload(), 0);
     // Timers stall in the background, so resync when the tab comes back.

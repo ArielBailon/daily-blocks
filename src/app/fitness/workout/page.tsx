@@ -12,13 +12,26 @@ import { ScreenHeader } from "@/components/layout/ScreenHeader";
 export const dynamic = "force-dynamic";
 
 export default async function WorkoutPage() {
-  const active = await loadActiveSessionDto();
-
-  if (active) {
-    const exercises = await prisma.exercise.findMany({
+  // Both screens' data in one round trip: the active workout needs the
+  // catalog, the routine list needs the days.
+  const [active, exercises, days] = await Promise.all([
+    loadActiveSessionDto(),
+    prisma.exercise.findMany({
       where: { active: true },
       select: { id: true, name: true, muscles: true },
-    });
+    }),
+    prisma.routineDay.findMany({
+      orderBy: { order: "asc" },
+      include: {
+        exercises: {
+          orderBy: { order: "asc" },
+          include: { exercise: { select: { name: true } } },
+        },
+      },
+    }),
+  ]);
+
+  if (active) {
     const catalog = exercises.map((e) => ({
       id: e.id,
       name: e.name,
@@ -27,15 +40,6 @@ export default async function WorkoutPage() {
     return <ActiveWorkout key={active.id} initial={active} catalog={catalog} />;
   }
 
-  const days = await prisma.routineDay.findMany({
-    orderBy: { order: "asc" },
-    include: {
-      exercises: {
-        orderBy: { order: "asc" },
-        include: { exercise: { select: { name: true } } },
-      },
-    },
-  });
   const todayWeekday = isoWeekday(localDateKey());
 
   return (

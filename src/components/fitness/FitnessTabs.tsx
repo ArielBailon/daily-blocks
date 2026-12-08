@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { isPlainClick } from "@/lib/navigation";
 
 const TABS: { href: string; label: string }[] = [
   { href: "/fitness", label: "Resumen" },
@@ -22,8 +24,19 @@ function RunningDot() {
 
 export function FitnessTabs({ sessionActive }: { sessionActive: boolean }) {
   const pathname = usePathname();
+  // The tapped tab is marked at once and gives way to the route when it changes.
+  const [tapped, setTapped] = useState<string | null>(null);
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (pathname !== seenPath) {
+    setSeenPath(pathname);
+    setTapped(null);
+  }
   const isActive = (href: string) =>
-    href === "/fitness" ? pathname === href : pathname.startsWith(href);
+    tapped !== null
+      ? href === tapped
+      : href === "/fitness"
+        ? pathname === href
+        : pathname.startsWith(href);
 
   // Section tabs sit on top at every width; the bottom of the screen belongs
   // to the main tab bar (38b).
@@ -38,7 +51,10 @@ export function FitnessTabs({ sessionActive }: { sessionActive: boolean }) {
             key={href}
             href={href}
             aria-current={isActive(href) ? "page" : undefined}
-            className={`-mb-px flex min-h-11 items-center justify-center gap-1.5 border-b-2 text-sm font-semibold ${
+            onClick={(e) => {
+              if (isPlainClick(e)) setTapped(href);
+            }}
+            className={`-mb-px flex min-h-11 active:opacity-60 items-center justify-center gap-1.5 border-b-2 text-sm font-semibold ${
               isActive(href)
                 ? "border-accent text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground"

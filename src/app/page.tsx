@@ -6,6 +6,7 @@ import { BlockList } from "@/components/hoy/BlockList";
 import { PlanPanel } from "@/components/hoy/PlanPanel";
 import { DEFAULT_END, DEFAULT_START } from "@/lib/default-blocks";
 import { listPresets } from "@/lib/presets";
+import { getActiveSession } from "@/lib/focus/service";
 import { FocusProvider } from "@/components/focus/FocusProvider";
 import { FocusBar } from "@/components/focus/FocusBar";
 import { PcTimePanel } from "@/components/activitywatch/PcTimePanel";
@@ -32,8 +33,14 @@ export default async function HoyPage({
     date = parsed;
   }
 
-  await closePastPlans(today);
-  const [plan, presets] = await Promise.all([getDayPlan(date), listPresets()]);
+  // One round trip: closing past days never touches today or a future day.
+  const [, plan, presets, focusSession] = await Promise.all([
+    closePastPlans(today),
+    getDayPlan(date),
+    listPresets(),
+    // Undefined on failure: FocusProvider then loads the session itself.
+    getActiveSession().catch(() => undefined),
+  ]);
   const blocks = plan?.blocks ?? [];
   const dateKey = toDateKey(date);
   const isFuture = date.getTime() > today.getTime();
@@ -50,6 +57,7 @@ export default async function HoyPage({
   return (
     <FocusProvider
       dateKey={dateKey}
+      initialSession={focusSession}
       blocks={blocks.map(({ id, startTime, activity, tag }) => ({
         id,
         startTime,

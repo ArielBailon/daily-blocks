@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeTab, TABS } from "./navigation";
+import { activeTab, isPlainClick, TABS } from "./navigation";
 
 describe("activeTab", () => {
   it.each([
@@ -36,5 +36,19 @@ describe("activeTab", () => {
       "Fitness",
       "Más",
     ]);
+  });
+});
+
+describe("isPlainClick", () => {
+  const plain = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false };
+  it("accepts a plain primary click", () => {
+    expect(isPlainClick(plain)).toBe(true);
+  });
+  it("rejects modified or non-primary clicks", () => {
+    expect(isPlainClick({ ...plain, metaKey: true })).toBe(false);
+    expect(isPlainClick({ ...plain, ctrlKey: true })).toBe(false);
+    expect(isPlainClick({ ...plain, shiftKey: true })).toBe(false);
+    expect(isPlainClick({ ...plain, altKey: true })).toBe(false);
+    expect(isPlainClick({ ...plain, button: 1 })).toBe(false);
   });
 });
