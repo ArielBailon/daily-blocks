@@ -320,6 +320,18 @@
     - [x] 38g. Entreno - Rutina (lista de días) y entreno activo con filas de
           44 px, tabla de series táctil y timer de descanso flotante. Se
           construye antes que 38f (`/feature 38g`).
+- [ ] 40. Transiciones y movimiento ligero - continuidad visual sin perder la
+      rapidez de la app (`DESIGN.md`, mundo A). Al cambiar de pestaña (barra
+      inferior y segmentado de Fitness) el contenido entra con un fundido y un
+      desplazamiento corto (150–200 ms) en la dirección de la pestaña elegida,
+      mientras las barras fijas no se mueven; el esqueleto de carga cede al
+      contenido sin saltos. Las hojas (añadir ejercicio, sustituir, presets de
+      foco) suben desde abajo y bajan al cerrarse, y las barras flotantes
+      (FocusBar, timer de descanso) entran y salen deslizándose. Solo CSS y
+      `<ViewTransition>` de React, sin dependencias nuevas; solo se animan
+      `transform` y `opacity`. Con "reducir movimiento" activado no hay
+      animación. Nada retrasa un toque: la acción ocurre al instante y el
+      movimiento solo la acompaña.
 - [ ] 36. Preparación open source (al final)
     - [ ] 36a. `.env.example` documentado y script `setup` (SESSION_SECRET,
           hash de la contraseña, claves VAPID, API_READ_TOKEN).

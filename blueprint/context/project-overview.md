@@ -1,6 +1,6 @@
 # daily-blocks - Project Overview
 
-<!-- blueprint:source-hash 0ffc2ffc9d2add47d529040ca1c52d9d4c234d0d351507c13ffaaa1062b4a032 -->
+<!-- blueprint:source-hash 9df40ebb00f70cb1db001d6555bc31f55df646f7718b6bafb10190bb459fe3f2 -->
 
 > A personal day planner that splits the day into 30-minute blocks, each with
 > a free-text activity, an optional tag and a completion checkbox, keeps an
@@ -176,6 +176,13 @@ per-block bars of 28 with a whole-day panel, and removed the Ahora half of 29.
     Fitness read views (segmented control, Resumen, Historial, session
     detail, Progreso); 38g Entreno (Rutina and the active workout: set table,
     floating rest timer; built before 38f); 38f Login and Ajustes.
+40. **Transiciones y movimiento ligero** - tab changes (bottom nav and the
+    Fitness segmented control) fade and slide 150–200 ms toward the chosen
+    tab while fixed bars stay still; the loading skeleton yields to content
+    without layout shift; sheets (add exercise, substitute, focus presets)
+    slide up and down; FocusBar and the rest timer bar slide in and out. CSS
+    and React `<ViewTransition>` only, no new dependencies, `transform` and
+    `opacity` only, none under reduced motion; motion never delays a tap.
 36. **Preparación open source** - setup script, README, repository layer,
     docker-compose with an internal scheduler, generic seed, license (MIT or
     AGPL, user picks), optional GitHub provider via Auth.js.
