@@ -17,6 +17,7 @@ import { ArcGrid } from "@/components/winter-arc/ArcGrid";
 import { DayDetail } from "@/components/winter-arc/DayDetail";
 import { RulePercentages } from "@/components/winter-arc/RulePercentages";
 import { WeekPace } from "@/components/winter-arc/WeekPace";
+import { ScreenTransition } from "@/components/layout/ScreenTransition";
 
 export const dynamic = "force-dynamic";
 
@@ -56,46 +57,48 @@ export default async function WinterArcPage({
   const detail = selected ? summary.days[selected - 1] : null;
 
   return (
-    <main className="flex flex-1 flex-col px-4 py-10 sm:px-6">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-        <ScreenHeader
-          title="Winter Arc"
-          status={
-            progress.kind === "before"
-              ? `El reto empieza el ${ARC_START}.`
-              : progress.kind === "during"
-                ? `Día ${progress.day} de ${ARC_DAYS}`
-                : `El reto de ${ARC_DAYS} días terminó.`
-          }
-        />
-
-        <section className={SECTION}>
-          <h2 className={SECTION_LABEL}>Rachas</h2>
-          <dl className={ROW_LIST}>
-            <div className={ROW}>
-              <dt>Racha actual</dt>
-              <dd className="font-semibold tabular-nums">{summary.streak.current}</dd>
-            </div>
-            <div className={ROW}>
-              <dt>Mejor racha</dt>
-              <dd className="font-semibold tabular-nums">{summary.streak.best}</dd>
-            </div>
-          </dl>
-        </section>
-
-        <div className="grid gap-6 md:grid-cols-2">
-          {week && <WeekPace week={week} focusMinutes={weekFocusMinutes} />}
-          <RulePercentages rules={summary.rules} />
-        </div>
-
-        <ArcGrid days={summary.days} todayKey={todayKey} selected={selected} />
-        {detail && (
-          <DayDetail
-            day={detail}
-            focus={focusByDay[detail.date] ?? emptyFocusSummary()}
+    <ScreenTransition>
+      <main className="flex flex-1 flex-col px-4 py-10 sm:px-6">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+          <ScreenHeader
+            title="Winter Arc"
+            status={
+              progress.kind === "before"
+                ? `El reto empieza el ${ARC_START}.`
+                : progress.kind === "during"
+                  ? `Día ${progress.day} de ${ARC_DAYS}`
+                  : `El reto de ${ARC_DAYS} días terminó.`
+            }
           />
-        )}
-      </div>
-    </main>
+
+          <section className={SECTION}>
+            <h2 className={SECTION_LABEL}>Rachas</h2>
+            <dl className={ROW_LIST}>
+              <div className={ROW}>
+                <dt>Racha actual</dt>
+                <dd className="font-semibold tabular-nums">{summary.streak.current}</dd>
+              </div>
+              <div className={ROW}>
+                <dt>Mejor racha</dt>
+                <dd className="font-semibold tabular-nums">{summary.streak.best}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {week && <WeekPace week={week} focusMinutes={weekFocusMinutes} />}
+            <RulePercentages rules={summary.rules} />
+          </div>
+
+          <ArcGrid days={summary.days} todayKey={todayKey} selected={selected} />
+          {detail && (
+            <DayDetail
+              day={detail}
+              focus={focusByDay[detail.date] ?? emptyFocusSummary()}
+            />
+          )}
+        </div>
+      </main>
+    </ScreenTransition>
   );
 }

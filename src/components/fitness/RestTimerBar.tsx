@@ -5,8 +5,10 @@ import { useEffect, useState } from "react";
 
 // Floating rest timer (38g): the one shadowed layer in DESIGN.md, docked 12 px
 // above the tab bar and 12 px from the sides, with inverted colors.
+// floating-bar + anchored name (40): slides in and out, stays still during a
+// tab change.
 const BAR_CLASS =
-  "fixed inset-x-3 bottom-[calc(var(--nav-h)+12px)] z-40 mx-auto max-w-3xl rounded-md bg-foreground px-4 py-3 text-background shadow-[0_10px_28px_rgba(0,0,0,0.28)]";
+  "floating-bar [view-transition-class:anchored] [view-transition-name:rest-bar] fixed inset-x-3 bottom-[calc(var(--nav-h)+12px)] z-40 mx-auto max-w-3xl rounded-md bg-foreground px-4 py-3 text-background shadow-[0_10px_28px_rgba(0,0,0,0.28)]";
 const BUTTON =
   "min-h-11 min-w-14 rounded-md border border-background/30 px-3 text-sm font-semibold tabular-nums transition-colors hover:border-background";
 
@@ -32,6 +34,7 @@ export function RestTimerBar({
   syncError,
   onAdjust,
   onSkip,
+  leaving = false,
 }: {
   endsAtMs: number;
   // Server clock minus device clock.
@@ -40,10 +43,12 @@ export function RestTimerBar({
   syncError: string | null;
   onAdjust: (deltaSec: 30 | -30) => void;
   onSkip: () => void;
+  // Sliding out after the rest ended or was skipped: no longer interactive.
+  leaving?: boolean;
 }) {
   const time = formatRest(useRemaining(endsAtMs, offsetMs));
   return (
-    <div className={BAR_CLASS}>
+    <div className={BAR_CLASS} data-leaving={leaving || undefined} inert={leaving}>
       <div className="flex w-full flex-col gap-2">
         <div className="flex items-center gap-2">
           <div

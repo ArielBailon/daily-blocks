@@ -24,6 +24,19 @@
   /* Bottom tab bar (38b): 58 px of tabs plus at least 22 px of bottom safe area.
      FocusBar and RestTimerBar sit on top of it. */
   --nav-h: calc(58px + max(22px, env(safe-area-inset-bottom)));
+  /* Motion (40): short, transform and opacity only, zero under reduced motion. */
+  --motion-enter: 200ms;
+  --motion-exit: 150ms;
+  --motion-reveal: 150ms;
+  --motion-shift: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-enter: 0s;
+    --motion-exit: 0s;
+    --motion-reveal: 0s;
+  }
 }
 
 @theme inline {
@@ -67,5 +80,187 @@ body {
   button:disabled,
   input[type="checkbox"]:disabled {
     cursor: not-allowed;
+  }
+}
+
+/* Tab changes (40). ScreenTransition tags each screen's <main>; the tab links
+   pass "nav-forward" (tab on the right) or "nav-back" (tab on the left). Old
+   and new screens move at the same time, so nothing waits on the animation. */
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes vt-slide {
+  from {
+    translate: var(--vt-shift) 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
+  animation:
+    var(--motion-exit) ease-in both vt-fade reverse,
+    var(--motion-exit) ease-in both vt-slide reverse;
+}
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  animation:
+    var(--motion-enter) ease-out both vt-fade,
+    var(--motion-enter) ease-out both vt-slide;
+}
+/* Forward: the old screen leaves to the left, the new one comes from the right. */
+::view-transition-old(.nav-forward),
+::view-transition-new(.nav-back) {
+  --vt-shift: calc(var(--motion-shift) * -1);
+}
+::view-transition-new(.nav-forward),
+::view-transition-old(.nav-back) {
+  --vt-shift: var(--motion-shift);
+}
+
+/* A loaded screen replacing its skeleton (or appearing without a tab type). */
+::view-transition-new(.screen-reveal) {
+  animation: var(--motion-reveal) ease-out both vt-fade;
+}
+::view-transition-old(.screen-fade-out) {
+  animation: var(--motion-reveal) ease-in both vt-fade reverse;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-enter);
+}
+
+/* Fixed bars (tab bar, focus bar, rest timer) stay still and above the screen
+   that slides under them. */
+::view-transition-group(.anchored) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(.anchored) {
+  display: none;
+}
+::view-transition-new(.anchored) {
+  animation: none;
+}
+
+/* Taps reach the live page while a transition runs. */
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* Sheets and dialogs (40): native <dialog> enter and exit. @starting-style is
+   the state it opens from; the closed state is where it goes when it closes.
+   display/overlay are discrete so it stays in the top layer while leaving
+   (browsers without overlay support close at once). */
+@layer components {
+  .sheet,
+  .dialog-rise {
+    transition:
+      translate var(--motion-exit) ease-in,
+      opacity var(--motion-exit) ease-in,
+      overlay var(--motion-exit) ease-in allow-discrete,
+      display var(--motion-exit) ease-in allow-discrete;
+  }
+  .sheet[open],
+  .dialog-rise[open] {
+    transition-duration: var(--motion-enter);
+    transition-timing-function: ease-out;
+  }
+
+  /* Bottom sheet on phones, right-hand panel from lg. */
+  .sheet {
+    translate: 0 100%;
+  }
+  .sheet[open] {
+    translate: 0 0;
+  }
+  @starting-style {
+    .sheet[open] {
+      translate: 0 100%;
+    }
+  }
+  @media (width >= 64rem) {
+    .sheet {
+      translate: 100% 0;
+    }
+    @starting-style {
+      .sheet[open] {
+        translate: 100% 0;
+      }
+    }
+  }
+
+  /* Centered dialog: rises a little while it fades in. */
+  .dialog-rise {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  .dialog-rise[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @starting-style {
+    .dialog-rise[open] {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+
+  .sheet::backdrop,
+  .dialog-rise::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--motion-exit) ease-in,
+      overlay var(--motion-exit) ease-in allow-discrete,
+      display var(--motion-exit) ease-in allow-discrete;
+  }
+  .sheet[open]::backdrop,
+  .dialog-rise[open]::backdrop {
+    opacity: 1;
+    transition-duration: var(--motion-enter);
+  }
+  @starting-style {
+    .sheet[open]::backdrop,
+    .dialog-rise[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* Floating bars (focus, rest timer): slide up on mount; data-leaving slides
+     them down while usePresence keeps them for the exit. */
+  .floating-bar {
+    transition:
+      translate var(--motion-enter) ease-out,
+      opacity var(--motion-enter) ease-out;
+  }
+  @starting-style {
+    .floating-bar {
+      opacity: 0;
+      translate: 0 16px;
+    }
+  }
+  .floating-bar[data-leaving] {
+    opacity: 0;
+    translate: 0 16px;
+    pointer-events: none;
+    transition-duration: var(--motion-exit);
+    transition-timing-function: ease-in;
   }
 }

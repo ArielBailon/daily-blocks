@@ -320,7 +320,7 @@
     - [x] 38g. Entreno - Rutina (lista de días) y entreno activo con filas de
           44 px, tabla de series táctil y timer de descanso flotante. Se
           construye antes que 38f (`/feature 38g`).
-- [ ] 40. Transiciones y movimiento ligero - continuidad visual sin perder la
+- [x] 40. Transiciones y movimiento ligero - continuidad visual sin perder la
       rapidez de la app (`DESIGN.md`, mundo A). Al cambiar de pestaña (barra
       inferior y segmentado de Fitness) el contenido entra con un fundido y un
       desplazamiento corto (150–200 ms) en la dirección de la pestaña elegida,

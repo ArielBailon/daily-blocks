@@ -7,9 +7,11 @@ import type { FocusSessionDto } from "@/lib/focus/types";
 import { useFocus, type FocusBlock } from "./FocusProvider";
 import { BreakScreen } from "./BreakScreen";
 import { useRemainingMs } from "./useRemainingMs";
+import { usePresence } from "@/components/layout/usePresence";
 
+// Anchored (40): stays still during a tab change; slides in and out itself.
 const BAR_CLASS =
-  "fixed inset-x-0 bottom-(--nav-h) z-40 border-t border-muted bg-surface px-4 py-3";
+  "floating-bar fixed inset-x-0 bottom-(--nav-h) z-40 border-t border-muted bg-surface px-4 py-3 [view-transition-class:anchored] [view-transition-name:focus-bar]";
 const BUTTON_CLASS =
   "min-h-11 rounded-lg border border-muted px-4 text-sm transition-colors enabled:hover:border-accent disabled:opacity-50";
 
@@ -34,7 +36,7 @@ function ErrorLine({ message }: { message: string }) {
   );
 }
 
-function ActiveBar({ session }: { session: FocusSessionDto }) {
+function ActiveBar({ session, leaving }: { session: FocusSessionDto; leaving: boolean }) {
   const { blocks, busy, coverage, error, offsetMs, act } = useFocus();
   const remaining = useRemainingMs(session, offsetMs);
   const working = session.status === "WORKING" || session.status === "PAUSED";
@@ -65,7 +67,12 @@ function ActiveBar({ session }: { session: FocusSessionDto }) {
   }
 
   return (
-    <section aria-label="Temporizador de foco" className={BAR_CLASS}>
+    <section
+      aria-label="Temporizador de foco"
+      className={BAR_CLASS}
+      data-leaving={leaving || undefined}
+      inert={leaving}
+    >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-2">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div className="flex flex-col">
@@ -126,8 +133,10 @@ function ActiveBar({ session }: { session: FocusSessionDto }) {
 
 export function FocusBar() {
   const { session, error, loaded, reload } = useFocus();
+  // The bar slides out with the last session after it ends (40).
+  const { shown, leaving } = usePresence(session);
 
-  if (!session) {
+  if (!shown) {
     if (!error) return null;
     return (
       <section aria-label="Temporizador de foco" className={BAR_CLASS}>
@@ -151,8 +160,8 @@ export function FocusBar() {
     <>
       {/* Keeps the last block row clear of the fixed bar. */}
       <div aria-hidden className="h-32" />
-      <ActiveBar session={session} />
-      {session.status === "BREAK" && <BreakScreen session={session} />}
+      <ActiveBar session={shown} leaving={leaving} />
+      {session?.status === "BREAK" && <BreakScreen session={session} />}
     </>
   );
 }

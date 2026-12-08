@@ -22,6 +22,7 @@ import { RestTimerBar } from "./RestTimerBar";
 import { SubstituteSheet } from "./SubstituteSheet";
 import { TodayState } from "./TodayState";
 import { useRestTimer } from "./useRestTimer";
+import { usePresence } from "@/components/layout/usePresence";
 import { useSessionAutosave } from "./useSessionAutosave";
 import { useWakeLock } from "./useWakeLock";
 import { CheckMark } from "@/components/layout/CheckMark";
@@ -32,6 +33,7 @@ import {
   SECTION,
   SECTION_LABEL,
 } from "@/components/layout/sections";
+import { ScreenTransition } from "@/components/layout/ScreenTransition";
 
 // Post-session walk inputs (37).
 const WALK_INPUTS: Record<WalkField, { label: string; inputMode: "decimal" | "numeric" }> = {
@@ -192,6 +194,9 @@ export function ActiveWorkout({
     initial: initial.restTimer,
     exercises: restExercises,
   });
+
+  // Keeps the bar for its slide-out after the rest ends or is skipped (40).
+  const restBar = usePresence(rest.active ? rest.endsAtMs : null);
 
   const allSets = exercises.flatMap((e) => e.sets);
   const doneSets = allSets.filter((s) => s.completed).length;
@@ -430,190 +435,193 @@ export function ActiveWorkout({
         </div>
       </header>
 
-      <main className={`flex flex-1 flex-col px-4 py-6 sm:px-6 ${rest.active ? "pb-44" : ""}`}>
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-          <TodayState
-            readiness={readiness}
-            returnSession={returnSession}
-            canAskReadiness={doneSets === 0}
-            onSaveReadiness={(value) => applyDayState({ readiness: value })}
-            onReturn={(value) => applyDayState({ returnSession: value })}
-          />
-
-          <Checklist
-            title="Calentamiento"
-            items={initial.warmup}
-            checked={warmupChecked}
-            onChange={changeWarmup}
-          />
-
-          {exercises.map((exercise) => (
-            <ExerciseCard
-              key={exercise.id}
-              exercise={exercise}
-              onSetsChange={(sets) => changeSets(exercise.id, sets)}
-              onSetDone={(setNumber) => rest.done(exercise.id, setNumber)}
-              onNotesChange={(notes) => changeNotes(exercise.exerciseId, notes)}
-              onRemove={() => removeExercise(exercise.id)}
-              onBusyMachine={() => openReplace(exercise.id)}
-              plates={initial.plates}
+      <ScreenTransition>
+        <main className={`flex flex-1 flex-col px-4 py-6 sm:px-6 ${rest.active ? "pb-44" : ""}`}>
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+            <TodayState
+              readiness={readiness}
+              returnSession={returnSession}
+              canAskReadiness={doneSets === 0}
+              onSaveReadiness={(value) => applyDayState({ readiness: value })}
+              onReturn={(value) => applyDayState({ returnSession: value })}
             />
-          ))}
 
-          <button
-            type="button"
-            onClick={() => setSheetOpen(true)}
-            className={SECONDARY_BUTTON}
-          >
-            + Añadir ejercicio
-          </button>
+            <Checklist
+              title="Calentamiento"
+              items={initial.warmup}
+              checked={warmupChecked}
+              onChange={changeWarmup}
+            />
 
-          <Checklist
-            title="Vuelta a la calma"
-            items={initial.cooldown}
-            checked={cooldownChecked}
-            onChange={changeCooldown}
-          />
+            {exercises.map((exercise) => (
+              <ExerciseCard
+                key={exercise.id}
+                exercise={exercise}
+                onSetsChange={(sets) => changeSets(exercise.id, sets)}
+                onSetDone={(setNumber) => rest.done(exercise.id, setNumber)}
+                onNotesChange={(notes) => changeNotes(exercise.exerciseId, notes)}
+                onRemove={() => removeExercise(exercise.id)}
+                onBusyMachine={() => openReplace(exercise.id)}
+                plates={initial.plates}
+              />
+            ))}
 
-          <section className={SECTION}>
-            <h2 className={SECTION_LABEL}>Cardio post-sesión</h2>
             <button
               type="button"
-              role="checkbox"
-              aria-checked={cardioDone}
-              onClick={() => changeCardio(!cardioDone)}
-              className="flex min-h-11 w-full items-center gap-3 border-y border-muted px-1 py-1 text-left text-[15px]"
+              onClick={() => setSheetOpen(true)}
+              className={SECONDARY_BUTTON}
             >
-              <CheckMark checked={cardioDone} />
-              <span className={cardioDone ? "text-muted-foreground line-through" : ""}>
-                Caminata inclinada en zona 2
-              </span>
+              + Añadir ejercicio
             </button>
-            <div className="mt-1 grid grid-cols-2 gap-3">
-              {WALK_FIELD_KEYS.map((field) => {
-                const id = `walk-${field}`;
-                const error = walkErrors[field];
-                return (
-                  <div key={field} className="flex flex-col gap-1">
-                    <label
-                      htmlFor={id}
-                      className="text-[13px] font-bold text-muted-foreground"
-                    >
-                      {WALK_INPUTS[field].label}
-                    </label>
-                    <input
-                      id={id}
-                      type="text"
-                      inputMode={WALK_INPUTS[field].inputMode}
-                      autoComplete="off"
-                      value={walkText[field]}
-                      onChange={(e) => changeWalk(field, e.target.value)}
-                      aria-invalid={error ? true : undefined}
-                      aria-describedby={error ? `${id}-error` : undefined}
-                      className={`${FIELD} ${error ? "border-status-red" : ""}`}
-                    />
-                    {error && (
-                      <p id={`${id}-error`} role="alert" className="text-xs text-status-red">
-                        {error}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
 
-          <section className={`${SECTION} border-t border-muted pt-4`}>
-            {actionError && (
-              <p role="alert" className="text-sm text-status-red">
-                {actionError}
-              </p>
-            )}
-            {confirmDiscard ? (
-              <div className="flex flex-col gap-3">
-                <p>¿Descartar esta sesión? Se perderán todas las series.</p>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    disabled={working}
-                    onClick={discard}
-                    className="min-h-11 rounded-md bg-status-red px-4 text-sm font-semibold text-accent-foreground disabled:opacity-50"
-                  >
-                    Sí, descartar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmDiscard(false)}
-                    className={SECONDARY_BUTTON}
-                  >
-                    Cancelar
-                  </button>
-                </div>
+            <Checklist
+              title="Vuelta a la calma"
+              items={initial.cooldown}
+              checked={cooldownChecked}
+              onChange={changeCooldown}
+            />
+
+            <section className={SECTION}>
+              <h2 className={SECTION_LABEL}>Cardio post-sesión</h2>
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={cardioDone}
+                onClick={() => changeCardio(!cardioDone)}
+                className="flex min-h-11 w-full items-center gap-3 border-y border-muted px-1 py-1 text-left text-[15px]"
+              >
+                <CheckMark checked={cardioDone} />
+                <span className={cardioDone ? "text-muted-foreground line-through" : ""}>
+                  Caminata inclinada en zona 2
+                </span>
+              </button>
+              <div className="mt-1 grid grid-cols-2 gap-3">
+                {WALK_FIELD_KEYS.map((field) => {
+                  const id = `walk-${field}`;
+                  const error = walkErrors[field];
+                  return (
+                    <div key={field} className="flex flex-col gap-1">
+                      <label
+                        htmlFor={id}
+                        className="text-[13px] font-bold text-muted-foreground"
+                      >
+                        {WALK_INPUTS[field].label}
+                      </label>
+                      <input
+                        id={id}
+                        type="text"
+                        inputMode={WALK_INPUTS[field].inputMode}
+                        autoComplete="off"
+                        value={walkText[field]}
+                        onChange={(e) => changeWalk(field, e.target.value)}
+                        aria-invalid={error ? true : undefined}
+                        aria-describedby={error ? `${id}-error` : undefined}
+                        className={`${FIELD} ${error ? "border-status-red" : ""}`}
+                      />
+                      {error && (
+                        <p id={`${id}-error`} role="alert" className="text-xs text-status-red">
+                          {error}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-            ) : askingElbow ? (
-              <div className="flex flex-col gap-3">
-                <p id="elbow-question" className="font-semibold">
-                  Dolor de codo hoy <span className="font-normal text-muted-foreground">(0 = nada · 10 = máximo)</span>
+            </section>
+
+            <section className={`${SECTION} border-t border-muted pt-4`}>
+              {actionError && (
+                <p role="alert" className="text-sm text-status-red">
+                  {actionError}
                 </p>
-                <div role="group" aria-labelledby="elbow-question" className="grid grid-cols-6 gap-2 sm:grid-cols-11">
-                  {Array.from({ length: 11 }, (_, n) => (
+              )}
+              {confirmDiscard ? (
+                <div className="flex flex-col gap-3">
+                  <p>¿Descartar esta sesión? Se perderán todas las series.</p>
+                  <div className="flex gap-2">
                     <button
-                      key={n}
                       type="button"
                       disabled={working}
-                      onClick={() => finish(n)}
-                      className="min-h-11 rounded-md border border-muted tabular-nums transition-colors hover:border-accent disabled:opacity-50"
+                      onClick={discard}
+                      className="min-h-11 rounded-md bg-status-red px-4 text-sm font-semibold text-accent-foreground disabled:opacity-50"
                     >
-                      {n}
+                      Sí, descartar
                     </button>
-                  ))}
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDiscard(false)}
+                      className={SECONDARY_BUTTON}
+                    >
+                      Cancelar
+                    </button>
+                  </div>
                 </div>
-                <div className="flex gap-2">
+              ) : askingElbow ? (
+                <div className="flex flex-col gap-3">
+                  <p id="elbow-question" className="font-semibold">
+                    Dolor de codo hoy <span className="font-normal text-muted-foreground">(0 = nada · 10 = máximo)</span>
+                  </p>
+                  <div role="group" aria-labelledby="elbow-question" className="grid grid-cols-6 gap-2 sm:grid-cols-11">
+                    {Array.from({ length: 11 }, (_, n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        disabled={working}
+                        onClick={() => finish(n)}
+                        className="min-h-11 rounded-md border border-muted tabular-nums transition-colors hover:border-accent disabled:opacity-50"
+                      >
+                        {n}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={working}
+                      onClick={() => finish(null)}
+                      className={SECONDARY_BUTTON}
+                    >
+                      Omitir
+                    </button>
+                    <button
+                      type="button"
+                      disabled={working}
+                      onClick={() => setAskingElbow(false)}
+                      className={SECONDARY_BUTTON}
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2 sm:flex-row">
                   <button
                     type="button"
                     disabled={working}
-                    onClick={() => finish(null)}
-                    className={SECONDARY_BUTTON}
+                    onClick={() => finish()}
+                    className={`${PRIMARY_BUTTON} flex-1`}
                   >
-                    Omitir
+                    Terminar sesión
                   </button>
                   <button
                     type="button"
                     disabled={working}
-                    onClick={() => setAskingElbow(false)}
-                    className={SECONDARY_BUTTON}
+                    onClick={() => setConfirmDiscard(true)}
+                    className={`${SECONDARY_BUTTON} min-h-12`}
                   >
-                    Cancelar
+                    Descartar
                   </button>
                 </div>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <button
-                  type="button"
-                  disabled={working}
-                  onClick={() => finish()}
-                  className={`${PRIMARY_BUTTON} flex-1`}
-                >
-                  Terminar sesión
-                </button>
-                <button
-                  type="button"
-                  disabled={working}
-                  onClick={() => setConfirmDiscard(true)}
-                  className={`${SECONDARY_BUTTON} min-h-12`}
-                >
-                  Descartar
-                </button>
-              </div>
-            )}
-          </section>
-        </div>
-      </main>
+              )}
+            </section>
+          </div>
+        </main>
+      </ScreenTransition>
 
-      {rest.active && (
+      {restBar.shown !== null && (
         <RestTimerBar
-          endsAtMs={rest.endsAtMs}
+          endsAtMs={restBar.shown}
+          leaving={restBar.leaving}
           offsetMs={rest.offsetMs}
           pushOff={rest.pushOff}
           syncError={rest.syncError}

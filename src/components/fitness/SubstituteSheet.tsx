@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SECONDARY_BUTTON } from "@/components/layout/sections";
 
 export type SubstituteOption = { id: number; label: string };
@@ -25,6 +25,13 @@ export function SubstituteSheet({
   const dialog = useRef<HTMLDialogElement>(null);
   const open = title !== null;
 
+  // Keep the last open content while the sheet slides out (40): the parent
+  // clears the title and options as soon as it closes.
+  const [shown, setShown] = useState({ title, options });
+  if (open && (title !== shown.title || options !== shown.options)) {
+    setShown({ title, options });
+  }
+
   useEffect(() => {
     const el = dialog.current;
     if (!el) return;
@@ -39,12 +46,12 @@ export function SubstituteSheet({
       onClick={(e) => {
         if (e.target === dialog.current) onClose();
       }}
-      aria-label={title ?? "Sustituir ejercicio"}
-      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85dvh] w-full max-w-none overflow-hidden rounded-t-2xl border border-muted bg-surface p-0 text-foreground backdrop:bg-black/60 lg:inset-y-0 lg:left-auto lg:right-0 lg:max-h-none lg:w-96 lg:rounded-none lg:rounded-l-2xl"
+      aria-label={shown.title ?? "Sustituir ejercicio"}
+      className="sheet fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85dvh] w-full max-w-none overflow-hidden rounded-t-2xl border border-muted bg-surface p-0 text-foreground backdrop:bg-black/60 lg:inset-y-0 lg:left-auto lg:right-0 lg:max-h-none lg:w-96 lg:rounded-none lg:rounded-l-2xl"
     >
       <div className="flex max-h-[85dvh] flex-col lg:h-dvh lg:max-h-none">
         <div className="flex items-center gap-2 border-b border-muted p-4">
-          <h2 className="min-w-0 flex-1 truncate font-semibold">{title}</h2>
+          <h2 className="min-w-0 flex-1 truncate font-semibold">{shown.title}</h2>
           <button
             type="button"
             onClick={onClose}
@@ -60,11 +67,11 @@ export function SubstituteSheet({
               {error}
             </p>
           )}
-          {options.length === 0 ? (
+          {shown.options.length === 0 ? (
             <p className="text-muted-foreground">No hay sustitutos disponibles.</p>
           ) : (
             <ul className="border-y border-muted">
-              {options.map((o) => (
+              {shown.options.map((o) => (
                 <li className="border-b border-muted last:border-b-0" key={o.id}>
                   <button
                     type="button"

@@ -59,7 +59,7 @@ export function AddExerciseSheet({
         if (e.target === dialog.current) onClose();
       }}
       aria-label="Añadir ejercicio"
-      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85dvh] w-full max-w-none overflow-hidden rounded-t-2xl border border-muted bg-surface p-0 text-foreground backdrop:bg-black/60 lg:inset-y-0 lg:left-auto lg:right-0 lg:max-h-none lg:w-96 lg:rounded-none lg:rounded-l-2xl"
+      className="sheet fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85dvh] w-full max-w-none overflow-hidden rounded-t-2xl border border-muted bg-surface p-0 text-foreground backdrop:bg-black/60 lg:inset-y-0 lg:left-auto lg:right-0 lg:max-h-none lg:w-96 lg:rounded-none lg:rounded-l-2xl"
     >
       <div className="flex max-h-[85dvh] flex-col lg:h-dvh lg:max-h-none">
         <div className="flex items-center gap-2 border-b border-muted p-4">

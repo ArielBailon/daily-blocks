@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { activeTab, isPlainClick, TABS, type TabKey } from "@/lib/navigation";
+import { activeTab, isPlainClick, navDirection, TABS, type TabKey } from "@/lib/navigation";
+
+const TAB_ORDER = TABS.map((tab) => tab.key);
 
 // 24 px line icons (DESIGN.md › Navigation), drawn like FitnessTabs.
 const ICONS: Record<TabKey, ReactNode> = {
@@ -48,6 +50,8 @@ export function NavBar() {
   }
   if (pathname === "/login") return null;
   const current = tapped ?? activeTab(pathname);
+  // Direction is measured from the screen on display, not the tapped tab.
+  const routeTab = activeTab(pathname);
 
   return (
     <>
@@ -55,15 +59,18 @@ export function NavBar() {
       <div aria-hidden className="h-[calc(var(--nav-h)+24px)] shrink-0" />
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-muted bg-background pb-[max(22px,env(safe-area-inset-bottom))]"
+        // Anchored (40): stays still above the screen that slides during a tab change.
+        className="fixed inset-x-0 bottom-0 z-30 [view-transition-class:anchored] [view-transition-name:tab-bar] border-t border-muted bg-background pb-[max(22px,env(safe-area-inset-bottom))]"
       >
         <ul className="mx-auto grid h-[58px] w-full max-w-lg grid-cols-5">
           {TABS.map(({ key, href, label }) => {
             const active = key === current;
+            const direction = navDirection(TAB_ORDER, routeTab, key);
             return (
               <li key={key} className="flex">
                 <Link
                   href={href}
+                  transitionTypes={direction ? [direction] : undefined}
                   aria-current={active ? "page" : undefined}
                   onClick={(e) => {
                     if (isPlainClick(e)) setTapped(key);

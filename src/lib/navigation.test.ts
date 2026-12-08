@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { activeTab, isPlainClick, TABS } from "./navigation";
+import {
+  activeFitnessTab,
+  activeTab,
+  FITNESS_TABS,
+  isPlainClick,
+  navDirection,
+  TABS,
+} from "./navigation";
 
 describe("activeTab", () => {
   it.each([
@@ -50,5 +57,47 @@ describe("isPlainClick", () => {
     expect(isPlainClick({ ...plain, shiftKey: true })).toBe(false);
     expect(isPlainClick({ ...plain, altKey: true })).toBe(false);
     expect(isPlainClick({ ...plain, button: 1 })).toBe(false);
+  });
+});
+
+describe("navDirection", () => {
+  const order = TABS.map((t) => t.key);
+  it("goes forward to a tab on the right", () => {
+    expect(navDirection(order, "hoy", "winter-arc")).toBe("nav-forward");
+  });
+  it("goes back to a tab on the left", () => {
+    expect(navDirection(order, "mas", "historial")).toBe("nav-back");
+  });
+  it("has no direction for the same tab", () => {
+    expect(navDirection(order, "fitness", "fitness")).toBeNull();
+  });
+  it("has no direction from or to an unknown tab", () => {
+    expect(navDirection(order, null, "hoy")).toBeNull();
+    expect(navDirection(order, "login", "hoy")).toBeNull();
+    expect(navDirection(order, "hoy", "login")).toBeNull();
+  });
+});
+
+describe("FITNESS_TABS and activeFitnessTab", () => {
+  it("keeps the segmented order left to right", () => {
+    expect(FITNESS_TABS.map((t) => t.href)).toEqual([
+      "/fitness",
+      "/fitness/workout",
+      "/fitness/history",
+      "/fitness/progress",
+    ]);
+  });
+  it("maps each path to its tab", () => {
+    expect(activeFitnessTab("/fitness")).toBe("/fitness");
+    expect(activeFitnessTab("/fitness/workout")).toBe("/fitness/workout");
+    expect(activeFitnessTab("/fitness/history/12")).toBe("/fitness/history");
+    expect(activeFitnessTab("/fitness/progressx")).toBeNull();
+    expect(activeFitnessTab("/historial")).toBeNull();
+  });
+  it("moves forward from Resumen to Progreso", () => {
+    const order = FITNESS_TABS.map((t) => t.href);
+    expect(navDirection(order, activeFitnessTab("/fitness"), "/fitness/progress")).toBe(
+      "nav-forward"
+    );
   });
 });

@@ -8,6 +8,7 @@ import { getAppearance } from "@/lib/appearance/settings";
 import { getFitnessSettings } from "@/lib/fitness/settings";
 import { getNotificationSettings } from "@/lib/notifications/block-settings";
 import { readVapidConfig } from "@/lib/notifications/config";
+import { ScreenTransition } from "@/components/layout/ScreenTransition";
 
 export const dynamic = "force-dynamic";
 
@@ -23,14 +24,16 @@ export default async function AjustesPage() {
   ]);
 
   return (
-    <main className="flex flex-1 flex-col px-4 py-10 sm:px-6">
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
-        <ScreenHeader title="Ajustes" />
-        <AppearanceCard initial={appearance} />
-        <NotificationsCard publicKey={publicKey} />
-        <BlockNotificationsCard initial={blockNotifications} />
-        <TrainingSettingsCard initial={training} />
-      </div>
-    </main>
+    <ScreenTransition>
+      <main className="flex flex-1 flex-col px-4 py-10 sm:px-6">
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
+          <ScreenHeader title="Ajustes" />
+          <AppearanceCard initial={appearance} />
+          <NotificationsCard publicKey={publicKey} />
+          <BlockNotificationsCard initial={blockNotifications} />
+          <TrainingSettingsCard initial={training} />
+        </div>
+      </main>
+    </ScreenTransition>
   );
 }

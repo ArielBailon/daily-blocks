@@ -12,6 +12,7 @@ import { FocusBar } from "@/components/focus/FocusBar";
 import { PcTimePanel } from "@/components/activitywatch/PcTimePanel";
 import { DistractionAlert } from "@/components/activitywatch/DistractionAlert";
 import { formatDateLong } from "@/lib/fitness/format";
+import { ScreenTransition } from "@/components/layout/ScreenTransition";
 
 export const dynamic = "force-dynamic";
 
@@ -65,61 +66,63 @@ export default async function HoyPage({
         tag,
       }))}
     >
-    <main className="flex flex-1 flex-col px-4 py-10 sm:px-6">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-        <PlanPanel
-          key={dateKey}
-          title={title}
-          status={status}
-          form={{
-            dateKey,
-            todayKey: toDateKey(today),
-            hasBlocks: blocks.length > 0,
-            initialStart: plan?.startTime ?? DEFAULT_START,
-            initialEnd: plan?.endTime ?? DEFAULT_END,
-            presets: presets.map(({ id, name, isDefault }) => ({ id, name, isDefault })),
-          }}
-        />
+    <ScreenTransition>
+      <main className="flex flex-1 flex-col px-4 py-10 sm:px-6">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+          <PlanPanel
+            key={dateKey}
+            title={title}
+            status={status}
+            form={{
+              dateKey,
+              todayKey: toDateKey(today),
+              hasBlocks: blocks.length > 0,
+              initialStart: plan?.startTime ?? DEFAULT_START,
+              initialEnd: plan?.endTime ?? DEFAULT_END,
+              presets: presets.map(({ id, name, isDefault }) => ({ id, name, isDefault })),
+            }}
+          />
 
-        <DistractionAlert dateKey={dateKey} />
+          <DistractionAlert dateKey={dateKey} />
 
-        <div className="flex flex-col gap-6 md:flex-row-reverse md:items-start">
-          <div className="flex flex-col gap-6 md:w-72 md:shrink-0 md:empty:hidden">
-            <PcTimePanel dateKey={dateKey} />
+          <div className="flex flex-col gap-6 md:flex-row-reverse md:items-start">
+            <div className="flex flex-col gap-6 md:w-72 md:shrink-0 md:empty:hidden">
+              <PcTimePanel dateKey={dateKey} />
+            </div>
+            <div className="min-w-0 flex-1">
+              {blocks.length === 0 ? (
+                <p className="py-6 text-sm text-muted-foreground">
+                  Todavía no generaste este día. Elige el horario y pulsa Generar
+                  día.
+                </p>
+              ) : (
+                <BlockList
+                  dateKey={dateKey}
+                  blocks={blocks.map(({ id, startTime, activity, completed, tag }) => ({
+                    id,
+                    startTime,
+                    activity,
+                    completed,
+                    tag,
+                  }))}
+                  folded={folded}
+                  isToday={!isFuture}
+                  initialMinutes={nowMinutes}
+                  canComplete={!isFuture}
+                  canFocus={!isFuture}
+                />
+              )}
+            </div>
           </div>
-          <div className="min-w-0 flex-1">
-            {blocks.length === 0 ? (
-              <p className="py-6 text-sm text-muted-foreground">
-                Todavía no generaste este día. Elige el horario y pulsa Generar
-                día.
-              </p>
-            ) : (
-              <BlockList
-                dateKey={dateKey}
-                blocks={blocks.map(({ id, startTime, activity, completed, tag }) => ({
-                  id,
-                  startTime,
-                  activity,
-                  completed,
-                  tag,
-                }))}
-                folded={folded}
-                isToday={!isFuture}
-                initialMinutes={nowMinutes}
-                canComplete={!isFuture}
-                canFocus={!isFuture}
-              />
-            )}
-          </div>
+
+          {blocks.length > 0 && (
+            <p className="text-center text-sm text-muted-foreground">
+              Se guarda automáticamente.
+            </p>
+          )}
         </div>
-
-        {blocks.length > 0 && (
-          <p className="text-center text-sm text-muted-foreground">
-            Se guarda automáticamente.
-          </p>
-        )}
-      </div>
-    </main>
+      </main>
+    </ScreenTransition>
     <FocusBar />
     </FocusProvider>
   );

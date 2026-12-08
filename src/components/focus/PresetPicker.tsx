@@ -6,6 +6,7 @@ import { blocksCovered, FIXED_PRESETS, type FixedPresetKey } from "@/lib/focus/c
 import { parseStoredCustom, validateCustom } from "@/lib/focus/custom";
 import { suggestPreset } from "@/lib/focus/suggest";
 import type { StartRequest } from "@/lib/focus/types";
+import { motionExitMs } from "@/lib/motion";
 import { useFocus } from "./FocusProvider";
 
 type Choice = FixedPresetKey | "CUSTOM";
@@ -62,6 +63,30 @@ export function PresetPicker({
     dialogRef.current?.showModal();
   }, []);
 
+  // BlockRow unmounts the picker on onClose, so wait for the closing
+  // transition (40) before telling it. Immediate under reduced motion.
+  function handleClosed() {
+    const el = dialogRef.current;
+    const exitMs = motionExitMs();
+    if (!el || exitMs === 0) {
+      onClose();
+      return;
+    }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      el.removeEventListener("transitionend", onEnd);
+      clearTimeout(timer);
+      onClose();
+    };
+    const onEnd = (e: TransitionEvent) => {
+      if (e.target === el) finish();
+    };
+    el.addEventListener("transitionend", onEnd);
+    const timer = setTimeout(finish, exitMs + 50);
+  }
+
   const custom = validateCustom(work, rest);
   const requested =
     choice === "CUSTOM"
@@ -114,9 +139,9 @@ export function PresetPicker({
   return (
     <dialog
       ref={dialogRef}
-      onClose={onClose}
+      onClose={handleClosed}
       aria-labelledby={`focus-title-${blockId}`}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-muted bg-surface p-5 text-foreground backdrop:bg-black/60"
+      className="dialog-rise m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-muted bg-surface p-5 text-foreground backdrop:bg-black/60"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <h2 id={`focus-title-${blockId}`} className="text-xl">
