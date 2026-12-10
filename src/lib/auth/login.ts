@@ -1,11 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { isAuthConfigured, readAuthConfig } from "./config";
 import { verifyPassword } from "./password";
-import { createSessionCookie } from "./session";
+import { issueSession, type IssuedSession } from "./session";
 import { afterFailure, checkThrottle } from "./throttle";
 
 export type LoginResult =
-  | { ok: true; cookie: ReturnType<typeof createSessionCookie> }
+  | { ok: true; session: IssuedSession }
   | { ok: false; code: "INVALID" }
   | { ok: false; code: "LOCKED"; retryAfterMin: number }
   | { ok: false; code: "NOT_CONFIGURED" };
@@ -30,7 +30,10 @@ export async function attemptLogin(
 
   if (await verifyPassword(password, config.passwordHash!)) {
     await prisma.loginThrottle.deleteMany({ where: { key } });
-    return { ok: true, cookie: createSessionCookie(config.sessionSecret!, now.getTime()) };
+    return {
+      ok: true,
+      session: issueSession(config.sessionSecret!, config.sessionVersion!, now.getTime()),
+    };
   }
 
   const next = afterFailure(row, now);

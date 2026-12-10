@@ -1,34 +1,37 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { classifyRequest, isApiPath, parseBearer } from "@/lib/auth/access";
 import { readAuthConfig } from "@/lib/auth/config";
-import { SESSION_COOKIE, readSession, safeEqual } from "@/lib/auth/session";
+import { UNAUTHORIZED_BODY, decideAccess } from "@/lib/auth/gate";
+import { SESSION_COOKIE } from "@/lib/auth/session";
 
-// Guards every page and route handler. Verifies the signed session cookie
-// (no database call) or, for GET on the read API, the Bearer API_READ_TOKEN.
+// Guards every page and route handler (no database call). The decision lives
+// in lib/auth/gate: session cookie or session Bearer anywhere, API_READ_TOKEN
+// only for GET on the read API.
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const hasSession = readSession(request.cookies.get(SESSION_COOKIE)?.value);
+  const decision = decideAccess(
+    {
+      method: request.method,
+      pathname,
+      cookie: request.cookies.get(SESSION_COOKIE)?.value,
+      authorization: request.headers.get("authorization"),
+    },
+    readAuthConfig(),
+    Date.now()
+  );
 
-  if (pathname === "/login") {
-    return hasSession ? NextResponse.redirect(new URL("/", request.url)) : NextResponse.next();
+  switch (decision) {
+    case "allow":
+      return NextResponse.next();
+    case "home":
+      return NextResponse.redirect(new URL("/", request.url));
+    case "unauthorized":
+      return NextResponse.json(UNAUTHORIZED_BODY, { status: 401 });
+    case "login": {
+      const login = new URL("/login", request.url);
+      login.searchParams.set("next", pathname + search);
+      return NextResponse.redirect(login);
+    }
   }
-
-  const access = classifyRequest(request.method, pathname);
-  if (access === "public" || hasSession) return NextResponse.next();
-
-  if (access === "readApi") {
-    const { readToken } = readAuthConfig();
-    const token = parseBearer(request.headers.get("authorization"));
-    if (readToken && token && safeEqual(token, readToken)) return NextResponse.next();
-  }
-
-  if (isApiPath(pathname)) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
-
-  const login = new URL("/login", request.url);
-  login.searchParams.set("next", pathname + search);
-  return NextResponse.redirect(login);
 }
 
 export const config = {

@@ -332,7 +332,7 @@
       `transform` y `opacity`. Con "reducir movimiento" activado no hay
       animación. Nada retrasa un toque: la acción ocurre al instante y el
       movimiento solo la acompaña.
-- [ ] 41. Token de sesión para clientes nativos - `POST /api/auth/login` con
+- [x] 41. Token de sesión para clientes nativos - `POST /api/auth/login` con
       `{ password, client: "native" }` responde `{ token, expiresAt }` en vez
       de poner la cookie (mismo formato firmado con `SESSION_SECRET`, mismo
       bloqueo tras 5 intentos, misma vida de ~30 días). `proxy.ts` acepta

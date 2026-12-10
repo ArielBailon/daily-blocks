@@ -1,5 +1,4 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { readAuthConfig } from "./config";
 
 // The only module that knows how a session is represented. Swapping it for
 // Auth.js later means changing these exports, not their callers.
@@ -8,7 +7,11 @@ export const SESSION_COOKIE = "db_session";
 export const SESSION_MAX_AGE_S = 30 * 24 * 60 * 60;
 const VERSION = 1;
 
-type Payload = { v: number; iat: number; exp: number };
+// v: token format. sv: SESSION_VERSION at issue time (absent = 1, as in the
+// cookies issued before feature 41).
+type Payload = { v: number; sv?: number; iat: number; exp: number };
+
+export type IssuedSession = { token: string; expiresAt: string };
 
 function sign(data: string, secret: string): string {
   return createHmac("sha256", secret).update(data).digest("base64url");
@@ -21,14 +24,23 @@ export function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(da, db);
 }
 
-export function signSession(secret: string, nowMs: number): string {
+// The same token is the web cookie value and the native Bearer token.
+export function issueSession(secret: string, sessionVersion: number, nowMs: number): IssuedSession {
   const iat = Math.floor(nowMs / 1000);
-  const payload: Payload = { v: VERSION, iat, exp: iat + SESSION_MAX_AGE_S };
+  const payload: Payload = { v: VERSION, sv: sessionVersion, iat, exp: iat + SESSION_MAX_AGE_S };
   const data = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  return `${data}.${sign(data, secret)}`;
+  return {
+    token: `${data}.${sign(data, secret)}`,
+    expiresAt: new Date(payload.exp * 1000).toISOString(),
+  };
 }
 
-export function verifySession(token: string | undefined, secret: string, nowMs: number): boolean {
+export function verifySession(
+  token: string | null | undefined,
+  secret: string,
+  sessionVersion: number,
+  nowMs: number
+): boolean {
   if (!token) return false;
   const dot = token.indexOf(".");
   if (dot <= 0 || dot !== token.lastIndexOf(".")) return false;
@@ -38,19 +50,13 @@ export function verifySession(token: string | undefined, secret: string, nowMs: 
     const payload = JSON.parse(Buffer.from(data, "base64url").toString("utf8")) as Partial<Payload>;
     return (
       payload.v === VERSION &&
+      (payload.sv ?? 1) === sessionVersion &&
       typeof payload.exp === "number" &&
       payload.exp > Math.floor(nowMs / 1000)
     );
   } catch {
     return false;
   }
-}
-
-// True when the cookie value is a valid, unexpired session. Fails closed when
-// SESSION_SECRET is missing.
-export function readSession(cookieValue: string | undefined, nowMs = Date.now()): boolean {
-  const { sessionSecret } = readAuthConfig();
-  return sessionSecret !== null && verifySession(cookieValue, sessionSecret, nowMs);
 }
 
 type CookieSpec = {
@@ -71,8 +77,8 @@ const baseCookie = () => ({
   path: "/" as const,
 });
 
-export function createSessionCookie(secret: string, nowMs = Date.now()): CookieSpec {
-  return { ...baseCookie(), value: signSession(secret, nowMs), maxAge: SESSION_MAX_AGE_S };
+export function createSessionCookie(token: string): CookieSpec {
+  return { ...baseCookie(), value: token, maxAge: SESSION_MAX_AGE_S };
 }
 
 export function clearSessionCookie(): CookieSpec {
