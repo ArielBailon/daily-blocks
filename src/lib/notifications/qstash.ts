@@ -7,7 +7,7 @@ export type QStashConfig = {
   token: string;
   currentSigningKey: string;
   nextSigningKey: string;
-  // Public https origin QStash calls back, e.g. https://depth30.arielbailon.dev
+  // Public https origin QStash calls back, e.g. https://kairos.arielbailon.dev
   appBaseUrl: string;
   // Optional regional endpoint shown in the Upstash console.
   qstashUrl: string | null;

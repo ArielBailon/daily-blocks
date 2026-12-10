@@ -39,7 +39,7 @@ en `http://localhost:5600/api/0/info`.
 
    ```toml
    [server]
-   cors_origins = "https://depth30.arielbailon.dev,http://localhost:3000"
+   cors_origins = "https://kairos.arielbailon.dev,http://localhost:3000"
    ```
 
    No cambies la sección `[server-testing]`.
@@ -60,7 +60,7 @@ curl -s -o /dev/null -D - -H "Origin: http://localhost:3000" http://localhost:56
 
 ## Permiso de red local en Chrome
 
-La primera vez que abras `https://depth30.arielbailon.dev` con
+La primera vez que abras `https://kairos.arielbailon.dev` con
 ActivityWatch corriendo, Chrome puede preguntar si el sitio puede acceder a
 dispositivos de tu red local. Acepta para que la integración funcione. Si lo
 rechazaste, puedes cambiarlo en la configuración del sitio (el ícono a la
