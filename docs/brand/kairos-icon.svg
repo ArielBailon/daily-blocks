@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Kairos">
+  <rect width="512" height="512" rx="112" fill="#0A0A0C"/>
+  <g id="glyph" transform="translate(256 256) scale(1.08) translate(-256 -256)">
+  <!-- Solid stem -->
+  <rect x="148" y="136" width="52" height="240" rx="10" fill="#F8FAFC"/>
+  <!-- Upper arm: two slanted time blocks -->
+  <g fill="#38BDF8">
+    <polygon points="208,256 264,256 310.67,200 254.67,200"/>
+    <polygon points="261.33,192 317.33,192 364,136 308,136"/>
+  </g>
+  <!-- Lower arm: one solid slanted block -->
+  <polygon points="208,256 264,256 364,376 308,376" fill="#F8FAFC"/>
+  </g>
+</svg>

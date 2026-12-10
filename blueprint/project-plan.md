@@ -8,8 +8,13 @@ cada día.
 Uso personal (Ariel). Un solo usuario, sin multi-tenancy ni roles por ahora.
 Desde la feature 30 la app pide login con una contraseña única (sesión por
 cookie). La API de lectura la consumirá un agente personal de fitness con un
-token Bearer (`API_READ_TOKEN`). El proyecto será open source, con una
-instancia por usuario.
+token Bearer (`API_READ_TOKEN`). Desde la feature 41 hay un segundo cliente:
+la app Android nativa **Kairos** (repo aparte `kairos-android`, Kotlin +
+Compose), que usa este mismo backend con un token Bearer de sesión obtenido
+con la misma contraseña (mismo formato firmado, misma vida de ~30 días,
+revocable con `SESSION_VERSION`). El contrato entre los dos repos es
+`docs/mobile-api.md`. Todo cambio en `/api/*` debe ser aditivo mientras las
+dos apps lo usen. El proyecto será open source, con una instancia por usuario.
 
 ## 3. Funcionalidades (MVP)
 - Vista "Hoy" como planificación por bloques: elegir la fecha (hoy o una
@@ -44,8 +49,21 @@ instancia por usuario.
 - Todo valor por defecto es configurable (por ejercicio o en `/ajustes`).
 - Al final, preparación open source: setup, README, Docker y seed genérico.
 
+### Cliente Android (features 41-45)
+- Token de sesión para clientes nativos (Bearer), aceptado en todas las rutas
+  protegidas además de la cookie.
+- Endpoints de lectura para el móvil sobre los loaders existentes; la web usa
+  las mismas funciones.
+- Soporte para el entreno offline del teléfono: horas del cliente acotadas,
+  `finish` idempotente y descanso sin Web Push.
+- Contrato `docs/mobile-api.md`, con header `X-Client` y 426 para versiones
+  viejas.
+- Nombre e íconos "Kairos" en la web y un preset de paleta "Kairos".
+- La app Android se planifica y construye en su propio repo; este repo solo
+  aporta el backend.
+
 ### Fuera de alcance
-Series de aproximación automáticas, SDK o cuenta de Firebase, multi-tenancy,
+iOS, series de aproximación automáticas, SDK o cuenta de Firebase, multi-tenancy,
 versión local-first con Capacitor y, por ahora, un editor de rutina en la app
 (la rutina se edita en el seed).
 
@@ -94,7 +112,8 @@ Winter Arc · Fitness · Más. El usuario elige libremente fondo, texto y acento
 solo avisa si el contraste falla. Fuente de verdad visual: `DESIGN.md`, mundo A.
 Instalable como PWA en el celular (ícono en la pantalla de inicio, se abre a
 pantalla completa sin barra del navegador). Sin conexión muestra una pantalla
-simple de "Sin conexión"; no hay lectura ni edición offline.
+simple de "Sin conexión"; no hay lectura ni edición offline. Desde la feature
+45 la app se llama **Kairos**, con íconos desde `docs/brand/`.
 
 ## 8. Despliegue
 Vercel, con Prisma Postgres (provisionado desde el dashboard de Vercel) como

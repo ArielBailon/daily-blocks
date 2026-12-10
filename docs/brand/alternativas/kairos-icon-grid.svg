@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Kairos">
+  <rect width="512" height="512" rx="112" fill="#0A0A0C"/>
+  <g id="glyph" transform="translate(256 256) scale(1.08) translate(-256 -256)">
+  <!-- 5x5 grid like the 90-day Winter Arc grid: stem white, arms accent, rest slate -->
+  <rect x="120" y="120" width="48" height="48" rx="9" fill="#F8FAFC"/>
+  <rect x="176" y="120" width="48" height="48" rx="9" fill="#1E293B"/>
+  <rect x="232" y="120" width="48" height="48" rx="9" fill="#1E293B"/>
+  <rect x="288" y="120" width="48" height="48" rx="9" fill="#1E293B"/>
+  <rect x="344" y="120" width="48" height="48" rx="9" fill="#38BDF8"/>
+  <rect x="120" y="176" width="48" height="48" rx="9" fill="#F8FAFC"/>
+  <rect x="176" y="176" width="48" height="48" rx="9" fill="#1E293B"/>
+  <rect x="232" y="176" width="48" height="48" rx="9" fill="#1E293B"/>
+  <rect x="288" y="176" width="48" height="48" rx="9" fill="#38BDF8"/>
+  <rect x="344" y="176" width="48" height="48" rx="9" fill="#1E293B"/>
+  <rect x="120" y="232" width="48" height="48" rx="9" fill="#F8FAFC"/>
+  <rect x="176" y="232" width="48" height="48" rx="9" fill="#38BDF8"/>
+  <rect x="232" y="232" width="48" height="48" rx="9" fill="#38BDF8"/>
+  <rect x="288" y="232" width="48" height="48" rx="9" fill="#1E293B"/>
+  <rect x="344" y="232" width="48" height="48" rx="9" fill="#1E293B"/>
+  <rect x="120" y="288" width="48" height="48" rx="9" fill="#F8FAFC"/>
+  <rect x="176" y="288" width="48" height="48" rx="9" fill="#1E293B"/>
+  <rect x="232" y="288" width="48" height="48" rx="9" fill="#1E293B"/>
+  <rect x="288" y="288" width="48" height="48" rx="9" fill="#38BDF8"/>
+  <rect x="344" y="288" width="48" height="48" rx="9" fill="#1E293B"/>
+  <rect x="120" y="344" width="48" height="48" rx="9" fill="#F8FAFC"/>
+  <rect x="176" y="344" width="48" height="48" rx="9" fill="#1E293B"/>
+  <rect x="232" y="344" width="48" height="48" rx="9" fill="#1E293B"/>
+  <rect x="288" y="344" width="48" height="48" rx="9" fill="#1E293B"/>
+  <rect x="344" y="344" width="48" height="48" rx="9" fill="#38BDF8"/>
+  </g>
+</svg>

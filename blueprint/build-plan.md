@@ -332,6 +332,32 @@
       `transform` y `opacity`. Con "reducir movimiento" activado no hay
       animación. Nada retrasa un toque: la acción ocurre al instante y el
       movimiento solo la acompaña.
+- [ ] 41. Token de sesión para clientes nativos - `POST /api/auth/login` con
+      `{ password, client: "native" }` responde `{ token, expiresAt }` en vez
+      de poner la cookie (mismo formato firmado con `SESSION_SECRET`, mismo
+      bloqueo tras 5 intentos, misma vida de ~30 días). `proxy.ts` acepta
+      `Authorization: Bearer <token de sesión>` en todas las rutas protegidas,
+      además de la cookie; `API_READ_TOKEN` sigue igual (solo lectura). Un
+      `SESSION_VERSION` en el payload revoca los tokens perdidos, sin tabla de
+      sesiones. Referencia: `docs/mobile-plan.md` §4.
+- [ ] 42. Endpoints de lectura para el móvil - `GET /api/days/[date]`,
+      `/api/presets`, `/api/fitness/workout`, `/api/fitness/dashboard`,
+      `/api/fitness/sessions/[id]/summary` y `/api/fitness/progress?semana=`,
+      todos sobre los loaders existentes, sin lógica nueva; las páginas web
+      usan las mismas funciones para que no se separen.
+- [ ] 43. Soporte para el entreno offline - `completedAt` por serie y
+      `finishedAt` en `…/finish` opcionales, aceptados solo entre el inicio de
+      la sesión y ahora (+ un margen pequeño); `…/finish` idempotente
+      (devuelve el resumen en vez de 409); `POST …/rest-timer` con
+      `notify: false` registra el descanso sin programar Web Push.
+- [ ] 44. Contrato `docs/mobile-api.md` - cada endpoint del móvil con request,
+      response, errores y ejemplos, al estilo de `docs/fitness-api.md`; header
+      `X-Client: android/<versionCode>` y 426 con mensaje si la versión es
+      demasiado vieja. Es la fuente de tipos del repo Android.
+- [ ] 45. Kairos en la web - nombre "Kairos" en `manifest.ts`, `layout.tsx` y
+      el título por defecto de `sw.js`; íconos de la PWA (`icon.tsx`,
+      `apple-icon`) desde `docs/brand/`; preset de paleta "Kairos" (`#0A0A0C`
+      / `#F8FAFC` / `#38BDF8`) en Ajustes. Independiente de 41–44.
 - [ ] 36. Preparación open source (al final)
     - [ ] 36a. `.env.example` documentado y script `setup` (SESSION_SECRET,
           hash de la contraseña, claves VAPID, API_READ_TOKEN).

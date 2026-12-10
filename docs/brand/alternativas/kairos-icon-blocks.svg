@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Kairos">
+  <rect width="512" height="512" rx="112" fill="#0A0A0C"/>
+  <g id="glyph" transform="translate(256 256) scale(1.18) translate(-256 -256)">
+  <!-- Stem: progress bar in 4 segments, filled from the bottom (top one pending) -->
+  <rect x="152" y="136" width="48" height="54" rx="8" fill="#1E293B"/>
+  <rect x="152" y="198" width="48" height="54" rx="8" fill="#F8FAFC"/>
+  <rect x="152" y="260" width="48" height="54" rx="8" fill="#F8FAFC"/>
+  <rect x="152" y="322" width="48" height="54" rx="8" fill="#F8FAFC"/>
+  <!-- Arms: time blocks stepping out from the stem -->
+  <g fill="#38BDF8">
+    <rect x="208" y="216" width="56" height="36" rx="7"/>
+    <rect x="256" y="176" width="56" height="36" rx="7"/>
+    <rect x="304" y="136" width="56" height="36" rx="7"/>
+    <rect x="208" y="260" width="56" height="36" rx="7"/>
+    <rect x="256" y="300" width="56" height="36" rx="7"/>
+    <rect x="304" y="340" width="56" height="36" rx="7"/>
+  </g>
+  </g>
+</svg>

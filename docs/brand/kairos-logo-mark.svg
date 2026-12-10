@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="148 136 216 240" role="img" aria-label="Kairos" fill="currentColor">
+  <!-- Single colour (currentColor): takes the user's accent in the UI and is
+       the Android themed-icon (monochrome) layer. Same geometry as kairos-icon.svg. -->
+  <rect x="148" y="136" width="52" height="240" rx="10"/>
+  <polygon points="208,256 264,256 310.67,200 254.67,200"/>
+  <polygon points="261.33,192 317.33,192 364,136 308,136"/>
+  <polygon points="208,256 264,256 364,376 308,376"/>
+</svg>

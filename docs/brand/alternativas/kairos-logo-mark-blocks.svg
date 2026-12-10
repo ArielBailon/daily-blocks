@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="152 136 208 240" role="img" aria-label="Kairos" fill="currentColor">
+  <!-- Single colour (currentColor): takes the user's accent in the UI and
+       serves as the Android themed-icon (monochrome) layer. -->
+  <rect x="152" y="136" width="48" height="54" rx="8" opacity="0.35"/>
+  <rect x="152" y="198" width="48" height="54" rx="8"/>
+  <rect x="152" y="260" width="48" height="54" rx="8"/>
+  <rect x="152" y="322" width="48" height="54" rx="8"/>
+  <rect x="208" y="216" width="56" height="36" rx="7"/>
+  <rect x="256" y="176" width="56" height="36" rx="7"/>
+  <rect x="304" y="136" width="56" height="36" rx="7"/>
+  <rect x="208" y="260" width="56" height="36" rx="7"/>
+  <rect x="256" y="300" width="56" height="36" rx="7"/>
+  <rect x="304" y="340" width="56" height="36" rx="7"/>
+</svg>

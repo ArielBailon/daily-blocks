@@ -1,6 +1,6 @@
 # daily-blocks - Project Overview
 
-<!-- blueprint:source-hash 9df40ebb00f70cb1db001d6555bc31f55df646f7718b6bafb10190bb459fe3f2 -->
+<!-- blueprint:source-hash 253a73b3c996c71862b029633685f31abea084426b8a6acb216e91c30368cf78 -->
 
 > A personal day planner that splits the day into 30-minute blocks, each with
 > a free-text activity, an optional tag and a completion checkbox, keeps an
@@ -16,12 +16,14 @@ done.
 ## Users
 
 Personal use only (Ariel). Single user, no multi-tenancy, no roles or
-accounts. Until 30a lands the app has no authentication: every page and API
-route is public at the deployed URL. From 30a on, a single-password login
-(signed session cookie) protects everything, and the read API also accepts a
-Bearer `API_READ_TOKEN` for the user's personal fitness agent. The project will
-be open source, one instance per user. Used from desktop and mobile browsers;
-mobile is the primary surface for the daily view and the gym.
+accounts. A single-password login (signed session cookie, 30a) protects
+everything; the read API also accepts a Bearer `API_READ_TOKEN` for the user's
+personal fitness agent. From 41 on there is a second client: the native
+Android app **Kairos** (separate repo `kairos-android`, Kotlin + Compose),
+which uses this same backend with a Bearer session token obtained with the
+same password. The contract between the repos is `docs/mobile-api.md`. Open
+source, one instance per user. Mobile is the primary surface for the daily
+view and the gym.
 
 ## Usage model
 
@@ -32,14 +34,17 @@ mobile is the primary surface for the daily view and the gym.
   sessions without the new data must keep working.
 - Business logic lives in `src/lib/fitness/` and `src/lib/notifications/` as
   pure functions with tests; UI and route handlers only orchestrate.
-- Out of scope: automatic warm-up sets, Firebase SDK or accounts,
-  local-first/Capacitor, an in-app routine editor (on hold).
+- `/api/*` has two clients (web and Android): every change must be additive
+  or keep the previous shape until both apps update.
+- Out of scope: iOS, automatic warm-up sets, Firebase SDK or accounts,
+  local-first/Capacitor, an in-app routine editor (on hold). The Android app
+  itself is planned and built in its own repo.
 
 ## Features
 
-Features 1-35 are built; 37, then 36, are planned (30-36 are the Workout Engine master plan:
-technical base, gym efficiency, progression, return/readiness/elbow, summary
-and data, block notifications, open source, in that order). 1-10 were the original template-based checklist;
+Features 1-40 are built (no 39); 41-45 (backend for the Android client and
+the Kairos name), then 36, are planned. 30-36 are the Workout Engine master
+plan. 1-10 were the original template-based checklist;
 11-16 moved the app to the block planner and retired the template model. The
 headline is **"Hoy" as block planning (13)**. 17 made the app installable.
 18-21 add the **Winter Arc**: a 90-day challenge measured only from block tags
@@ -48,22 +53,16 @@ that live inside the blocks and mark them done automatically. 27-29 add
 **ActivityWatch**, read by the browser straight from the local ActivityWatch
 server and never stored by daily-blocks.
 
-The fix "Panel de tiempo en la PC" (2026-11-25) retired 14 and 25, replaced the
-per-block bars of 28 with a whole-day panel, and removed the Ahora half of 29.
+The 2026-11-25 fix retired 14 and 25, turned 28 into a whole-day panel and
+removed the Ahora half of 29.
 
-1. **Layout and navigation** - app shell with navigation.
-2. **Prisma data schema** - original models on Postgres.
-3. **Template CRUD** - *retired in 16.*
-4. **Weekday recurrence** - *retired in 16.*
-5. **Default template** - *retired in 16.*
-6. **Automatic daily plan generation** - *replaced by 13.*
-7. **"Hoy" checklist view** - *replaced by 13.*
+1-2. **Layout and Prisma schema** - app shell and original models.
+3-7, 9, 10. Template CRUD, weekday recurrence, default template, automatic
+   generation, checklist view, manual edit, history view - *retired in 16 or
+   replaced by 13/15.*
 8. **Day close-out** - past days become an immutable snapshot and can't be
    edited. *Still applies.*
-9. **Manual edit of today's plan** - *replaced by 13.*
-10. **History view** - *replaced by 15.*
-11. **Global dark theme** - near-black background, cards with a subtle border,
-    terracotta accent; serif headings, sans body text.
+11. **Global dark theme** - *superseded by 38.*
 12. **Block day model** - `DailyPlan` gains start/end time and a misc-tasks
     list; new `Block` model. Additive migration.
 13. **Block planning in "Hoy"** *(headline)* - pick the date (today or future)
@@ -183,6 +182,28 @@ per-block bars of 28 with a whole-day panel, and removed the Ahora half of 29.
     slide up and down; FocusBar and the rest timer bar slide in and out. CSS
     and React `<ViewTransition>` only, no new dependencies, `transform` and
     `opacity` only, none under reduced motion; motion never delays a tap.
+41. **Token de sesión para clientes nativos** - `POST /api/auth/login` with
+    `{ password, client: "native" }` returns `{ token, expiresAt }` instead
+    of the cookie (same `SESSION_SECRET` signed format, same 5-failure
+    lockout, same ~30-day life). `proxy.ts` accepts `Authorization: Bearer
+    <session token>` on every protected route besides the cookie;
+    `API_READ_TOKEN` unchanged (read-only). A `SESSION_VERSION` in the payload
+    revokes lost tokens; no sessions table.
+42. **Endpoints de lectura para el móvil** - `GET /api/days/[date]`,
+    `/api/presets`, `/api/fitness/workout`, `/api/fitness/dashboard`,
+    `/api/fitness/sessions/[id]/summary`, `/api/fitness/progress?semana=` on
+    the existing loaders, no new logic; web pages call the same functions.
+43. **Soporte para el entreno offline** - optional per-set `completedAt` and
+    `finishedAt` on `…/finish`, accepted only between session start and now
+    (+ small margin); idempotent `…/finish` (summary instead of 409);
+    `POST …/rest-timer` with `notify: false` records rest without Web Push.
+44. **Contrato `docs/mobile-api.md`** - every mobile endpoint with request,
+    response, errors and examples (style of `docs/fitness-api.md`);
+    `X-Client: android/<versionCode>` header and 426 for too-old versions.
+    Source of the Android repo's types.
+45. **Kairos en la web** - "Kairos" in `manifest.ts`, `layout.tsx` and the
+    default `sw.js` title; PWA icons from `docs/brand/`; "Kairos" palette
+    preset (`#0A0A0C` / `#F8FAFC` / `#38BDF8`). Independent of 41-44.
 36. **Preparación open source** - setup script, README, repository layer,
     docker-compose with an internal scheduler, generic seed, license (MIT or
     AGPL, user picks), optional GitHub provider via Auth.js.
@@ -271,15 +292,12 @@ Not applicable - personal-use tool.
 
 ## UI/UX
 
-Feature 38 replaces the terracotta dark theme and serif headings with the
-Esencial direction (`DESIGN.md`, world A) and a user-chosen palette; the
-lines below describe the app before 38.
-
-Minimalist. Dark theme across the whole app: near-black background, cards
-with a subtle border, terracotta accent, serif headings, sans body text. Must
-work well on a narrow mobile viewport.
-
-Design reference: `blueprint/reference/planificacion-por-bloques.png`.
+Esencial direction (38, `DESIGN.md` world A): system font, no cards or
+shadows, 44 px rows with hairlines, user-chosen palette. It replaced the
+original terracotta dark theme and serif headings. Must work well on a narrow
+mobile viewport. From 45 the web app is named **Kairos** (icons from
+`docs/brand/`). Original layout reference:
+`blueprint/reference/planificacion-por-bloques.png`.
 
 - `/` (Hoy) - date, start and end with "Generar día" and "Vaciar"; one row per
   block with 24-hour time (on-the-hour bold, half-hours muted), activity, tag
@@ -291,7 +309,8 @@ Design reference: `blueprint/reference/planificacion-por-bloques.png`.
 - `/fitness` - Dashboard, Workout, History, Progress.
 - `/login` (30a) and `/ajustes` (30b: notifications, later fitness and
   block-notification settings).
-- Navigation: Hoy, Historial, Winter Arc, Fitness, Plantillas.
+- Navigation: fixed bottom bar Hoy · Historial · Winter Arc · Fitness · Más
+  (Más = Plantillas + Ajustes).
 - Installable as a PWA; offline shows only a "Sin conexión" screen.
 
 ## Deployment
@@ -319,7 +338,9 @@ Design reference: `blueprint/reference/planificacion-por-bloques.png`.
 
 - `project-plan.md` never mentions the Winter Arc, tags, default blocks, the
   read API, Fitness, the Pomodoro or ActivityWatch (18-29 exist only in
-  `build-plan.md`). Its navigation still lists only Hoy and Historial.
+  `build-plan.md`). Its §7 "Navegación: Hoy e Historial" line predates 38b.
+- Whether the "Kairos" preset becomes the default palette (45) is open in
+  `docs/mobile-plan.md` §9.
 - `/plantillas` (routine presets for "Generar día", model `RoutinePreset`)
   exists in the code and the NavBar, but neither plan describes it; feature 19
   still says the default blocks are a code constant and that templates do not
