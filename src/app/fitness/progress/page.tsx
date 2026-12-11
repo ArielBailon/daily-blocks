@@ -2,11 +2,9 @@ import Link from "next/link";
 import { Sparkline } from "@/components/fitness/Sparkline";
 import { TrophyIcon } from "@/components/fitness/TrophyIcon";
 import { VolumeChart } from "@/components/fitness/VolumeChart";
-import { parseDateKey } from "@/lib/date";
 import { formatDateShort, formatSet } from "@/lib/fitness/format";
-import { loadExerciseProgress, loadWeekVolume } from "@/lib/fitness/progress";
-import { plannedVolume } from "@/lib/fitness/volume";
-import { addDays, localDateKey, weekStart } from "@/lib/fitness/week";
+import { loadProgressView } from "@/lib/fitness/views";
+import { addDays } from "@/lib/fitness/week";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { SECTION, SECTION_LABEL } from "@/components/layout/sections";
 import { ScreenTransition } from "@/components/layout/ScreenTransition";
@@ -23,26 +21,14 @@ export default async function ProgressPage({
   searchParams: Promise<{ semana?: string | string[] }>;
 }) {
   const { semana } = await searchParams;
-  const currentWeek = weekStart(localDateKey());
-  const requested = typeof semana === "string" ? semana : null;
-  // Any day of a past week selects that week; the future is clamped to this one.
-  const week =
-    requested && parseDateKey(requested)
-      ? weekStart(requested) > currentWeek
-        ? currentWeek
-        : weekStart(requested)
-      : currentWeek;
-
-  const [done, exercises] = await Promise.all([
-    loadWeekVolume(week),
-    loadExerciseProgress(),
-  ]);
-  const planned = plannedVolume();
-  const isCurrent = week === currentWeek;
-  const sorted = [...exercises].sort(
-    (a, b) =>
-      b.sessions.length - a.sessions.length || a.name.localeCompare(b.name, "es")
-  );
+  const {
+    week,
+    previousWeek,
+    nextWeek,
+    done,
+    planned,
+    exercises: sorted,
+  } = await loadProgressView(typeof semana === "string" ? semana : null);
 
   return (
     <ScreenTransition>
@@ -55,7 +41,7 @@ export default async function ProgressPage({
               <h2 className={SECTION_LABEL}>Series por semana</h2>
               <nav aria-label="Semana" className="flex items-center justify-between gap-2 sm:justify-end">
                 <Link
-                  href={`/fitness/progress?semana=${addDays(week, -7)}`}
+                  href={`/fitness/progress?semana=${previousWeek}`}
                   aria-label="Semana anterior"
                   className={`${NAV_BUTTON} hover:border-accent`}
                 >
@@ -64,7 +50,7 @@ export default async function ProgressPage({
                 <span className="min-w-36 text-center text-sm tabular-nums">
                   {formatDateShort(week)} – {formatDateShort(addDays(week, 6))}
                 </span>
-                {isCurrent ? (
+                {nextWeek === null ? (
                   <span
                     aria-disabled="true"
                     aria-label="Semana siguiente (no disponible)"
@@ -74,7 +60,7 @@ export default async function ProgressPage({
                   </span>
                 ) : (
                   <Link
-                    href={`/fitness/progress?semana=${addDays(week, 7)}`}
+                    href={`/fitness/progress?semana=${nextWeek}`}
                     aria-label="Semana siguiente"
                     className={`${NAV_BUTTON} hover:border-accent`}
                   >

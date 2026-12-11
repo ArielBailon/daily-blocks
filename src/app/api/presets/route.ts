@@ -1,7 +1,21 @@
 import { NextResponse } from "next/server";
-import { createPreset } from "@/lib/presets";
+import { createPreset, listPresets } from "@/lib/presets";
 import { createPresetInput } from "@/lib/validation/preset";
 import { presetErrorResponse } from "@/lib/preset-http";
+
+export const dynamic = "force-dynamic";
+
+// Presets in their list order (42): the Android client's "Generar día" picker.
+export async function GET() {
+  try {
+    return NextResponse.json({ presets: await listPresets() });
+  } catch {
+    return NextResponse.json(
+      { error: "Error al leer las plantillas" },
+      { status: 500 }
+    );
+  }
+}
 
 export async function POST(request: Request) {
   let body: unknown;

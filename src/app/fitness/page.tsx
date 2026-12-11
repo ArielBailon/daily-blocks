@@ -1,8 +1,7 @@
 import { DeloadCard } from "@/components/fitness/DeloadCard";
 import { QuickStart } from "@/components/fitness/QuickStart";
 import { WeightCard } from "@/components/fitness/WeightCard";
-import { loadDashboard } from "@/lib/fitness/dashboard";
-import { loadDeloadState } from "@/lib/fitness/deload-state";
+import { loadDashboardView } from "@/lib/fitness/views";
 import { formatDateShort, formatSet } from "@/lib/fitness/format";
 import { ROW, ROW_LIST, SECTION, SECTION_LABEL } from "@/components/layout/sections";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
@@ -14,8 +13,8 @@ const CARD = SECTION;
 const CARD_TITLE = SECTION_LABEL;
 
 export default async function FitnessDashboardPage() {
-  const [data, deload] = await Promise.all([loadDashboard(), loadDeloadState()]);
-  const { stats } = data;
+  const data = await loadDashboardView();
+  const { stats, deload } = data;
 
   return (
     <ScreenTransition>

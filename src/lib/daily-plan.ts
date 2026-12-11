@@ -2,6 +2,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { buildBlockTimes } from "@/lib/blocks";
 import { planDefaultContent, type Routine } from "@/lib/default-blocks";
+import { toDayDto, type DayDto } from "@/lib/day-view";
 
 const blocksInOrder = { blocks: { orderBy: { startTime: "asc" as const } } };
 
@@ -106,4 +107,11 @@ export async function closePastPlans(today: Date) {
     data: { closed: true },
   });
   closedFor = today.getTime();
+}
+
+// The Hoy day (42) for the page and GET /api/days/[date]. One round trip:
+// closing past days never touches today or a future day.
+export async function loadDay(date: Date, today: Date): Promise<DayDto> {
+  const [, plan] = await Promise.all([closePastPlans(today), getDayPlan(date)]);
+  return toDayDto(date, today, plan);
 }

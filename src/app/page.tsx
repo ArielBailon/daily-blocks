@@ -1,10 +1,9 @@
-import { closePastPlans, getDayPlan } from "@/lib/daily-plan";
+import { loadDay } from "@/lib/daily-plan";
 import { redirect } from "next/navigation";
-import { localMinutesOfDay, parseDateKey, resolveToday, toDateKey } from "@/lib/date";
+import { localMinutesOfDay, parseDateKey, resolveToday } from "@/lib/date";
 import { foldCount } from "@/lib/blocks";
 import { BlockList } from "@/components/hoy/BlockList";
 import { PlanPanel } from "@/components/hoy/PlanPanel";
-import { DEFAULT_END, DEFAULT_START } from "@/lib/default-blocks";
 import { listPresets } from "@/lib/presets";
 import { getActiveSession } from "@/lib/focus/service";
 import { FocusProvider } from "@/components/focus/FocusProvider";
@@ -34,16 +33,14 @@ export default async function HoyPage({
     date = parsed;
   }
 
-  // One round trip: closing past days never touches today or a future day.
-  const [, plan, presets, focusSession] = await Promise.all([
-    closePastPlans(today),
-    getDayPlan(date),
+  // One round trip: the day (loadDay also closes past days), presets and focus.
+  const [day, presets, focusSession] = await Promise.all([
+    loadDay(date, today),
     listPresets(),
     // Undefined on failure: FocusProvider then loads the session itself.
     getActiveSession().catch(() => undefined),
   ]);
-  const blocks = plan?.blocks ?? [];
-  const dateKey = toDateKey(date);
+  const { blocks, date: dateKey } = day;
   const isFuture = date.getTime() > today.getTime();
   // Start-at-Now (38c): fold earlier blocks on today's list only, computed once.
   const nowMinutes = localMinutesOfDay();
@@ -75,10 +72,10 @@ export default async function HoyPage({
             status={status}
             form={{
               dateKey,
-              todayKey: toDateKey(today),
+              todayKey: day.today,
               hasBlocks: blocks.length > 0,
-              initialStart: plan?.startTime ?? DEFAULT_START,
-              initialEnd: plan?.endTime ?? DEFAULT_END,
+              initialStart: day.startTime,
+              initialEnd: day.endTime,
               presets: presets.map(({ id, name, isDefault }) => ({ id, name, isDefault })),
             }}
           />

@@ -1,12 +1,6 @@
 import { ActiveWorkout } from "@/components/fitness/ActiveWorkout";
 import { StartDayButton } from "@/components/fitness/StartDayButton";
-import { prisma } from "@/lib/prisma";
-import {
-  loadActiveSessionDto,
-  primaryMuscle,
-} from "@/lib/fitness/sessions";
-import type { MuscleMap } from "@/lib/fitness/seed-data";
-import { isoWeekday, localDateKey } from "@/lib/fitness/week";
+import { loadWorkoutView } from "@/lib/fitness/views";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { ScreenTransition } from "@/components/layout/ScreenTransition";
 
@@ -15,33 +9,11 @@ export const dynamic = "force-dynamic";
 export default async function WorkoutPage() {
   // Both screens' data in one round trip: the active workout needs the
   // catalog, the routine list needs the days.
-  const [active, exercises, days] = await Promise.all([
-    loadActiveSessionDto(),
-    prisma.exercise.findMany({
-      where: { active: true },
-      select: { id: true, name: true, muscles: true },
-    }),
-    prisma.routineDay.findMany({
-      orderBy: { order: "asc" },
-      include: {
-        exercises: {
-          orderBy: { order: "asc" },
-          include: { exercise: { select: { name: true } } },
-        },
-      },
-    }),
-  ]);
+  const { active, catalog, days, todayWeekday } = await loadWorkoutView();
 
   if (active) {
-    const catalog = exercises.map((e) => ({
-      id: e.id,
-      name: e.name,
-      primaryMuscle: primaryMuscle(e.muscles as MuscleMap),
-    }));
     return <ActiveWorkout key={active.id} initial={active} catalog={catalog} />;
   }
-
-  const todayWeekday = isoWeekday(localDateKey());
 
   return (
     <ScreenTransition>
@@ -52,7 +24,7 @@ export default async function WorkoutPage() {
           <div className="border-y border-muted">
           {days.map((day) => (
             <details
-              key={day.id}
+              key={day.key}
               open={day.dayOfWeek === todayWeekday}
               className="group border-b border-muted last:border-b-0"
             >
@@ -90,7 +62,7 @@ export default async function WorkoutPage() {
                       </span>
                       <span className="flex min-w-0 flex-col">
                         <span className="flex flex-wrap items-baseline gap-x-2">
-                          <span>{x.exercise.name}</span>
+                          <span>{x.name}</span>
                           <span className="text-sm tabular-nums text-muted-foreground">
                             {x.sets}×{x.reps} RIR {x.rir}
                           </span>

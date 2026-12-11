@@ -340,7 +340,7 @@
       además de la cookie; `API_READ_TOKEN` sigue igual (solo lectura). Un
       `SESSION_VERSION` en el payload revoca los tokens perdidos, sin tabla de
       sesiones. Referencia: `docs/mobile-plan.md` §4.
-- [ ] 42. Endpoints de lectura para el móvil - `GET /api/days/[date]`,
+- [x] 42. Endpoints de lectura para el móvil - `GET /api/days/[date]`,
       `/api/presets`, `/api/fitness/workout`, `/api/fitness/dashboard`,
       `/api/fitness/sessions/[id]/summary` y `/api/fitness/progress?semana=`,
       todos sobre los loaders existentes, sin lógica nueva; las páginas web
