@@ -11,7 +11,7 @@ export async function POST(
   const id = parseId((await ctx.params).id);
   if (id === null) return jsonError("Sesión no encontrada", 404);
 
-  // Optional body (33b): { elbowPain }. A request without a body still works.
+  // Optional body (33b, 43): { elbowPain, finishedAt }. A request without a body still works.
   let body: unknown = {};
   try {
     const text = await request.text();
@@ -23,7 +23,7 @@ export async function POST(
   if (!parsed.success) return jsonError(parsed.error.issues[0].message, 400);
 
   try {
-    const result = await finishSession(id, parsed.data.elbowPain);
+    const result = await finishSession(id, parsed.data);
     if (!result.ok) {
       if (result.reason === "not-found") {
         return jsonError("Sesión no encontrada", 404);
@@ -33,8 +33,9 @@ export async function POST(
       }
       return jsonError("Completa al menos una serie para terminar", 400);
     }
-    // The timer was cleared with the session; its push must not ring.
-    await cancelRestPush(id);
+    // The timer was cleared with the session; its push must not ring. A
+    // repeated finish (43) changed nothing, so there is nothing to cancel.
+    if (!result.already) await cancelRestPush(id);
     return NextResponse.json(await loadSessionDto(id));
   } catch {
     return jsonError("Error al terminar la sesión", 500);

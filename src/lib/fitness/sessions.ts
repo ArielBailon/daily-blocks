@@ -15,6 +15,7 @@ import { deloadWeekFor } from "./deload-state";
 import type { MuscleKey, MuscleMap } from "./seed-data";
 import { localDateKey } from "./week";
 import { WALK_SELECT, walkColumns, walkOf, type Walk } from "./walk";
+import { acceptClientTime } from "./client-time";
 
 const EXTRA_EXERCISE_TARGET = "3 series · RIR 1–2";
 const EXTRA_EXERCISE_SETS = 3;
@@ -441,10 +442,11 @@ export async function updateDraft(
   return prisma.$transaction(async (tx): Promise<UpdateResult> => {
     const session = await tx.workoutSession.findUnique({
       where: { id },
-      select: { status: true },
+      select: { status: true, startedAt: true },
     });
     if (!session) return { ok: false, reason: "not-found" };
     if (session.status !== "IN_PROGRESS") return { ok: false, reason: "closed" };
+    const now = new Date();
 
     // Fixed notes belong to the Exercise, so only exercises of this session may
     // be edited. Checked before any write so a bad request changes nothing.
@@ -586,8 +588,11 @@ export async function updateDraft(
           weightKg: set.weightKg,
           reps: set.reps,
           completed: set.completed,
+          // An offline client's ✓ time (43) when plausible, else the stored one.
           completedAt: set.completed
-            ? (existingBySet.get(i + 1)?.completedAt ?? new Date())
+            ? (acceptClientTime(set.completedAt, session.startedAt, now) ??
+              existingBySet.get(i + 1)?.completedAt ??
+              now)
             : null,
           // Written by the rest timer's "done" op; kept only while completed.
           restSecActual: set.completed
@@ -604,12 +609,14 @@ export async function updateDraft(
 }
 
 export type FinishResult =
-  | { ok: true }
+  | { ok: true; already: boolean }
   | { ok: false; reason: "not-found" | "closed" | "no-sets" };
 
+// Idempotent (43): an already COMPLETED session is a success with no writes, so
+// a client that lost the first response can resend. DISCARDED stays "closed".
 export async function finishSession(
   id: number,
-  elbowPain: number | null = null
+  input: { elbowPain?: number | null; finishedAt?: Date } = {}
 ): Promise<FinishResult> {
   return prisma.$transaction(async (tx): Promise<FinishResult> => {
     const session = await tx.workoutSession.findUnique({
@@ -617,6 +624,7 @@ export async function finishSession(
       include: { exercises: { include: { sets: true } } },
     });
     if (!session) return { ok: false, reason: "not-found" };
+    if (session.status === "COMPLETED") return { ok: true, already: true };
     if (session.status !== "IN_PROGRESS") return { ok: false, reason: "closed" };
 
     const doneSets = (e: (typeof session.exercises)[number]): LoggedSet[] =>
@@ -665,21 +673,23 @@ export async function finishSession(
       });
     }
 
+    // An offline client's end time (43) when plausible, else now.
     const now = new Date();
+    const finishedAt = acceptClientTime(input.finishedAt, session.startedAt, now) ?? now;
     await tx.workoutSession.update({
       where: { id },
       data: {
         status: "COMPLETED",
-        finishedAt: now,
-        elbowPain,
+        finishedAt,
+        elbowPain: input.elbowPain ?? null,
         ...CLEAR_REST_TIMER,
         durationMin: Math.max(
           1,
-          Math.round((now.getTime() - session.startedAt.getTime()) / 60_000)
+          Math.round((finishedAt.getTime() - session.startedAt.getTime()) / 60_000)
         ),
       },
     });
-    return { ok: true };
+    return { ok: true, already: false };
   }, TX_OPTIONS);
 }
 

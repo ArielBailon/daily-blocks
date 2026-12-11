@@ -171,6 +171,43 @@ describe("runRestOp", () => {
     expect(await runRestOp(deps, 31, done(1))).toMatchObject({ push: false });
   });
 
+  it("saves the rest without scheduling a push when notify is false", async () => {
+    const { deps, schedule, cancel } = fakeDeps(state({ startedAt: at(-95), endsAt: at(-5) }));
+    expect(await runRestOp(deps, 31, { ...done(1, 2), notify: false })).toEqual({
+      restTimer: { endsAt: at(180).toISOString(), version: 7 },
+      version: 7,
+      serverNow: NOW.toISOString(),
+      push: false,
+    });
+    expect(schedule).not.toHaveBeenCalled();
+    expect(cancel).toHaveBeenCalledWith("rest-timer:31");
+  });
+
+  it("keeps the saved actual rest when notify is false", async () => {
+    let saved: unknown = null;
+    const { deps } = fakeDeps(state({ startedAt: at(-95), endsAt: at(-5) }));
+    const apply = deps.apply;
+    deps.apply = async (id, plan) => {
+      const result = await apply(id, plan);
+      saved = typeof result === "string" ? null : result.plan.actual;
+      return result;
+    };
+    await runRestOp(deps, 31, { ...done(1, 2), notify: false });
+    expect(saved).toEqual({ sessionExerciseId: 1, setNumber: 2, restSec: 95 });
+  });
+
+  it("reports push: false on skip with notify false, still cancelling", async () => {
+    const { deps, cancel } = fakeDeps(state({ startedAt: at(-10), endsAt: at(50) }));
+    expect(await runRestOp(deps, 31, { op: "skip", notify: false })).toMatchObject({ push: false });
+    expect(cancel).toHaveBeenCalledWith("rest-timer:31");
+  });
+
+  it("still schedules with notify true", async () => {
+    const { deps, schedule } = fakeDeps(state());
+    expect(await runRestOp(deps, 31, { ...done(1), notify: true })).toMatchObject({ push: true });
+    expect(schedule).toHaveBeenCalled();
+  });
+
   it("passes errors through without touching the push", async () => {
     const { deps, schedule, cancel } = fakeDeps(state({ status: "DISCARDED" }));
     expect(await runRestOp(deps, 31, done(1))).toBe("closed");

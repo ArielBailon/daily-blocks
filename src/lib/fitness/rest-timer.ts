@@ -119,15 +119,22 @@ export type RestOpDeps = {
   now: () => Date;
 };
 
+// `notify: false` (43): the client rings the end itself. The rest is saved the
+// same way, but nothing is scheduled and a pending push (say, from the web) is
+// cancelled so it cannot ring as well.
 export async function runRestOp(
   deps: RestOpDeps,
   sessionId: number,
-  input: RestOp
+  input: RestOp & { notify?: boolean }
 ): Promise<RestOpResponse | RestError> {
   const now = deps.now();
   const result = await deps.apply(sessionId, (state) => planRestOp(state, input, now));
   if (typeof result === "string") return result;
-  const push = await syncRestPush(deps.push, sessionId, result.plan.push);
+  const silent = input.notify === false;
+  const action: PushAction =
+    silent && result.plan.push.kind === "schedule" ? { kind: "cancel" } : result.plan.push;
+  const synced = await syncRestPush(deps.push, sessionId, action);
+  const push = silent ? false : synced;
   return {
     restTimer: result.plan.endsAt ? { endsAt: result.plan.endsAt.toISOString(), version: result.version } : null,
     version: result.version,

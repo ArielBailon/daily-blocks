@@ -345,7 +345,7 @@
       `/api/fitness/sessions/[id]/summary` y `/api/fitness/progress?semana=`,
       todos sobre los loaders existentes, sin lógica nueva; las páginas web
       usan las mismas funciones para que no se separen.
-- [ ] 43. Soporte para el entreno offline - `completedAt` por serie y
+- [x] 43. Soporte para el entreno offline - `completedAt` por serie y
       `finishedAt` en `…/finish` opcionales, aceptados solo entre el inicio de
       la sesión y ahora (+ un margen pequeño); `…/finish` idempotente
       (devuelve el resumen en vez de 409); `POST …/rest-timer` con

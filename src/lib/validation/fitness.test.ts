@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { finishSessionInput, fitnessSettingsInput, sessionUpdateInput } from "./fitness";
+import { finishSessionInput, fitnessSettingsInput, restTimerInput, sessionUpdateInput } from "./fitness";
 
 const notes = (value: unknown) =>
   sessionUpdateInput.safeParse({ exerciseNotes: [{ exerciseId: 3, notes: value }] });
@@ -197,5 +197,56 @@ describe("walk", () => {
 
   it("rejects non-numbers", () => {
     expect(message({ speedKmh: "5" })).toBe("La velocidad debe ser un número");
+  });
+});
+
+describe("client times (43)", () => {
+  const sets = (set: Record<string, unknown>) =>
+    sessionUpdateInput.safeParse({
+      exercises: [{ id: 5, sets: [{ weightKg: 60, reps: 8, completed: true, ...set }] }],
+    });
+
+  it("parses a set's completedAt to a Date", () => {
+    const parsed = sets({ completedAt: "2026-12-10T18:42:05Z" });
+    expect(parsed.success && parsed.data.exercises?.[0].sets[0].completedAt).toEqual(
+      new Date("2026-12-10T18:42:05Z")
+    );
+  });
+
+  it("accepts an offset and leaves completedAt out when omitted", () => {
+    expect(sets({ completedAt: "2026-12-10T13:42:05.250-05:00" }).success).toBe(true);
+    const parsed = sets({});
+    expect(parsed.success && parsed.data.exercises?.[0].sets[0].completedAt).toBeUndefined();
+  });
+
+  it.each(["2026-12-10", "2026-12-10T18:42:05", "ayer", 1765392125000])(
+    "rejects completedAt %j",
+    (value) => {
+      const parsed = sets({ completedAt: value });
+      expect(parsed.success).toBe(false);
+      expect(parsed.error?.issues[0].message).toBe("La hora debe ser una fecha ISO 8601");
+    }
+  );
+
+  it("parses finishedAt and still accepts an empty finish body", () => {
+    const parsed = finishSessionInput.safeParse({ finishedAt: "2026-12-10T19:30:00Z" });
+    expect(parsed.success && parsed.data.finishedAt).toEqual(new Date("2026-12-10T19:30:00Z"));
+    const empty = finishSessionInput.safeParse({});
+    expect(empty.success && empty.data).toEqual({ elbowPain: null });
+  });
+
+  it("rejects an invalid finishedAt", () => {
+    expect(finishSessionInput.safeParse({ finishedAt: "luego" }).success).toBe(false);
+  });
+
+  it("accepts notify on every rest operation and rejects a non-boolean", () => {
+    for (const op of [
+      { op: "done", sessionExerciseId: 1, setNumber: 1 },
+      { op: "adjust", deltaSec: 30 },
+      { op: "skip" },
+    ]) {
+      expect(restTimerInput.safeParse({ ...op, notify: false }).success).toBe(true);
+    }
+    expect(restTimerInput.safeParse({ op: "skip", notify: "no" }).success).toBe(false);
   });
 });

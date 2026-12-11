@@ -12,6 +12,12 @@ export const createSessionInput = z.object({
   routineDayKey: z.enum(ROUTINE_DAY_KEYS, "Día de rutina inválido"),
 });
 
+// A time recorded on an offline client (43); the server bounds it with
+// acceptClientTime. Parsed to a Date.
+const clientTime = z
+  .iso.datetime({ offset: true, error: "La hora debe ser una fecha ISO 8601" })
+  .transform((v) => new Date(v));
+
 const setInput = z.object({
   weightKg: z
     .number("El peso debe ser un número")
@@ -34,6 +40,8 @@ const setInput = z.object({
     .nullable()
     .optional()
     .transform((v) => v ?? null),
+  // When the ✓ happened on the client (43); omitted = server time.
+  completedAt: clientTime.optional(),
 });
 
 const checklist = z
@@ -118,12 +126,16 @@ export const sessionUpdateInput = z
     message: "No hay cambios que guardar",
   });
 
+// `notify: false` (43): the client rings the end itself, so no Web Push.
+const notify = z.boolean("notify debe ser verdadero o falso").optional();
+
 // Rest timer (31b) operations.
 export const restTimerInput = z.discriminatedUnion(
   "op",
   [
     z.object({
       op: z.literal("done"),
+      notify,
       sessionExerciseId: z.number("Ejercicio inválido").int("Ejercicio inválido"),
       setNumber: z
         .number("Serie inválida")
@@ -133,9 +145,10 @@ export const restTimerInput = z.discriminatedUnion(
     }),
     z.object({
       op: z.literal("adjust"),
+      notify,
       deltaSec: z.union([z.literal(30), z.literal(-30)], "El ajuste debe ser de 30 o -30 s"),
     }),
-    z.object({ op: z.literal("skip") }),
+    z.object({ op: z.literal("skip"), notify }),
   ],
   "Operación de descanso inválida"
 );
@@ -258,4 +271,6 @@ export const finishSessionInput = z.object({
     .nullable()
     .optional()
     .transform((v) => v ?? null),
+  // When the session ended on the client (43); omitted = server time.
+  finishedAt: clientTime.optional(),
 });
