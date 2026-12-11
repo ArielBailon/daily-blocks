@@ -2,12 +2,23 @@ import { NextResponse, type NextRequest } from "next/server";
 import { readAuthConfig } from "@/lib/auth/config";
 import { UNAUTHORIZED_BODY, decideAccess } from "@/lib/auth/gate";
 import { SESSION_COOKIE } from "@/lib/auth/session";
+import { isApiPath } from "@/lib/auth/access";
+import { isOutdatedClient, parseMinVersion, upgradeRequiredBody } from "@/lib/client-version";
 
 // Guards every page and route handler (no database call). The decision lives
 // in lib/auth/gate: session cookie or session Bearer anywhere, API_READ_TOKEN
 // only for GET on the read API.
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+
+  // Too-old Android build (44): checked before auth, so even login answers
+  // with the upgrade message. Only API routes; the web never sends X-Client.
+  if (isApiPath(pathname)) {
+    const minVersion = parseMinVersion(process.env.MIN_ANDROID_VERSION_CODE);
+    if (minVersion !== null && isOutdatedClient(request.headers.get("x-client"), minVersion)) {
+      return NextResponse.json(upgradeRequiredBody(minVersion), { status: 426 });
+    }
+  }
   const decision = decideAccess(
     {
       method: request.method,

@@ -350,7 +350,7 @@
       la sesión y ahora (+ un margen pequeño); `…/finish` idempotente
       (devuelve el resumen en vez de 409); `POST …/rest-timer` con
       `notify: false` registra el descanso sin programar Web Push.
-- [ ] 44. Contrato `docs/mobile-api.md` - cada endpoint del móvil con request,
+- [x] 44. Contrato `docs/mobile-api.md` - cada endpoint del móvil con request,
       response, errores y ejemplos, al estilo de `docs/fitness-api.md`; header
       `X-Client: android/<versionCode>` y 426 con mensaje si la versión es
       demasiado vieja. Es la fuente de tipos del repo Android.
