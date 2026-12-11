@@ -2,7 +2,7 @@
 // a page navigation fails for lack of network, and displays Web Push
 // notifications (payload shape in src/lib/notifications/payload.ts).
 // Bump CACHE to replace the cached offline page.
-const CACHE = "daily-blocks-offline-v1";
+const CACHE = "daily-blocks-offline-v2";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
@@ -47,7 +47,7 @@ self.addEventListener("push", (event) => {
   } catch {
     payload = {};
   }
-  const title = typeof payload.title === "string" && payload.title ? payload.title : "Depth30";
+  const title = typeof payload.title === "string" && payload.title ? payload.title : "Kairos";
   const options = {
     body: typeof payload.body === "string" ? payload.body : undefined,
     icon: "/icon/192.png",

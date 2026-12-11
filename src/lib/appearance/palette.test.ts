@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_APPEARANCE,
   PRESETS,
   colorScheme,
   contrastLabel,
@@ -9,6 +10,23 @@ import {
   normalizeHex,
   rootCss,
 } from "./palette";
+
+const preset = (name: string) => {
+  const p = PRESETS.find((x) => x.name === name);
+  if (!p) throw new Error(`No preset ${name}`);
+  return p;
+};
+
+describe("Kairos palette", () => {
+  it("is the first preset and the default", () => {
+    expect(PRESETS[0]).toEqual({ name: "Kairos", background: "#0a0a0c", foreground: "#f8fafc", accent: "#38bdf8" });
+    expect(DEFAULT_APPEARANCE).toEqual({ background: "#0a0a0c", foreground: "#f8fafc", accent: "#38bdf8" });
+  });
+
+  it("keeps the earlier presets after it, in order", () => {
+    expect(PRESETS.map((p) => p.name)).toEqual(["Kairos", "Grafito", "Papel", "Bosque", "Ámbar", "Rosa"]);
+  });
+});
 
 describe("contrastRatio", () => {
   it("black on white is 21, identical colors are 1", () => {
@@ -51,7 +69,7 @@ describe("normalizeHex", () => {
 
 describe("deriveTokens", () => {
   it("keeps the three chosen colors", () => {
-    const t = deriveTokens(PRESETS[0]);
+    const t = deriveTokens(preset("Grafito"));
     expect(t["--background"]).toBe("#101012");
     expect(t["--foreground"]).toBe("#ededf0");
     expect(t["--accent"]).toBe("#5b93ff");
@@ -71,8 +89,8 @@ describe("deriveTokens", () => {
   });
 
   it("picks black or white on the accent, whichever reads better", () => {
-    expect(deriveTokens({ ...PRESETS[0], accent: "#ffcc00" })["--accent-foreground"]).toBe("#000000");
-    expect(deriveTokens({ ...PRESETS[0], accent: "#1f3a93" })["--accent-foreground"]).toBe("#ffffff");
+    expect(deriveTokens({ ...preset("Grafito"), accent: "#ffcc00" })["--accent-foreground"]).toBe("#000000");
+    expect(deriveTokens({ ...preset("Grafito"), accent: "#1f3a93" })["--accent-foreground"]).toBe("#ffffff");
   });
 });
 
@@ -100,7 +118,7 @@ describe("arc tokens", () => {
 
 describe("rootCss", () => {
   it("emits every token and the color scheme", () => {
-    const css = rootCss(PRESETS[1]);
+    const css = rootCss(preset("Papel"));
     expect(css.startsWith(":root{")).toBe(true);
     expect(css).toContain("--background:#fbfbf9");
     expect(css).toContain("--muted-foreground:");
@@ -109,7 +127,7 @@ describe("rootCss", () => {
   });
 
   it("includes the arc tokens", () => {
-    const css = rootCss(PRESETS[0]);
+    const css = rootCss(preset("Grafito"));
     expect(css).toContain("--arc-partial:");
     expect(css).toContain("--arc-partial-foreground:");
     expect(css).toContain("--arc-missed:");

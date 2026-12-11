@@ -8,7 +8,7 @@ import { getAppearance } from "@/lib/appearance/settings";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Depth30",
+  title: "Kairos",
   description: "Planificación diaria por bloques de tiempo",
   icons: {
     icon: [
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "Depth30",
+    title: "Kairos",
     statusBarStyle: "black",
   },
 };

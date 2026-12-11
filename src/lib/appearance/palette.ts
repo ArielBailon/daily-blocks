@@ -46,7 +46,9 @@ export function contrastLabel(ratio: number): ContrastLabel {
   return "falla";
 }
 
+// Kairos first (45): the brand palette, same colors as the app icon, and the default.
 export const PRESETS: ReadonlyArray<{ name: string } & Appearance> = [
+  { name: "Kairos", background: "#0a0a0c", foreground: "#f8fafc", accent: "#38bdf8" },
   { name: "Grafito", background: "#101012", foreground: "#ededf0", accent: "#5b93ff" },
   { name: "Papel", background: "#fbfbf9", foreground: "#18181b", accent: "#2558c9" },
   { name: "Bosque", background: "#0f1712", foreground: "#e5efe8", accent: "#4ade80" },

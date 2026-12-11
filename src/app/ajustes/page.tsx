@@ -12,7 +12,7 @@ import { ScreenTransition } from "@/components/layout/ScreenTransition";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Ajustes · Depth30" };
+export const metadata: Metadata = { title: "Ajustes · Kairos" };
 
 export default async function AjustesPage() {
   // Only the public key reaches the browser.

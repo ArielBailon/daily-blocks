@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
-/* Fallback palette (Grafito). The root layout overrides these tokens with the
-   user's palette (38a, src/lib/appearance/palette.ts) on every request. */
+/* Fallback palette (Kairos, the default since 45). The root layout overrides
+   these tokens with the user's palette (38a, src/lib/appearance/palette.ts) on
+   every request. */
 :root {
   color-scheme: dark;
-  --background: #101012;
-  --surface: #19191b;
-  --foreground: #ededf0;
-  --muted: #2f2f31;
-  --muted-foreground: #99999c;
-  --accent: #5b93ff;
+  --background: #0a0a0c;
+  --surface: #141416;
+  --foreground: #f8fafc;
+  --muted: #2b2c2e;
+  --muted-foreground: #9e9fa1;
+  --accent: #38bdf8;
   --accent-foreground: #000000;
   /* Winter Arc day status fills; dark text (accent-foreground) sits on top. */
   --status-green: #7bb58a;
@@ -18,9 +19,9 @@
   /* Personal records (trophy pills, PR highlights); dark text sits on top. */
   --pr-gold: #e6b422;
   /* Winter Arc parcial / no cumplido: accent at 50 % and 15 % (38d, derived). */
-  --arc-partial: #365289;
+  --arc-partial: #216482;
   --arc-partial-foreground: #ffffff;
-  --arc-missed: #1b2436;
+  --arc-missed: #11252f;
   /* Bottom tab bar (38b): 58 px of tabs plus at least 22 px of bottom safe area.
      FocusBar and RestTimerBar sit on top of it. */
   --nav-h: calc(58px + max(22px, env(safe-area-inset-bottom)));

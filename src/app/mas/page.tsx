@@ -5,7 +5,7 @@ import { LogoutButton } from "@/components/layout/LogoutButton";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { ScreenTransition } from "@/components/layout/ScreenTransition";
 
-export const metadata: Metadata = { title: "Más · Depth30" };
+export const metadata: Metadata = { title: "Más · Kairos" };
 
 const ROW =
   "flex min-h-11 items-center justify-between gap-3 border-b border-muted px-1 text-[15px]";

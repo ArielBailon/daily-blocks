@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function POST() {
   try {
     const result = await sendPush({
-      title: "Depth30",
+      title: "Kairos",
       body: "Notificación de prueba: las notificaciones funcionan.",
       url: "/ajustes",
     });

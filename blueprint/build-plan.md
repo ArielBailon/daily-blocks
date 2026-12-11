@@ -354,7 +354,7 @@
       response, errores y ejemplos, al estilo de `docs/fitness-api.md`; header
       `X-Client: android/<versionCode>` y 426 con mensaje si la versión es
       demasiado vieja. Es la fuente de tipos del repo Android.
-- [ ] 45. Kairos en la web - nombre "Kairos" en `manifest.ts`, `layout.tsx` y
+- [x] 45. Kairos en la web - nombre "Kairos" en `manifest.ts`, `layout.tsx` y
       el título por defecto de `sw.js`; íconos de la PWA (`icon.tsx`,
       `apple-icon`) desde `docs/brand/`; preset de paleta "Kairos" (`#0A0A0C`
       / `#F8FAFC` / `#38BDF8`) en Ajustes. Independiente de 41–44.

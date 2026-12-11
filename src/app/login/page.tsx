@@ -6,7 +6,7 @@ import { LoginForm } from "@/components/auth/LoginForm";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Entrar · Depth30" };
+export const metadata: Metadata = { title: "Entrar · Kairos" };
 
 export default async function LoginPage({
   searchParams,
@@ -22,7 +22,7 @@ export default async function LoginPage({
         <h1 className="flex items-center gap-3 text-3xl font-bold">
           {/* /icon/ is public, so the logo loads before signing in. */}
           <Image src="/icon/192.png" alt="" width={48} height={48} className="rounded-md" priority />
-          Depth30
+          Kairos
         </h1>
         {configured ? (
           <LoginForm next={safeNext(typeof next === "string" ? next : null)} />

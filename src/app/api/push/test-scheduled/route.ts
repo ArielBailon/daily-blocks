@@ -15,7 +15,7 @@ export async function POST() {
   }
   try {
     const result = await pushScheduler.schedule("test", new Date(Date.now() + DELAY_MS), {
-      title: "Depth30",
+      title: "Kairos",
       body: "Notificación programada: el scheduler funciona.",
       url: "/ajustes",
       tag: "test-scheduled",
