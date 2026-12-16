@@ -358,6 +358,17 @@
       el título por defecto de `sw.js`; íconos de la PWA (`icon.tsx`,
       `apple-icon`) desde `docs/brand/`; preset de paleta "Kairos" (`#0A0A0C`
       / `#F8FAFC` / `#38BDF8`) en Ajustes. Independiente de 41–44.
+- [ ] 46. Tiempo de uso celular + PC - el servidor guarda y sirve los totales
+      diarios por dispositivo, app y categoría (hoy y los 7 días
+      anteriores), sin títulos ni URLs.
+    - [ ] 46a. API de uso - tablas `UsageDay` y `UsageRules`;
+          `PUT /api/usage/days/[date]/[device]`, `GET /api/usage/days/[date]`,
+          `PUT` y `GET /api/usage/rules`; token `USAGE_PC_TOKEN` que solo
+          sube; sección "Tiempo de uso" en `docs/mobile-api.md`.
+    - [ ] 46b. Subida desde la PC - `scripts/usage-upload.ts` lee
+          ActivityWatch sin títulos y sube hoy y ayer, y las reglas, solo si
+          cambiaron; tarea de Windows cada 3 min sin ventana; documentado en
+          `docs/activitywatch.md`.
 - [ ] 36. Preparación open source (al final)
     - [ ] 36a. `.env.example` documentado y script `setup` (SESSION_SECRET,
           hash de la contraseña, claves VAPID, API_READ_TOKEN).

@@ -49,7 +49,7 @@ dos apps lo usen. El proyecto será open source, con una instancia por usuario.
 - Todo valor por defecto es configurable (por ejercicio o en `/ajustes`).
 - Al final, preparación open source: setup, README, Docker y seed genérico.
 
-### Cliente Android (features 41-45)
+### Cliente Android (features 41-46)
 - Token de sesión para clientes nativos (Bearer), aceptado en todas las rutas
   protegidas además de la cookie.
 - Endpoints de lectura para el móvil sobre los loaders existentes; la web usa
@@ -59,6 +59,9 @@ dos apps lo usen. El proyecto será open source, con una instancia por usuario.
 - Contrato `docs/mobile-api.md`, con header `X-Client` y 426 para versiones
   viejas.
 - Nombre e íconos "Kairos" en la web y un preset de paleta "Kairos".
+- Tiempo de uso: totales diarios del celular y de la PC (ActivityWatch) por
+  app y categoría, subidos cada 3 min; la PC con un token que solo sube. Sin
+  títulos ni URLs.
 - La app Android se planifica y construye en su propio repo; este repo solo
   aporta el backend.
 
@@ -76,6 +79,11 @@ versión local-first con Capacitor y, por ahora, un editor de rutina en la app
   actividad (texto, puede estar vacía), completado (bool).
 - **AppearanceSettings** (feature 38a): una sola fila con fondo, texto y acento
   (hex #rrggbb); sin fila se usa la paleta Grafito.
+- **UsageDay** (feature 46): dispositivo (celular o PC), fecha, segundos
+  totales, desbloqueos (solo celular), apps y categorías con sus segundos,
+  instante de la medición. Uno por dispositivo y día.
+- **UsageRules** (feature 46): una sola fila con las reglas de categorías de
+  ActivityWatch de la PC; sin fila se usan las reglas por defecto.
 - Se eliminan Template, TemplateTask, TemplateRecurrence y DailyTask, con sus
   datos.
 

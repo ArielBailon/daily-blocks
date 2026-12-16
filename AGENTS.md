@@ -110,3 +110,22 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Directrices de comportamiento
+
+Sesgo hacia la cautela sobre la velocidad. En cambios triviales, usa criterio.
+
+1. **Piensa antes de codificar** (`/feature`, `/fix`): declara tus suposiciones
+   en la spec. Si hay varias interpretaciones, preséntalas; no elijas en silencio.
+   Si algo no está claro, detente y pregunta. Si existe un enfoque más simple, dilo.
+2. **Simplicidad primero** (`/implement`): el mínimo código que cumpla la spec.
+   Nada de features, abstracciones o configurabilidad no pedidas, ni manejo de
+   errores para escenarios imposibles.
+3. **Cambios quirúrgicos** (`/implement`): toca solo lo que la feature actual
+   requiere. No "mejores" código, comentarios o formato adyacentes; respeta el
+   estilo existente. Elimina solo lo que TUS cambios dejaron sin uso; el código
+   muerto preexistente se menciona, no se borra. Cada línea cambiada debe
+   trazarse a la spec.
+4. **Guiado por objetivos** (`/feature`, `/check`): cada spec incluye criterios
+   de aceptación verificables (tests que fallan antes y pasan después). Itera
+   hasta que `/check` los pruebe.
