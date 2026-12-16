@@ -1,0 +1,8 @@
+# AI Blueprint compares managed files byte for byte against its manifest.
+# Keep them LF on every checkout so Windows CRLF conversion does not turn
+# every update into a conflict.
+.claude/** text=auto eol=lf
+.agents/** text=auto eol=lf
+blueprint/** text=auto eol=lf
+AGENTS.md text=auto eol=lf
+CLAUDE.md text=auto eol=lf

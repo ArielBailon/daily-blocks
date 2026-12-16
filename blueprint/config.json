@@ -6,8 +6,7 @@
   },
   "git": {
     "featureBranchPrefix": "feature/",
-    "fixBranchPrefix": "fix/",
-    "rollbackBranchPrefix": "rollback/"
+    "fixBranchPrefix": "fix/"
   },
   "verification": {
     "logicTests": "when-configured",
@@ -32,7 +31,6 @@
   },
   "continuous": {
     "maxFeatures": null,
-    "maxRepairAttempts": 2,
-    "finalIntegrationAudit": false
+    "maxRepairAttempts": 2
   }
 }

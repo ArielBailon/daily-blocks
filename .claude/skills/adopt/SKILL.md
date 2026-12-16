@@ -9,8 +9,15 @@ disable-model-invocation: true
 **Context reuse:** Reuse any required file already loaded in project instructions or the current session. Read it again only if absent, changed, or exact current bytes or line references are needed.
 
 **First action:** Before project inspection, preflight, or any other tool call,
-publish `running` to `blueprint/.state/run.json` using the dashboard activity
-contract in `AGENTS.md`.
+publish `running` to `blueprint/.state/run.json` when `blueprint/.state/`
+exists. From the project root, run the first helper that exists,
+`node .agents/skills/blueprint-doctor/scripts/run-state.mjs` or
+`node .claude/skills/blueprint-doctor/scripts/run-state.mjs`, with `start --command
+<skill> --summary "<truthful summary>" --boundary
+<read-only|reviewed|local-only>`. Use `update` at milestones, with `--status
+blocked --resume <command>` for a blocker, and `finish --status ready|completed`
+at the end; `--help` lists every option and `blueprint/workflow.md` has the full
+activity contract. A missing or failing helper is a warning, not a blocker.
 
 Where this sits in the workflow:
 
@@ -105,7 +112,7 @@ it rather than inherit a wrong guess.
 - **`blueprint/build-plan.md`** - the ordered feature list as a checklist. **Mark
   shipped features `- [x]`** (this is the brownfield difference: the build plan
   reflects reality, so most of an existing app starts checked) and the roadmap
-  items from the interview as `- [ ]`. This makes `/status` and `/feature` work
+  items from the interview as `- [ ]`. This makes `/blueprint-status` and `/feature` work
   immediately - the next unchecked item is genuinely what's next.
 - **`blueprint/context/coding-standards.md`** - rewrite the default to match the
   project's *actual* conventions from Step 1, not the shipped Next.js/Prisma
@@ -115,6 +122,13 @@ it rather than inherit a wrong guess.
 - **`AGENTS.md` Commands section** - fill in the real dev / build / test / lint
   commands you found, so the rest of the workflow (and the testing gate) uses the
   project's actual scripts. Include `Verify` when a real combined command exists.
+  Remove the shipped `<!-- blueprint:onboarding-required -->` marker and the
+  `For a standard Next.js project` instruction when replacing the placeholder
+  commands. Status and doctor use that marker to report incomplete setup, so
+  leaving it sends the user to `/onboard` after adoption.
+- **`CLAUDE.md` title** - if `CLAUDE.md` exists and still has the placeholder
+  `# Project Name`, replace it with the project name. Keep `@AGENTS.md` and any
+  other existing lines.
 
 Do not write `project-overview.md`; that's `/overview`'s job, downstream of these.
 

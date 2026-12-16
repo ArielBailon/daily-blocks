@@ -20,15 +20,17 @@ never counts as acceptance evidence or proof that any check passed.
 The quality-gate config controls when another workflow generates this guide
 automatically. An explicit `/check guide` or `$check guide` request always runs.
 A generated guide never counts as evidence that the user performed the walkthrough.
+Try It Now is a user demonstration, not a replacement for tests, Verify, or
+`/check`.
 
 ## Input
 
 Optional scope:
 
-- no argument: use the active feature, fix, or rollback in
+- no argument: use the active feature or fix in
   `blueprint/context/current-feature.md`
-- `latest`: use the most recent archive under `blueprint/history/features/`,
-  `blueprint/history/fixes/`, or `blueprint/history/rollbacks/`
+- `latest`: use the most recent archive under `blueprint/history/features/` or
+  `blueprint/history/fixes/`
 - a step name or number: focus the guide on that current-feature step
 - a path, route, or command: include it as the main thing to try
 
@@ -42,42 +44,28 @@ Read:
 - `AGENTS.md`
 - `blueprint/config.json`
 - `blueprint/context/current-feature.md`
-- `blueprint/context/project-overview.md`
-- `blueprint/context/coding-standards.md`
-- `blueprint/build-plan.md`
-- latest files under `blueprint/history/features/`,
-  `blueprint/history/fixes/`, and `blueprint/history/rollbacks/`, if the current
-  feature is reset
+- latest files under `blueprint/history/features/` and
+  `blueprint/history/fixes/`, if the current feature is reset
 - git branch and working tree status
 
 For `latest`, use the most recent archive even when an active spec exists.
 Otherwise prefer the active spec. If `current-feature.md` is the reset stub, use
-the most recent archived feature, fix, or rollback by filename or modification time and
+the most recent archived feature or fix by filename or modification time and
 say that is what you used.
 
 Do not dump the spec. Pull out the routes, commands, UI surfaces, CLI commands,
 API endpoints, data states, and done-whens that matter for a human trying it.
-For a rollback, lead with the path that proves the removed behavior is gone, then
-include one unaffected regression path from the rollback spec.
 
-## Step 2 - identify how to run the app
+## Steps 2-4 - Try It Now
 
-Use the Commands section in `AGENTS.md`. Match the project type:
+Follow `../../check/reference/try-it-now.md` to fill missing details, classify
+the observation path, identify how to run the app, and write the Try It Now
+proof.
 
-- **Web app** - dev server command, URL, and the route or screen to open.
-- **Server/API** - server command, base URL, endpoint, method, and expected
-  response shape.
-- **CLI** - exact command(s), arguments, and expected output.
-- **Library** - example command, test fixture, REPL snippet, or sample call.
-- **Hybrid app** - list the smallest set of commands needed, such as backend plus
-  web dev server.
+## Step 5 - add deeper manual steps only when useful
 
-If the app may already be running, say how to reuse it. If a command is missing
-from `AGENTS.md`, report that as a gap rather than inventing certainty.
-
-## Step 3 - write the manual guide
-
-Produce a short guide with these sections:
+For an explicit guide request, or when `always` or `when-user-facing` selected a
+work item that benefits from more detail, follow Try It Now with these sections:
 
 1. **Start** - commands to run and where to run them.
 2. **Open** - URLs, screens, tabs, API endpoints, or CLI commands.
@@ -87,7 +75,7 @@ Produce a short guide with these sections:
 5. **Watch For** - common wrong outcomes, console or network errors, stale data,
    missing fields, bad empty states, layout issues, or safety warnings.
 
-Keep it concrete. Prefer:
+Keep any deeper guide concrete. Prefer:
 
     Open http://127.0.0.1:7788/api/snapshot
     Expect a JSON object with `generated_at`, `services`, `projects`, and
@@ -97,7 +85,7 @@ Avoid:
 
     Check that the snapshot works.
 
-## Step 4 - include confidence and gaps
+## Step 6 - include confidence and gaps
 
 End with:
 
@@ -106,17 +94,19 @@ End with:
 - **Gaps** - anything the guide cannot know from the docs, such as missing route
   names, seed data, credentials, or external services.
 
-If the feature is not user-visible, say so and provide the closest manual signal,
-such as an API response, CLI output, log line, or unit test command.
+If the feature is not user-visible but has a direct API, CLI, library, file, or
+state signal, use that. If no direct signal exists, say so and omit Try It Now.
 
 ## Rules
 
 - Read-only only. Do not edit, commit, merge, push, install, or delete.
 - Do not run the app or verification commands in guide mode. If the user asks
   you to try it for them, leave guide mode and explicitly route to `/check`
-  verification, following its activity and authorization rules.
+  verification when they want proof, or to `/check demo` when they want to
+  watch it run, following that mode's activity and authorization rules.
 - Do not pretend a path is known when the spec does not say it. Give the best
-  likely path and label uncertainty.
+  supported path and label any remaining uncertainty. Do not emit Try It Now
+  when the uncertainty would make the command or expected result speculative.
 - Keep the guide short enough to follow while the app is open.
 - Match the project's commands from `AGENTS.md`.
 

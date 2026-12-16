@@ -9,8 +9,15 @@ disable-model-invocation: true
 **Context reuse:** Reuse any required file already loaded in project instructions or the current session. Read it again only if absent, changed, or exact current bytes or line references are needed.
 
 **First action:** Before project inspection, preflight, or any other tool call,
-publish `running` to `blueprint/.state/run.json` using the dashboard activity
-contract in `AGENTS.md`.
+publish `running` to `blueprint/.state/run.json` when `blueprint/.state/`
+exists. From the project root, run the first helper that exists,
+`node .agents/skills/blueprint-doctor/scripts/run-state.mjs` or
+`node .claude/skills/blueprint-doctor/scripts/run-state.mjs`, with `start --command
+<skill> --summary "<truthful summary>" --boundary
+<read-only|reviewed|local-only>`. Use `update` at milestones, with `--status
+blocked --resume <command>` for a blocker, and `finish --status ready|completed`
+at the end; `--help` lists every option and `blueprint/workflow.md` has the full
+activity contract. A missing or failing helper is a warning, not a blocker.
 
 Where this sits in the workflow:
 
@@ -185,8 +192,10 @@ edit only values the user actually chose, such as branch prefixes, UI evidence,
 logic-test strictness, regular or Continuous quality gates, review execution, or
 Continuous Mode limits. Independent review defaults to `when-sensitive` for
 regular and Continuous work, and its execution defaults to `automatic`. Audit,
-check, and try guide default to `manual`. Preserve these defaults unless the user
-chooses different policies. A `manual` independent-review gate disables
+and check default to `manual`. Try guide defaults to `when-testable`, which adds
+a compact Try It Now demonstration only when a safe meaningful observation
+exists. Preserve these defaults unless the user chooses different policies. A
+`manual` independent-review gate disables
 automatic selection for that workflow without disabling explicit independent
 audits. Never put
 commands, product requirements, communication prose, secrets, or permission for
@@ -223,8 +232,11 @@ instead of guessing, such as:
   changing only `stepReview` restores the approval pauses, not checkpoint prompts
 - whether branches should use a different naming pattern
 - whether `/check` should require browser evidence for UI work
-- whether audit, independent review, check, or try guides should stay manual, run only for their
-  documented conditional case, or run for every regular or Continuous work item
+- whether audit, independent review, or check should stay manual, run only for
+  their documented conditional case, or run for every regular or Continuous
+  work item
+- whether try guides should use the recommended `when-testable` policy, remain
+  manual, use the narrower `when-user-facing` policy, or run for every item
 - whether a selected independent review should use the default automatic
   isolated reviewer or `review.independentExecution: "manual"` for a
   fresh-session handoff. Explain that automatic execution uses a fresh isolated
@@ -300,26 +312,27 @@ Then report which selected tools and adapter folders are needed:
 
 - When a valid `blueprint/.state/manifest.json` exists, its `adapters` list is
   the authoritative installer selection. The presence of `.agents/` means its
-  files are compatible with Codex, GitHub Copilot, and OpenCode; it does not mean
-  all three tools were selected.
+  files are compatible with Codex and GitHub Copilot. Google Antigravity and
+  OpenCode can use them too; it does not mean all four tools were selected.
 - Do not ask the user to select adapters again when that valid manifest exists.
   Keep and report the exact selection. If a required adapter tree is missing,
-  report the mismatch and point to `/doctor` instead of guessing or deleting
+  report the mismatch and point to `/blueprint-doctor` instead of guessing or deleting
   another tree.
 - Without a valid manifest, explain that folder detection cannot distinguish
-  Codex, GitHub Copilot, and OpenCode, then ask which tools the user actually
-  uses instead of assuming all of them are selected.
+  Codex or GitHub Copilot from Google Antigravity or OpenCode. Ask which tools
+  the user actually uses instead of assuming all of them are selected.
 - Codex only: keep `AGENTS.md`, `.agents/`, and `blueprint/`; `CLAUDE.md` and
   `.claude/` can be deleted.
 - Claude Code only: keep `AGENTS.md`, `CLAUDE.md`, `.claude/`, and `blueprint/`;
   `.agents/` can be deleted.
 - GitHub Copilot only: keep `AGENTS.md`, `.agents/`, and `blueprint/`.
+- Google Antigravity only: keep `AGENTS.md`, `.agents/`, and `blueprint/`.
 - OpenCode only: keep `AGENTS.md`, `.agents/`, and `blueprint/`.
 - OpenCode with Claude Code: OpenCode can reuse `.claude/`; no separate
   `.opencode/skills/` copy is needed.
 - Mixed tools: keep only the compatible adapter trees required by the selected
-  tools. Never duplicate Blueprint skills under `.opencode/skills/` because
-  OpenCode already discovers `.agents/skills/` and `.claude/skills/`.
+  tools. Never create `.opencode/skills/` or an Antigravity-specific skill tree.
+  Both tools use the supported shared trees.
 
 Do not delete adapters unless the user explicitly asks.
 

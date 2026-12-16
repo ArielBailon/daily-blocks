@@ -9,12 +9,19 @@ disable-model-invocation: true
 **Context reuse:** Reuse any required file already loaded in project instructions or the current session. Read it again only if absent, changed, or exact current bytes or line references are needed.
 
 **First action:** Before project inspection, preflight, or any other tool call,
-publish `running` to `blueprint/.state/run.json` using the dashboard activity
-contract in `AGENTS.md`.
+publish `running` to `blueprint/.state/run.json` when `blueprint/.state/`
+exists. From the project root, run the first helper that exists,
+`node .agents/skills/blueprint-doctor/scripts/run-state.mjs` or
+`node .claude/skills/blueprint-doctor/scripts/run-state.mjs`, with `start --command
+<skill> --summary "<truthful summary>" --boundary
+<read-only|reviewed|local-only>`. Use `update` at milestones, with `--status
+blocked --resume <command>` for a blocker, and `finish --status ready|completed`
+at the end; `--help` lists every option and `blueprint/workflow.md` has the full
+activity contract. A missing or failing helper is a warning, not a blocker.
 
 Where this sits in the workflow:
 
-    /status  ->  [continuous]  ->  final review packet
+    /blueprint-status  ->  [continuous]  ->  final review packet
     (ready)      (feature loop,    (local main only,
                   local history)    never pushed)
 
@@ -40,12 +47,12 @@ check waivers, or product decisions. It always stops before those actions.
 ## Input and target selection
 
 Before selecting an item or requiring a live active spec, inspect pending
-completion using the installed Complete skill and
-`../complete/reference/completion-recovery.md`. Use its read-only candidate screen
-first: settled clean default-branch history needs no historical transient objects
-for a new run. An actual completion candidate or an explicit request to resume
-interrupted completion requires full recovery proof, using this run's scoped Git
-authority and
+completion with the installed Complete skill's read-only candidate screen,
+`../complete/reference/completion-screen.md`, first: settled clean default-branch
+history needs no historical transient objects for a new run. An actual completion
+candidate or an explicit request to resume interrupted completion requires full
+recovery proof from `../complete/reference/completion-recovery.md`, using this
+run's scoped Git authority and
 `qualityGates.continuous`. Do not repeat archival or a work commit/merge. Missing,
 conflicting, or unprovable recovery evidence stops before next-feature work. An
 active feature with no completion candidate resumes implementation normally; its
@@ -65,7 +72,7 @@ the starting item only when no different work item is active. After that item,
 continue with the next unchecked leaf items in normal build-plan order.
 
 Continuous Mode handles planned features only. If the active work is a fix or
-rollback, stop and point to its normal reviewed workflow. Never overwrite active
+another spec type, stop and point to its normal reviewed workflow. Never overwrite active
 work to make the requested target fit.
 
 ## Step 1 - preflight once
@@ -85,7 +92,7 @@ Read:
   recent log
 
 A missing config means built-in defaults. If it exists but is invalid, stop and
-point to `/doctor`.
+point to `/blueprint-doctor`.
 
 Start only when the state is safe:
 
@@ -106,10 +113,9 @@ Do not fetch, pull, install dependencies, start an unauthorized server, alter
 remote settings, or clean unrelated work during preflight. A known-behind
 default branch is a stop, not permission to pull.
 
-Record the starting default-branch commit. This bounds the optional final
-integration audit and the final report.
+Record the starting default-branch commit. This bounds the final report.
 
-The initial `blueprint/.state/run.json` record required by `AGENTS.md` must
+The initial `blueprint/.state/run.json` record required by the first action must
 already show command `continuous` and status `running` before preflight begins.
 After preflight passes, enrich it with boundary `local-only`, the current
 feature, and completed-feature progress against the smaller of the remaining
@@ -134,7 +140,8 @@ For a new item, apply the `/feature` behavior to the selected build-plan leaf,
 write `blueprint/context/current-feature.md`, and self-review the spec before
 coding. Correct missing unhappy paths, oversized steps, undefined contracts,
 scope drift, vague done-whens, missing design references, and missing testing
-plans.
+plans. When `qualityGates.continuous.specCheck` is `always`, run the spec
+check from `../feature/reference/spec-check.md`.
 
 Do not invent an unanswered product, data, architecture, auth, billing, or visual
 decision. Stop with the exact decision needed.
@@ -171,7 +178,8 @@ For each step:
 6. Repair failures within scope, rerun affected evidence, and check off the step
    only when it passes.
 7. When `workflow.checkpointCommits` is `enabled`, create a conventional local
-   checkpoint commit containing that passing step and its checked spec state.
+   checkpoint commit containing that passing step, its checked spec state, and
+   a changed `blueprint/context/decisions.md`.
    When disabled, keep the work uncommitted until feature completion.
 
 Never collapse an oversized step into an unreadable diff. Split the step in the
@@ -195,11 +203,18 @@ Use `qualityGates.continuous`, not the regular or Autopilot gates:
   when a done-when needs observed runtime behavior such as a click, request, CLI
   command, download, background job, or multi-screen flow; `always` checks
   every feature.
-- **Try guide (`qualityGates.continuous.tryGuide`):** use `/check guide`.
+- **Try guide (`qualityGates.continuous.tryGuide`):** use `/check guide`. For
+  `when-testable`, follow only `../check/reference/try-it-now.md` for its
+  conservative classification; the full guide is not needed.
   `manual` skips automatic generation; `when-user-facing`
   generates a guide for UI, navigation, copy, public API or CLI, output, or
-  another workflow a person directly uses; `always` generates one for every
+  another workflow a person directly uses; `when-testable` runs after Verify
+  and required Check, emitting `## Try it now` only for a safe meaningful direct
+  observation and recording a skip otherwise; `always` generates one for every
   feature.
+- **Demo (`qualityGates.continuous.demo`):** Continuous never pauses a feature
+  for a demo. `manual` skips it; `when-available` runs `/check demo` at a
+  successful stop, as Step 3 describes.
 
 Run required gates in this order: check, review, then try guide. Use independent
 review instead of a builder-session audit when both are selected. `manual` means
@@ -231,7 +246,8 @@ When independent review is selected, ensure application code is in a clean
 immutable checkpoint. First rerun final verification and the selected Check
 gate and set the spec status to `verified`. Include the exact spec when tracked;
 an intentionally ignored spec uses Audit's local `Spec snapshot` contract
-without changing visibility. This review checkpoint is covered by Continuous
+without changing visibility. Include a changed or newly created
+`blueprint/context/decisions.md` unless Git ignores it. This review checkpoint is covered by Continuous
 Mode's scoped local lifecycle authority even when step checkpoint commits are
 disabled. Then follow
 `/audit independent current`. With `review.independentExecution: "automatic"`,
@@ -267,9 +283,11 @@ For the finished feature:
 3. Confirm all steps are checked, configured gates ran, no unrelated files are
    mixed in, adapters remain aligned, and no P0/P1 blocker remains.
 4. Reuse the spec's frozen build attempt and exact Complete archive destination.
-   Capture Complete's source-tree/annotation proof before any logging edits.
+   Capture Complete's source-tree/annotation proof before any logging edits,
+   recording `landing` as `local-merge` even when project configuration selects
+   pull-request landing for the regular workflow.
    Fully prepare the archive with the exact verified spec, resolved findings,
-   original passing receipt, and any generated `## Manual try guide` section.
+   original passing receipt, and any generated `## Try it now` section.
 5. Validate and place that archive, update the exact build-plan item/parent and
    overview hash, then reset live evidence last using Complete's canonical rules.
    Preserve unresolved findings; reuse a matching archive during recovery.
@@ -292,31 +310,20 @@ from a clean default branch records that current tip as its new run boundary;
 already-completed work at or before it does not count toward the new run or
 require reconstruction of an older run's count.
 
-## Step 3 - optional final integration audit
-
-After the loop reaches its feature limit or the end of the build plan, run this
-step only when `continuous.finalIntegrationAudit` is `true`.
-
-Audit the combined default-branch diff from the recorded starting commit through
-the current `HEAD`, focusing on cross-feature contracts, integration seams,
-security boundaries, regression risk, and missing tests. Record findings in the
-ledger.
-
-For a confirmed P0 or P1 introduced by this run, automatic repair may use one
-dedicated configured fix branch and the same repair-attempt limit only when no
-product decision or scope expansion is required. Spec, verify, archive, locally
-squash-merge, and delete that fix branch like normal Blueprint fix work. Re-audit
-the repair before closing the finding.
-
-Otherwise stop with the finding open. Do not hide it, widen into general
-hardening, or present the run as fully ready.
-
-## Step 4 - stop and report
+## Step 3 - stop and report
 
 A successful stop occurs when:
 
 - every build-plan leaf is checked, or
 - `continuous.maxFeatures` successful features were completed.
+
+At a successful stop with `qualityGates.continuous.demo` set to
+`when-available`, run `/check demo` before the final report for each feature
+completed this run, in order, passing its archive path so the demo uses its
+archived `## Try it now` section. Skip features without one. Never demo on a
+blocked stop; the blocker comes first. Those features are already merged
+locally, so record any mismatch a demo shows in the report for the user to look
+at and repair nothing automatically. A demo is never verification evidence.
 
 A blocked stop occurs immediately for:
 
@@ -342,6 +349,8 @@ On any stop, report:
 - active feature and next unchecked step, if blocked mid-feature
 - exact checks and quality gates run per feature
 - generated try-guide archive locations
+- generated `## Try it now` sections, or recorded non-testable skip reasons
+- demos run at a successful stop, why any was skipped, and any mismatch shown
 - audit findings and repairs
 - current build-plan progress and next unchecked item
 - why the loop stopped
@@ -358,7 +367,7 @@ On any stop, report:
 - `workflow.checkpointCommits` controls step checkpoints, not the required
   feature-level local history.
 - Continuous quality gates control automatic audit, independent-review, check,
-  and try-guide work.
+  try-guide, and demo work.
   They never weaken Verify, testing, UI evidence, or P0/P1 blockers.
 - Explicit Continuous invocation authorizes only the local Git lifecycle
   described here.

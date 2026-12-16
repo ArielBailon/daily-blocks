@@ -9,8 +9,15 @@ disable-model-invocation: true
 **Context reuse:** Reuse any required file already loaded in project instructions or the current session. Read it again only if absent, changed, or exact current bytes or line references are needed.
 
 **First action:** Before project inspection, preflight, or any other tool call,
-publish `running` to `blueprint/.state/run.json` using the dashboard activity
-contract in `AGENTS.md`.
+publish `running` to `blueprint/.state/run.json` when `blueprint/.state/`
+exists. From the project root, run the first helper that exists,
+`node .agents/skills/blueprint-doctor/scripts/run-state.mjs` or
+`node .claude/skills/blueprint-doctor/scripts/run-state.mjs`, with `start --command
+<skill> --summary "<truthful summary>" --boundary
+<read-only|reviewed|local-only>`. Use `update` at milestones, with `--status
+blocked --resume <command>` for a blocker, and `finish --status ready|completed`
+at the end; `--help` lists every option and `blueprint/workflow.md` has the full
+activity contract. A missing or failing helper is a warning, not a blocker.
 
 Where this sits in the workflow:
 
@@ -37,6 +44,13 @@ The two planning docs, already written:
 - `blueprint/build-plan.md` - the ordered, one-line-per-feature list; bullets,
   numbered lists, and clearly separated feature lines are accepted
 
+A third input is optional: the requirements source, the user's own PRD or
+spec, which holds exact product detail. `project-plan.md` names it on its
+`**Requirements source:** <path>` line, relative to the project root. No such
+line, an empty value, or `none` means there is no requirements source. This
+skill points to the source and never restates it, because `/feature` and
+`/fix` read it directly and copy from it word for word.
+
 If `project-plan.md` is missing or still a placeholder, ask the user to supply
 their project decisions. This skill distills plans; it does not invent them.
 For a missing or placeholder-only build plan, follow Step 2's reviewed
@@ -59,6 +73,14 @@ Read `project-plan.md` and `build-plan.md` in full. Note where they disagree - a
 feature in the build plan the project plan never mentions, a data point no
 feature uses, a stack choice that contradicts a standard. You will surface
 these, not paper over them.
+
+Resolve the requirements source as described under Input. When one is named,
+read it: whole under 20,000 bytes, otherwise its heading list and then the
+sections that describe features, scope, or stored data. Use it to compare its
+features with the build plan, to make the data model concrete, and to find
+conflicts with the plans. Also read `blueprint/context/decisions.md` when it
+exists. When the plan names a file that is missing or unreadable, report the
+path in the final report; `/feature` and `/fix` stop on it.
 
 ## Step 2 - validate plan shape
 
@@ -98,6 +120,22 @@ neither plan supplies real features, ask the user for their feature list; never
 invent one. Do not generate the overview while the build plan remains missing
 or a stub.
 
+**Requirements-source features missing from the build plan.** The build plan
+decides what gets built, so a feature that exists only in the requirements
+source would never be built. List every feature the source describes as in
+scope that no build-plan item covers. Propose one checklist line for each, with
+its placement and an unused ID, and wait for the user's answer before
+generating the overview. Write only the lines the user approves. This is
+reviewed reconciliation, not automatic formatting; never add a feature
+silently. Skip anything the source, the project plan, or a recorded decision
+marks as out of scope, later, or declined. Acceptance steps, rules, and detail
+of an existing item are not new features; when unsure whether something is a
+separate feature, ask instead of proposing a line. When the user declines a
+proposed feature, record that answer in `blueprint/context/decisions.md` as
+one line in the user's wording starting with `[all]`, creating the file with a
+`# Decisions` heading when it is missing, so later runs do not propose it
+again.
+
 Save the formatted checklist or approved reconciliation in `build-plan.md`
 before generating the overview. Briefly report any formatting performed.
 Formatting authority does not change Git or other approval gates.
@@ -119,12 +157,24 @@ Before hashing, normalize only build-plan completion markers by replacing each
 `- [x]` or `- [X]` marker with `- [ ]`, while preserving indentation and every
 other byte. Compute `<sha256>` from the exact UTF-8 bytes of `project-plan.md`,
 one zero byte, then the normalized UTF-8 bytes of `build-plan.md`. This lets
-`/status` detect real plan changes after cloning, copying, or updating without
+`/blueprint-status` detect real plan changes after cloning, copying, or updating without
 treating completed features as overview drift. Replace the previous marker every
-time this skill regenerates the overview.
+time this skill regenerates the overview. The fingerprint covers the two plans
+only: a change to the requirements source or to
+`blueprint/context/decisions.md` never makes the overview stale.
 
 - **One source of truth.** Merge both plans into one coherent document. After
-  this runs, the AI reads the overview, not the raw plans.
+  this runs, the AI reads the overview, not the raw plans. The one exception is
+  exact detail: feature and fix specs read the requirements source directly.
+- **Point to the requirements source, never restate it.** When a requirements
+  source exists, name it in one line under the description:
+  `**Requirements source:** <path>`. Do not copy or summarize the source's
+  copy, labels, routes, limits, error messages, or formats into the overview.
+  A restated value is a paraphrase that a later spec could trust over the
+  original. Use the source only for the data model's fields, types, and
+  relationships, for the build-plan comparison in Step 2, and to report
+  conflicts with the plans. Omit the line when
+  there is no requirements source.
 - **Make the data model concrete.** Turn the plan's data list into actual
   models with fields, types, and relationships, derived from the features that
   use them. This is the most valuable thing the overview adds.
@@ -179,8 +229,8 @@ Treat this as the initial pre-feature state only when all of these are true:
 - the version of `blueprint/context/project-overview.md` in `HEAD` does not
   already contain a `blueprint:source-hash` marker
 - `blueprint/context/current-feature.md` is still the canonical empty stub
-- `blueprint/history/features/`, `fixes/`, and `rollbacks/` contain no archived
-  work beyond their shipped `README.md` placeholders
+- `blueprint/history/features/` and `fixes/` contain no archived work beyond
+  their shipped `README.md` placeholders
 - `blueprint/build-plan.md` contains no checked feature items
 - the Blueprint workflow is meant to be committed, not kept local-only
 
@@ -254,7 +304,8 @@ a generated overview or feature work has begun.
   generating the overview and its fingerprint. The real feature list must never
   live only in the overview - `/feature` reads `build-plan.md`, not the overview.
 - **No new scope.** Everything in the overview must trace back to one of the two
-  plans. Invented scope is the main failure mode here.
+  plans, or for data-model detail to the requirements source. Invented scope is
+  the main failure mode here.
 - **Concrete over vague.** Field-level data models and named routes beat
   restating the plan's one-liners.
 - **Surface conflicts.** Always end by reporting disagreements between the plans;
@@ -267,7 +318,8 @@ a generated overview or feature work has begun.
 
 Re-run whenever `project-plan.md` or `build-plan.md` changes materially - a new
 feature, a changed data model, a different stack. The overview is downstream of
-the plans and should be regenerated, not patched.
+the plans and should be regenerated, not patched. A change to the requirements
+source needs no re-run unless it changes the data model.
 
 ## Formatting
 
