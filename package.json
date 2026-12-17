@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "db:seed": "tsx prisma/seed.ts",
     "auth:hash": "tsx scripts/hash-password.ts",
+    "usage:upload": "tsx scripts/usage-upload.ts",
     "push:vapid": "tsx scripts/generate-vapid.ts"
   },
   "dependencies": {

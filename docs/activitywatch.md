@@ -81,3 +81,68 @@ Se usan las categorías que tengas configuradas en ActivityWatch
 defecto de ActivityWatch. Cuentan como distracción `Media > Games`,
 `Media > Video`, `Media > Social Media` y `Media > Music`, con sus
 subcategorías.
+
+## Subida del uso a Kairos
+
+Para ver el uso de la PC en el celular, un script en la PC lee ActivityWatch
+cada 3 minutos y sube a Kairos los totales de hoy y de ayer por app y
+categoría, y tus reglas de categorías. No pide títulos de ventana ni URLs a
+ActivityWatch, así que nunca salen de la PC. Cada día y las reglas se suben
+solo si cambiaron desde la última subida con éxito.
+
+### Configuración
+
+1. En Vercel, define `USAGE_PC_TOKEN` (32 caracteres o más) y vuelve a
+   desplegar. Ese token solo puede subir el uso de la PC. Para generarlo:
+
+   ```
+   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+   ```
+
+2. En la PC, crea `.env.local` en la raíz del repo (no se sube a git) con la
+   dirección de Kairos y el mismo token:
+
+   ```
+   KAIROS_URL=https://tu-kairos.example
+   USAGE_PC_TOKEN=<el mismo token>
+   ```
+
+3. Prueba sin subir nada:
+
+   ```
+   npm run usage:upload -- --dry-run
+   ```
+
+   Muestra lo que subiría para hoy, ayer y las reglas. Después,
+   `npm run usage:upload` sube de verdad y escribe una línea por cada cosa:
+   `subido`, `sin cambios` o el error.
+
+### Tarea programada (Windows)
+
+La tarea corre `scripts\usage-upload.cmd` cada 3 minutos mientras tengas la
+sesión iniciada. `conhost.exe --headless` evita que se abra una ventana.
+Desde el Símbolo del sistema (`cmd`), cambiando la ruta por la de tu repo:
+
+```
+schtasks /Create /TN "Kairos\Subida de uso" /SC MINUTE /MO 3 /TR "conhost.exe --headless \"C:\ruta\al\repo\scripts\usage-upload.cmd\"" /F
+```
+
+Ver, correr ahora y borrar:
+
+```
+schtasks /Query /TN "Kairos\Subida de uso" /V /FO LIST
+schtasks /Run /TN "Kairos\Subida de uso"
+schtasks /Delete /TN "Kairos\Subida de uso" /F
+```
+
+- **Log:** `%LOCALAPPDATA%\Kairos\usage-upload.log` tiene la salida de la
+  última corrida. El "Último resultado" de la tarea siempre es 0, porque
+  `conhost --headless` no pasa el código de salida; los errores se ven en el
+  log.
+- **Estado:** `%LOCALAPPDATA%\Kairos\usage-upload.json` guarda las huellas
+  de lo último que se subió con éxito, nunca el token. Si lo borras, la
+  siguiente corrida vuelve a subir todo.
+- Si ActivityWatch está apagado, la corrida no hace nada. Si Kairos no
+  responde, la siguiente corrida reintenta.
+- En una laptop, Windows puede no iniciar la tarea con batería: revisa
+  Programador de tareas > la tarea > Condiciones.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { categorizeRules, DEFAULT_CATEGORIES } from "./categories";
-import { buildQuery, findBuckets } from "./query";
+import { categorizeRules, DEFAULT_CATEGORIES, type CategorizeRule } from "./categories";
+import { buildQuery, buildTotalsQuery, findBuckets } from "./query";
 
 describe("categorizeRules", () => {
   it("keeps regex classes with their ignore_case flag", () => {
@@ -96,5 +96,30 @@ describe("buildQuery", () => {
       'filter_keyvals(afk, "status", ["not-afk"])'
     );
     expect(statements.join("\n")).not.toContain("//");
+  });
+
+  it("returns apps, categories and titles for the web", () => {
+    expect(statements[5]).toBe(
+      'RETURN = {"apps": sort_by_duration(merge_events_by_keys(active, ["app"])), "cats": sort_by_duration(merge_events_by_keys(active, ["$category"])), "titles": sort_by_duration(merge_events_by_keys(active, ["app", "title"]))};'
+    );
+  });
+});
+
+describe("buildTotalsQuery", () => {
+  const buckets = { window: "aw-watcher-window_AbsPC", afk: "aw-watcher-afk_AbsPC", web: null };
+  const rules: CategorizeRule[] = [[["Media", "Video"], { type: "regex", regex: "YouTube" }]];
+  const totals = buildTotalsQuery(buckets, rules);
+
+  it("computes the same active time as the web's query", () => {
+    expect(totals.slice(0, -1)).toEqual(buildQuery(buckets, rules).slice(0, -1));
+  });
+
+  it("returns only apps and categories, never titles", () => {
+    const ret = totals[totals.length - 1];
+    expect(ret).toBe(
+      'RETURN = {"apps": sort_by_duration(merge_events_by_keys(active, ["app"])), "cats": sort_by_duration(merge_events_by_keys(active, ["$category"]))};'
+    );
+    expect(totals.join("\n")).not.toContain("titles");
+    expect(totals.join("\n")).not.toContain('"title"');
   });
 });

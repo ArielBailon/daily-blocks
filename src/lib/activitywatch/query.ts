@@ -51,13 +51,28 @@ export function findBuckets(buckets: unknown, hostname: string): AwBuckets | nul
 // categorized. Window titles come back only merged per app and title, to show
 // what was open in each app; they stay in browser memory. No URL is read.
 // ActivityWatch rejects `//` comments, so none are added.
-export function buildQuery(buckets: AwBuckets, rules: CategorizeRule[]): string[] {
+function activeEvents(buckets: AwBuckets, rules: CategorizeRule[]): string[] {
   return [
     `window = query_bucket(${JSON.stringify(buckets.window)});`,
     `afk = query_bucket(${JSON.stringify(buckets.afk)});`,
     `notafk = filter_keyvals(afk, "status", ["not-afk"]);`,
     `active = filter_period_intersect(window, notafk);`,
     `active = categorize(active, ${JSON.stringify(rules)});`,
-    `RETURN = {"apps": sort_by_duration(merge_events_by_keys(active, ["app"])), "cats": sort_by_duration(merge_events_by_keys(active, ["$category"])), "titles": sort_by_duration(merge_events_by_keys(active, ["app", "title"]))};`,
   ];
+}
+
+const APPS = `"apps": sort_by_duration(merge_events_by_keys(active, ["app"]))`;
+const CATS = `"cats": sort_by_duration(merge_events_by_keys(active, ["$category"]))`;
+
+export function buildQuery(buckets: AwBuckets, rules: CategorizeRule[]): string[] {
+  return [
+    ...activeEvents(buckets, rules),
+    `RETURN = {${APPS}, ${CATS}, "titles": sort_by_duration(merge_events_by_keys(active, ["app", "title"]))};`,
+  ];
+}
+
+// The same active time without titles (46b): only per-app and per-category
+// totals, for the upload to Kairos.
+export function buildTotalsQuery(buckets: AwBuckets, rules: CategorizeRule[]): string[] {
+  return [...activeEvents(buckets, rules), `RETURN = {${APPS}, ${CATS}};`];
 }
