@@ -79,7 +79,11 @@ export const EXERCISES: ExerciseSeed[] = [
   { slug: "antebrazo-polea-alta-neutro", name: "Antebrazo en polea alta, agarre neutro", muscles: { antebrazo: 1 } },
   { slug: "curl-inverso-extension-muneca", name: "Curl inverso / extensión de muñeca", muscles: { antebrazo: 1 } },
   { slug: "jalon-triceps-unilateral-polea", name: "Jalón de tríceps unilateral en polea", muscles: { triceps: 1 } },
-  { slug: "rompecraneos-mancuernas", name: "Rompecráneos con mancuernas", muscles: { triceps: 1 } },
+  {
+    slug: "triceps-cuerda-isometrico-polea",
+    name: "Jalón de tríceps en polea con cuerda e isométrico",
+    muscles: { triceps: 1 },
+  },
   { slug: "elevaciones-piernas-l", name: "Elevaciones de piernas en L", muscles: { abdomen: 1 } },
   { slug: "dominadas", name: "Dominadas", muscles: { espalda: 1, biceps: 0.5 } },
   { slug: "jalon-pecho-maquina", name: "Jalón al pecho en máquina", muscles: { espalda: 1, biceps: 0.5 } },
@@ -93,13 +97,18 @@ export const EXERCISES: ExerciseSeed[] = [
   { slug: "extension-cuadriceps", name: "Extensión de cuádriceps", muscles: { cuads: 1 } },
   { slug: "curl-femoral-sentado", name: "Curl femoral sentado", muscles: { isquios: 1 } },
   { slug: "aduccion-cadera-maquina", name: "Aducción de cadera en máquina", muscles: { aductores: 1 } },
-  { slug: "elevacion-talones-de-pie", name: "Elevación de talones de pie", muscles: { pantorrilla: 1 } },
+  {
+    slug: "elevacion-talones-de-pie",
+    name: "Elevación de talones de pie",
+    muscles: { pantorrilla: 1 },
+    notes: "En la máquina de sentadillas",
+  },
   { slug: "hiperextensiones-banco-45", name: "Hiperextensiones en banco 45°", muscles: { gluteo: 0.5, isquios: 0.5 } },
-  { slug: "crunch-polea-arrodillado", name: "Crunch en polea arrodillado", muscles: { abdomen: 1 } },
+  { slug: "plancha", name: "Plancha", muscles: { abdomen: 1 } },
   { slug: "remo-sentado-polea-barra-ancha", name: "Remo sentado en polea, barra ancha", muscles: { espalda: 1, deltPost: 0.5, biceps: 0.5 } },
   { slug: "jalon-unilateral-arrodillado-polea", name: "Jalón unilateral arrodillado en polea", muscles: { espalda: 1 } },
   { slug: "face-pull-polea", name: "Face pull en polea", muscles: { deltPost: 1, trapecio: 0.5 } },
-  { slug: "pull-through-polea", name: "Pull-through en polea", muscles: { gluteo: 1, isquios: 0.5 } },
+  { slug: "peso-muerto-rumano", name: "Peso muerto rumano con barra", muscles: { isquios: 1, gluteo: 0.5 } },
   { slug: "prensa-pies-altos-separados", name: "Prensa con pies altos y separados", muscles: { gluteo: 1, cuads: 0.5 } },
   { slug: "abduccion-cadera-maquina", name: "Abducción de cadera en máquina", muscles: { gluteo: 1 } },
   // Alternatives. Former routine exercises stay (past sessions reference them)
@@ -112,7 +121,12 @@ export const EXERCISES: ExerciseSeed[] = [
   { slug: "press-hombro-maquina", name: "Press de hombro en máquina", muscles: { deltFront: 1, deltLat: 0.5, triceps: 0.5 }, active: false },
   { slug: "extension-triceps-tras-nuca-polea", name: "Extensión de tríceps tras nuca en polea (cuerda)", muscles: { triceps: 1 }, active: false },
   { slug: "remo-en-t", name: "Remo en T", muscles: { espalda: 1, deltPost: 0.5, biceps: 0.5 }, active: false },
-  { slug: "peso-muerto-rumano", name: "Peso muerto rumano", muscles: { isquios: 1, gluteo: 0.5 }, active: false },
+  // Reconfiguración de diciembre 2026: rompecráneos fuera por el codo,
+  // pull-through sustituido por el peso muerto rumano con barra.
+  { slug: "rompecraneos-mancuernas", name: "Rompecráneos con mancuernas", muscles: { triceps: 1 }, active: false },
+  { slug: "pull-through-polea", name: "Pull-through en polea", muscles: { gluteo: 1, isquios: 0.5 }, active: false },
+  // Former Legs A slot, replaced by the plank; still offered as an alternative.
+  { slug: "crunch-polea-arrodillado", name: "Crunch en polea arrodillado", muscles: { abdomen: 1 } },
   { slug: "peso-muerto-rumano-mancuernas", name: "Peso muerto rumano con mancuernas", muscles: { isquios: 1, gluteo: 0.5 } },
   { slug: "hiperextensiones-45-gluteo", name: "Hiperextensiones 45° con énfasis en glúteo", muscles: { gluteo: 1, isquios: 0.5 } },
   { slug: "elevacion-talones-sentado", name: "Elevación de talones sentado", muscles: { pantorrilla: 1 }, active: false },
@@ -149,7 +163,8 @@ export const EXERCISE_PARAMS: Record<string, ExerciseParamsSeed> = {
   dominadas: { category: "COMPOUND_MAIN", equipment: "BODYWEIGHT" },
   "prensa-piernas": { category: "COMPOUND_MAIN", equipment: "MACHINE", speed: "FAST" },
   "jalon-pecho-maquina": { category: "COMPOUND_SECONDARY", equipment: "MACHINE", speed: "FAST" },
-  "remo-sentado-maquina-neutro": { category: "COMPOUND_SECONDARY", equipment: "MACHINE", speed: "FAST" },
+  // A cable station (Long Pull), not a machine: same selector as the wide-bar row.
+  "remo-sentado-maquina-neutro": { category: "COMPOUND_SECONDARY", equipment: "CABLE", speed: "FAST" },
   "remo-sentado-polea-barra-ancha": { category: "COMPOUND_SECONDARY", equipment: "CABLE", speed: "FAST" },
   "jalon-unilateral-arrodillado-polea": { category: "COMPOUND_SECONDARY", equipment: "CABLE", speed: "FAST" },
   "press-militar-barra-pie": {
@@ -159,9 +174,9 @@ export const EXERCISE_PARAMS: Record<string, ExerciseParamsSeed> = {
     substitutes: ["landmine-press-una-mano"],
   },
   "prensa-pies-altos-separados": { category: "COMPOUND_SECONDARY", equipment: "MACHINE" },
-  "pull-through-polea": {
+  "peso-muerto-rumano": {
     category: "COMPOUND_SECONDARY",
-    equipment: "CABLE",
+    equipment: "BARBELL",
     substitutes: ["peso-muerto-rumano-mancuernas"],
   },
   "hiperextensiones-banco-45": { category: "COMPOUND_SECONDARY", equipment: "BODYWEIGHT" },
@@ -183,15 +198,12 @@ export const EXERCISE_PARAMS: Record<string, ExerciseParamsSeed> = {
     speed: "PROTECTED",
     substitutes: ["extension-triceps-maquina"],
   },
-  "rompecraneos-mancuernas": {
-    category: "ISOLATION",
-    equipment: "DUMBBELL",
-    speed: "PROTECTED",
-    substitutes: ["extension-triceps-maquina"],
-  },
+  // Elbow therapy, not load work.
+  "triceps-cuerda-isometrico-polea": { category: "ISOLATION", equipment: "CABLE", speed: "PROTECTED" },
   "elevacion-talones-de-pie": { category: "SMALL", equipment: "MACHINE" },
   "elevaciones-piernas-l": { category: "SMALL", equipment: "BODYWEIGHT" },
-  "crunch-polea-arrodillado": { category: "SMALL", equipment: "CABLE" },
+  // Timed: the seconds go in the reps field.
+  plancha: { category: "SMALL", equipment: "BODYWEIGHT" },
   "antebrazo-polea-alta-neutro": { category: "SMALL", equipment: "CABLE", speed: "SLOW" },
   "curl-inverso-extension-muneca": { category: "SMALL", equipment: "DUMBBELL", speed: "SLOW" },
   // Alternatives (inferred from the name)
@@ -214,7 +226,14 @@ export const EXERCISE_PARAMS: Record<string, ExerciseParamsSeed> = {
   "press-hombro-maquina": { category: "COMPOUND_SECONDARY", equipment: "MACHINE" },
   "extension-triceps-tras-nuca-polea": { category: "ISOLATION", equipment: "CABLE" },
   "remo-en-t": { category: "COMPOUND_SECONDARY", equipment: "BARBELL", speed: "FAST" },
-  "peso-muerto-rumano": { category: "COMPOUND_SECONDARY", equipment: "BARBELL" },
+  "rompecraneos-mancuernas": {
+    category: "ISOLATION",
+    equipment: "DUMBBELL",
+    speed: "PROTECTED",
+    substitutes: ["extension-triceps-maquina"],
+  },
+  "pull-through-polea": { category: "COMPOUND_SECONDARY", equipment: "CABLE" },
+  "crunch-polea-arrodillado": { category: "SMALL", equipment: "CABLE" },
   "elevacion-talones-sentado": { category: "SMALL", equipment: "MACHINE" },
 };
 
@@ -255,7 +274,13 @@ export const ROUTINE: RoutineDaySeed[] = [
       { slug: "press-militar-barra-pie", sets: 3, reps: "6–8", rir: 2, note: "Alternativa: landmine press de pie a una mano, 3×10, RIR 2" },
       { slug: "elevaciones-laterales-maquina", sets: 4, reps: "12", rir: 1 },
       { slug: "jalon-triceps-unilateral-polea", sets: 3, reps: "10", rir: 2, note: "+ isométrico de 30 s al final de cada serie" },
-      { slug: "rompecraneos-mancuernas", sets: 2, reps: "12–15", rir: 3, note: "Agarre neutro, bajar hacia los lados de la cabeza, excéntrica de 3 s" },
+      {
+        slug: "triceps-cuerda-isometrico-polea",
+        sets: 2,
+        reps: "10",
+        rir: 3,
+        note: "Terapia del codo, no de carga: 10 reps controladas con una pausa de ~30 s a mitad del recorrido (codo a ~90°). Si el codo pasa de 3/10, baja carga y rango; nunca empujes a través del dolor",
+      },
       { slug: "encogimientos-barra", sets: 3, reps: "10", rir: 1, note: "Pausa de 1 s arriba" },
       { slug: "elevaciones-piernas-l", sets: 3, reps: "10", rir: 1 },
     ],
@@ -318,7 +343,7 @@ export const ROUTINE: RoutineDaySeed[] = [
       { slug: "elevaciones-laterales-maquina", sets: 4, reps: "12", rir: 1 },
       { slug: "hiperextensiones-banco-45", sets: 3, reps: "8", rir: 2 },
       { slug: "elevaciones-piernas-l", sets: 3, reps: "10", rir: 1 },
-      { slug: "crunch-polea-arrodillado", sets: 3, reps: "12", rir: 1 },
+      { slug: "plancha", sets: 3, reps: "30–45", rir: 2, note: "Por tiempo: anota los segundos en el campo de reps, con peso 0" },
     ],
     warmup: [
       "5 min bici estática",
@@ -372,7 +397,7 @@ export const ROUTINE: RoutineDaySeed[] = [
     subtitle: "Posterior",
     dayOfWeek: 6,
     exercises: [
-      { slug: "pull-through-polea", sets: 3, reps: "12", rir: 2, note: "Cadera atrás, espalda neutra. Alternativa: peso muerto rumano con mancuernas 3×10" },
+      { slug: "peso-muerto-rumano", sets: 3, reps: "8", rir: 2, note: "Carga total con la barra de 20 kg. Cadera atrás, espalda neutra. Alternativa: peso muerto rumano con mancuernas 3×10" },
       { slug: "curl-femoral-sentado", sets: 4, reps: "10–12", rir: 1 },
       { slug: "prensa-pies-altos-separados", sets: 4, reps: "10–12", rir: 2 },
       { slug: "extension-cuadriceps", sets: 3, reps: "12–15", rir: 1 },
@@ -387,7 +412,7 @@ export const ROUTINE: RoutineDaySeed[] = [
       "Puente de glúteo 1×15",
       "Inchworm 1×5",
       "Balanceo de pierna 10/lado",
-      "Aproximación pull-through ligero 1×12",
+      "Aproximación peso muerto rumano ligero 1×10",
     ],
     cooldown: [
       "Isquios supino con banda 45 s/lado",

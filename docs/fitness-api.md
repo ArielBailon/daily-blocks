@@ -99,8 +99,10 @@ curl https://<tu-dominio>/api/v1/fitness/summary
 - `deload`: semana de descarga (lunes a domingo). Uno de:
   - `{ "kind": "none" }`: no hay ninguna ni se sugiere.
   - `{ "kind": "suggest", "reasons": [...], "startDate" }`: la app sugiere una
-    para la semana que empieza en `startDate` (3 o más ejercicios `STALLED`, o
-    estado medio de 2 o menos en 14 días). No hay sugerencia mientras haya una
+    para la semana que empieza en `startDate` (3 o más ejercicios `STALLED`,
+    estado medio de 2 o menos en 14 días, dolor de codo mayor a 3/10 en 14
+    días, o 6 semanas con 3 o más sesiones desde la última descarga). Nunca se
+    programa sola. No hay sugerencia mientras haya una
     programada o en curso, ni en los 21 días siguientes a la última.
   - `{ "kind": "scheduled" | "running", "startDate", "endDate" }`: programada
     o en curso. Esa semana cada sesión tiene la mitad de series y −10 % de peso.
@@ -421,8 +423,9 @@ curl https://<tu-dominio>/api/v1/fitness/progression-status
 - `suggestion.status`:
   - `UP_WEIGHT`: subir peso y volver al mínimo del rango.
   - `ADD_REP`: mismo peso, una rep más por serie.
-  - `HOLD`: repetir (primera vez, falta una sesión en el tope, por debajo del
-    rango, etc.).
+  - `HOLD`: repetir (primera vez, una sola sesión registrada, falta una
+    sesión en el tope, por debajo del rango, etc.). Con una sola sesión nunca
+    hay progresión: empieza con 2.
   - `DELOAD_LOAD`: bajar el peso un 10 % (dos sesiones seguidas por debajo del
     rango).
   - `STALLED`: sin mejora del e1RM en 5 sesiones.

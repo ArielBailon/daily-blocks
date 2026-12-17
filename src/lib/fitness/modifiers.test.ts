@@ -23,13 +23,16 @@ const C = (over: Partial<ModifierContext> = {}): ModifierContext => ({
 const sess = (weightKg: number, reps: number[], rir: number | null = null): HistorySession => ({
   sets: reps.map((r) => ({ weightKg, reps: r, rir })),
 });
+// Older neutral session (another weight, at the floor): the engine needs two
+// sessions before it progresses, so single-session cases carry it.
+const PREV = sess(1, [8]);
 
 const weights = (s: { sets: { weightKg: number | null }[] }) => s.sets.map((x) => x.weightKg);
 const reps = (s: { sets: { reps: number }[] }) => s.sets.map((x) => x.reps);
 
 // Engine outcomes used below (NORMAL speed, range 8-12, RIR 2):
-const ADD = [sess(60, [10, 9, 8], 2)]; // ADD_REP
-const UP = [sess(60, [12, 12, 12], 2)]; // UP_WEIGHT -> 62.5
+const ADD = [sess(60, [10, 9, 8], 2), PREV]; // ADD_REP
+const UP = [sess(60, [12, 12, 12], 2), PREV]; // UP_WEIGHT -> 62.5
 const DELOAD = [sess(60, [7, 6, 6]), sess(60, [7, 7, 6])]; // DELOAD_LOAD -> 52.5
 
 describe("deloadWeight", () => {
@@ -62,7 +65,7 @@ describe("suggestWithModifiers - normal and return", () => {
   });
 
   it("return at 47.5 kg with step 5 → 40 / 40 / 45", () => {
-    const h = [sess(47.5, [10, 10, 10])];
+    const h = [sess(47.5, [10, 10, 10]), PREV];
     const got = ([1, 2, 3] as const).map((r) => suggestWithModifiers(P({ loadStep: 5 }), h, C({ returnSession: r })));
     expect(got.map((s) => s.sets[0].weightKg)).toEqual([40, 40, 45]);
   });
@@ -81,7 +84,7 @@ describe("suggestWithModifiers - normal and return", () => {
   });
 
   it("return with bodyweight keeps the weights and uses repMin", () => {
-    const s = suggestWithModifiers(P({ loadStep: null }), [sess(0, [12, 10, 9])], C({ returnSession: 2 }));
+    const s = suggestWithModifiers(P({ loadStep: null }), [sess(0, [12, 10, 9]), PREV], C({ returnSession: 2 }));
     expect(s.status).toBe("HOLD");
     expect(weights(s)).toEqual([0, 0, 0]);
     expect(reps(s)).toEqual([8, 8, 8]);
@@ -102,7 +105,7 @@ describe("suggestWithModifiers - normal and return", () => {
 describe("suggestWithModifiers - elbow rule", () => {
   const PR = P({ speed: "PROTECTED" });
   const PR_UP = [sess(60, [12, 12, 12], 2), sess(60, [12, 12, 12], 2)]; // UP_WEIGHT under PROTECTED
-  const PR_ADD = [sess(60, [10, 9, 8], 2)];
+  const PR_ADD = [sess(60, [10, 9, 8], 2), PREV];
 
   it("elbow 0-3 or null: no change", () => {
     for (const elbowPain of [null, 0, 3]) {
@@ -145,7 +148,7 @@ describe("suggestWithModifiers - elbow rule", () => {
   });
 
   it("elbow 7+ with bodyweight: HOLD repeating the last session", () => {
-    const h = [sess(0, [10, 9, 8])];
+    const h = [sess(0, [10, 9, 8]), PREV];
     const s = suggestWithModifiers(P({ speed: "PROTECTED", loadStep: null }), h, C({ elbowPain: 8 }));
     expect(s.status).toBe("HOLD");
     expect(reps(s)).toEqual([10, 9, 8]);
@@ -192,19 +195,19 @@ describe("suggestWithModifiers - readiness", () => {
 
   it("severe (any 1, or pain 5) deloads", () => {
     for (const ctx of [R(1, 4, 1), R(4, 1, 1), R(4, 4, 5)]) {
-      const s = suggestWithModifiers(P(), [sess(60, [10, 10, 10])], ctx);
+      const s = suggestWithModifiers(P(), [sess(60, [10, 10, 10]), PREV], ctx);
       expect(s.status).toBe("DELOAD_LOAD");
       expect(weights(s)).toEqual([52.5, 52.5, 52.5]);
       expect(reps(s)).toEqual([8, 8, 8]);
       expect(s.targetRir).toBe(3);
       expect(s.mode).toBe("READINESS");
     }
-    const s = suggestWithModifiers(P(), [sess(60, [10, 10, 10])], R(1, 4, 1));
+    const s = suggestWithModifiers(P(), [sess(60, [10, 10, 10]), PREV], R(1, 4, 1));
     expect(s.reason).toBe("Estado muy bajo: baja a 52.5 kg y deja RIR 3.");
   });
 
   it("severe with bodyweight: HOLD repeating the last session", () => {
-    const s = suggestWithModifiers(P({ loadStep: null }), [sess(0, [10, 9, 8])], R(1, 3, 1));
+    const s = suggestWithModifiers(P({ loadStep: null }), [sess(0, [10, 9, 8]), PREV], R(1, 3, 1));
     expect(s.status).toBe("HOLD");
     expect(reps(s)).toEqual([10, 9, 8]);
     expect(s.reason).toBe("Estado muy bajo: quita reps o usa una variante más fácil y deja RIR 3.");
@@ -236,7 +239,7 @@ describe("suggestWithModifiers - precedence", () => {
   });
 
   it("elbow 5 beats severe readiness (no RIR change)", () => {
-    const h = [sess(60, [10, 9, 8], 2)];
+    const h = [sess(60, [10, 9, 8], 2), PREV];
     const s = suggestWithModifiers(PR, h, C({ elbowPain: 5, readiness: { sleep: 1, energy: 3, pain: 1 } }));
     expect(s.mode).toBe("PROTECTED");
     expect(s.status).toBe("HOLD");
@@ -244,7 +247,7 @@ describe("suggestWithModifiers - precedence", () => {
   });
 
   it("elbow 2 lets readiness apply", () => {
-    const s = suggestWithModifiers(PR, [sess(60, [10, 9, 8], 2)], C({ elbowPain: 2, readiness: { sleep: 1, energy: 3, pain: 1 } }));
+    const s = suggestWithModifiers(PR, [sess(60, [10, 9, 8], 2), PREV], C({ elbowPain: 2, readiness: { sleep: 1, energy: 3, pain: 1 } }));
     expect(s.mode).toBe("READINESS");
     expect(s.status).toBe("DELOAD_LOAD");
   });
@@ -301,7 +304,7 @@ describe("suggestWithModifiers - deload week (34d)", () => {
   });
 
   it("bodyweight: HOLD repeating the last session", () => {
-    const s = suggestWithModifiers(P({ loadStep: null }), [sess(0, [10, 9, 8])], C({ deload: true }));
+    const s = suggestWithModifiers(P({ loadStep: null }), [sess(0, [10, 9, 8]), PREV], C({ deload: true }));
     expect(s.status).toBe("HOLD");
     expect(reps(s)).toEqual([10, 9, 8]);
     expect(s.reason).toBe("Semana de descarga: mitad de series.");

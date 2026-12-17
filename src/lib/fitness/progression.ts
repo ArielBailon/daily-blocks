@@ -94,6 +94,15 @@ export function suggestProgression(params: ProgressionParams, history: HistorySe
   const lastRir = L.sets[L.sets.length - 1].rir;
   const rirBelowTarget = lastRir !== null && targetRir !== null && lastRir < targetRir;
 
+  // 1b. A single session is not enough to progress from: repeat it.
+  if (!P) {
+    return {
+      status: "HOLD",
+      sets: repeatLast(L, n),
+      reason: `Primera sesión registrada: repite ${fmtWeight(base)}; la progresión empieza con 2 sesiones.`,
+    };
+  }
+
   // 2. No range.
   if (repMin === null || repMax === null) {
     return { status: "HOLD", sets: repeatLast(L, n), reason: "Sin rango de reps definido: repite la última sesión." };

@@ -46,7 +46,7 @@ export async function loadDeloadState(today = localDateKey()): Promise<DeloadSta
     };
   }
 
-  const [weeks, stalled, checked] = await Promise.all([
+  const [weeks, stalled, checked, completed] = await Promise.all([
     prisma.deloadWeek.findMany({ select: { startDate: true } }),
     stalledRoutineExercises(),
     prisma.workoutSession.findMany({
@@ -59,6 +59,11 @@ export async function loadDeloadState(today = localDateKey()): Promise<DeloadSta
       },
       select: { date: true, readinessSleep: true, readinessEnergy: true, readinessPain: true },
     }),
+    // Every completed session: training weeks and recent elbow pain.
+    prisma.workoutSession.findMany({
+      where: { status: "COMPLETED", date: { lte: parseDateKey(today)! } },
+      select: { date: true, elbowPain: true },
+    }),
   ]);
   return deloadSignal({
     today,
@@ -68,6 +73,7 @@ export async function loadDeloadState(today = localDateKey()): Promise<DeloadSta
       date: toDateKey(s.date),
       score: readinessScore({ sleep: s.readinessSleep!, energy: s.readinessEnergy!, pain: s.readinessPain! }),
     })),
+    sessions: completed.map((s) => ({ date: toDateKey(s.date), elbowPain: s.elbowPain })),
   });
 }
 

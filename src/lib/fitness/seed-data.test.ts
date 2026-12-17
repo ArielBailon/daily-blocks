@@ -62,15 +62,15 @@ describe("seed data", () => {
     ]);
   });
 
-  it("protects the triceps with target RIR >= 2 (rompecráneos 3)", () => {
-    for (const slug of ["rompecraneos-mancuernas", "jalon-triceps-unilateral-polea"]) {
+  it("protects the triceps with target RIR >= 2 (rope isometric 3)", () => {
+    for (const slug of ["triceps-cuerda-isometrico-polea", "jalon-triceps-unilateral-polea"]) {
       expect(EXERCISE_PARAMS[slug].speed).toBe("PROTECTED");
-      expect(EXERCISE_PARAMS[slug].substitutes).toEqual(["extension-triceps-maquina"]);
     }
+    expect(EXERCISE_PARAMS["jalon-triceps-unilateral-polea"].substitutes).toEqual(["extension-triceps-maquina"]);
     for (const day of ROUTINE) {
       for (const x of day.exercises) {
         if (x.slug === "jalon-triceps-unilateral-polea") expect(x.rir).toBeGreaterThanOrEqual(2);
-        if (x.slug === "rompecraneos-mancuernas") expect(x.rir).toBe(3);
+        if (x.slug === "triceps-cuerda-isometrico-polea") expect(x.rir).toBe(3);
       }
     }
   });
@@ -84,7 +84,7 @@ describe("seed data", () => {
       ["press-militar-barra-pie", 3, "6–8", 2],
       ["elevaciones-laterales-maquina", 4, "12", 1],
       ["jalon-triceps-unilateral-polea", 3, "10", 2],
-      ["rompecraneos-mancuernas", 2, "12–15", 3],
+      ["triceps-cuerda-isometrico-polea", 2, "10", 3],
       ["encogimientos-barra", 3, "10", 1],
       ["elevaciones-piernas-l", 3, "10", 1],
     ]);
@@ -102,8 +102,33 @@ describe("seed data", () => {
   });
 
   it("keeps the replaced Push exercises in the catalog as retired", () => {
-    for (const slug of ["press-plano-barra", "press-hombro-maquina"]) {
+    for (const slug of ["press-plano-barra", "press-hombro-maquina", "rompecraneos-mancuernas"]) {
       expect(bySlug.get(slug)?.active, slug).toBe(false);
     }
+  });
+
+  it("swaps the crunch for a timed plank on Legs A, kept as an alternative", () => {
+    const legsA = ROUTINE.find((d) => d.key === "legsA")!;
+    const slugs = legsA.exercises.map((x) => x.slug);
+    expect(slugs).not.toContain("crunch-polea-arrodillado");
+    expect(legsA.exercises.find((x) => x.slug === "plancha")).toMatchObject({ sets: 3, reps: "30–45", rir: 2 });
+    expect(parseRepRange("30–45")).toEqual({ repMin: 30, repMax: 45 });
+    expect(EXERCISE_PARAMS.plancha).toEqual({ category: "SMALL", equipment: "BODYWEIGHT" });
+    expect(bySlug.get("crunch-polea-arrodillado")?.active ?? true).toBe(true);
+  });
+
+  it("swaps the pull-through for the barbell Romanian deadlift on Legs B", () => {
+    const legsB = ROUTINE.find((d) => d.key === "legsB")!;
+    expect(legsB.exercises[0]).toMatchObject({ slug: "peso-muerto-rumano", sets: 3, reps: "8", rir: 2 });
+    expect(legsB.exercises.map((x) => x.slug)).not.toContain("pull-through-polea");
+    expect(bySlug.get("pull-through-polea")?.active).toBe(false);
+    const rdl = bySlug.get("peso-muerto-rumano")!;
+    expect(rdl.active ?? true).toBe(true);
+    expect(rdl.muscles).toMatchObject({ isquios: 1, gluteo: 0.5 });
+    expect(EXERCISE_PARAMS["peso-muerto-rumano"].equipment).toBe("BARBELL");
+  });
+
+  it("treats the neutral-grip row as the cable station it is", () => {
+    expect(EXERCISE_PARAMS["remo-sentado-maquina-neutro"].equipment).toBe("CABLE");
   });
 });

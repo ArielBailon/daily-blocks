@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { deloadSignal, nextWeekStart, readinessScore } from "./deload";
+import { addDays } from "./week";
 
 // 2026-12-02 is a Wednesday; the next week starts on Monday 2026-12-07.
 const today = "2026-12-02";
-const none = { stalled: [], checks: [], weeks: [] };
+const none = { stalled: [], checks: [], weeks: [], sessions: [] };
 
 describe("readinessScore", () => {
   it("averages sleep, energy and inverted pain", () => {
@@ -50,6 +51,44 @@ describe("deloadSignal", () => {
   it("both reasons together", () => {
     const s = deloadSignal({ ...none, today, stalled: ["A", "B", "C"], checks: checks([1.5, 1.5, 1.5]) });
     expect(s.kind === "suggest" && s.reasons).toHaveLength(2);
+  });
+
+  const session = (date: string, elbowPain: number | null = null) => ({ date, elbowPain });
+
+  it("elbow: above 3/10 in the last 14 days → suggest; 3 or older → none", () => {
+    expect(deloadSignal({ ...none, today, sessions: [session("2026-11-30", 4), session("2026-12-01", 2)] })).toEqual({
+      kind: "suggest",
+      reasons: ["Dolor de codo de 4/10 en las últimas 2 semanas"],
+      startDate: "2026-12-07",
+    });
+    expect(deloadSignal({ ...none, today, sessions: [session("2026-12-01", 3)] }).kind).toBe("none");
+    expect(deloadSignal({ ...none, today, sessions: [session("2026-11-18", 8)] }).kind).toBe("none"); // 14 days ago
+    expect(deloadSignal({ ...none, today, sessions: [session("2026-12-01", null)] }).kind).toBe("none");
+  });
+
+  // Three sessions on Mon, Tue and Wed of the week starting `monday`.
+  const week = (monday: string, n = 3) =>
+    Array.from({ length: n }, (_, i) => session(addDays(monday, i)));
+
+  it("training weeks: 6 weeks with 3+ sessions → suggest; 5, or weeks with 2, → none", () => {
+    const mondays = ["2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"];
+    const six = mondays.flatMap((m) => week(m));
+    expect(deloadSignal({ ...none, today, sessions: six })).toEqual({
+      kind: "suggest",
+      reasons: ["6 semanas de entrenamiento sin descarga"],
+      startDate: "2026-12-07",
+    });
+    expect(deloadSignal({ ...none, today, sessions: six.slice(3) }).kind).toBe("none");
+    const short = [...mondays.slice(0, 5).flatMap((m) => week(m)), ...week("2026-11-30", 2)];
+    expect(deloadSignal({ ...none, today, sessions: short }).kind).toBe("none");
+  });
+
+  it("training weeks count only after the last deload ended", () => {
+    const mondays = ["2026-09-07", "2026-09-14", "2026-09-21", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"];
+    const sessions = mondays.flatMap((m) => week(m));
+    // Deload 2026-10-05..11: only the 4 weeks after it count.
+    expect(deloadSignal({ ...none, today, sessions, weeks: [{ startDate: "2026-10-05" }] }).kind).toBe("none");
+    expect(deloadSignal({ ...none, today, sessions }).kind).toBe("suggest");
   });
 
   it("quiet while scheduled or running and for 21 days after the end", () => {

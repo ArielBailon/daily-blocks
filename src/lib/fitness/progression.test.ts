@@ -16,6 +16,11 @@ const sess = (weightKg: number, reps: number[], rir: number | null = null): Hist
   sets: reps.map((r) => ({ weightKg, reps: r, rir })),
 });
 
+// The engine needs two sessions before it progresses: `one(L)` puts an older,
+// neutral session behind L (another weight, at the floor) so the rules under
+// test only read L.
+const one = (L: HistorySession): HistorySession[] => [L, sess(1, [8])];
+
 const weights = (s: { sets: { weightKg: number | null }[] }) => s.sets.map((x) => x.weightKg);
 const reps = (s: { sets: { reps: number }[] }) => s.sets.map((x) => x.reps);
 
@@ -31,13 +36,25 @@ describe("suggestProgression - core rules", () => {
     expect(s.reason).toBe("Primera vez: elige un peso que te deje RIR 2.");
   });
 
+  it("one session only: HOLD repeating it, whatever it shows", () => {
+    for (const L of [sess(60, [12, 12, 12]), sess(60, [10, 9, 8]), sess(60, [7, 6, 6])]) {
+      const s = suggestProgression(P({ speed: "FAST" }), [L]);
+      expect(s.status).toBe("HOLD");
+      expect(s.sets).toEqual(L.sets.map((x) => ({ weightKg: 60, reps: x.reps })));
+      expect(s.reason).toBe("Primera sesión registrada: repite 60 kg; la progresión empieza con 2 sesiones.");
+    }
+    const bw = suggestProgression(P({ loadStep: null }), [sess(0, [12, 12, 12])]);
+    expect(bw.status).toBe("HOLD");
+    expect(bw.reason).toBe("Primera sesión registrada: repite PC; la progresión empieza con 2 sesiones.");
+  });
+
   it("ignores sessions without working sets", () => {
     const s = suggestProgression(P(), [{ sets: [{ weightKg: 60, reps: 0, rir: null }] }]);
     expect(s.reason).toMatch(/^Primera vez/);
   });
 
   it("no range: HOLD repeating the last session", () => {
-    const s = suggestProgression(P({ repMin: null }), [sess(60, [10, 9, 8])]);
+    const s = suggestProgression(P({ repMin: null }), one(sess(60, [10, 9, 8])));
     expect(s.status).toBe("HOLD");
     expect(weights(s)).toEqual([60, 60, 60]);
     expect(reps(s)).toEqual([10, 9, 8]);
@@ -45,33 +62,33 @@ describe("suggestProgression - core rules", () => {
   });
 
   it("ADD_REP: one more rep per set, capped at repMax", () => {
-    const s = suggestProgression(P(), [sess(60, [10, 9, 8])]);
+    const s = suggestProgression(P(), one(sess(60, [10, 9, 8])));
     expect(s.status).toBe("ADD_REP");
     expect(reps(s)).toEqual([11, 10, 9]);
     expect(weights(s)).toEqual([60, 60, 60]);
 
-    const capped = suggestProgression(P(), [sess(60, [12, 11, 10])]);
+    const capped = suggestProgression(P(), one(sess(60, [12, 11, 10])));
     expect(reps(capped)).toEqual([12, 12, 11]);
   });
 
   it("UP_WEIGHT at the top with RIR unknown", () => {
-    const s = suggestProgression(P(), [sess(60, [12, 12, 12])]);
+    const s = suggestProgression(P(), one(sess(60, [12, 12, 12])));
     expect(s.status).toBe("UP_WEIGHT");
     expect(weights(s)).toEqual([62.5, 62.5, 62.5]);
     expect(reps(s)).toEqual([8, 8, 8]);
   });
 
   it("UP_WEIGHT at the top with RIR at or above target", () => {
-    expect(suggestProgression(P(), [sess(60, [12, 12, 12], 2)]).status).toBe("UP_WEIGHT");
-    expect(suggestProgression(P(), [sess(60, [12, 12, 12], 3)]).status).toBe("UP_WEIGHT");
+    expect(suggestProgression(P(), one(sess(60, [12, 12, 12], 2))).status).toBe("UP_WEIGHT");
+    expect(suggestProgression(P(), one(sess(60, [12, 12, 12], 3))).status).toBe("UP_WEIGHT");
   });
 
   it("targetRir null makes RIR unknown, never a failure", () => {
-    expect(suggestProgression(P({ targetRir: null }), [sess(60, [12, 12, 12], 0)]).status).toBe("UP_WEIGHT");
+    expect(suggestProgression(P({ targetRir: null }), one(sess(60, [12, 12, 12], 0))).status).toBe("UP_WEIGHT");
   });
 
   it("no UP when the last RIR is below target", () => {
-    const s = suggestProgression(P(), [sess(60, [12, 12, 12], 1)]);
+    const s = suggestProgression(P(), one(sess(60, [12, 12, 12], 1)));
     expect(s.status).toBe("HOLD");
     expect(weights(s)).toEqual([60, 60, 60]);
   });
@@ -110,25 +127,26 @@ describe("suggestProgression - core rules", () => {
         { weightKg: 57.5, reps: 12, rir: null },
       ],
     };
-    const s = suggestProgression(P({ plannedSets: 2 }), [L]);
+    const s = suggestProgression(P({ plannedSets: 2 }), one(L));
     expect(weights(s)).toEqual([62.5, 62.5]);
 
-    const add = suggestProgression(P({ plannedSets: 2 }), [
-      { sets: [{ weightKg: 57.5, reps: 9, rir: null }, { weightKg: 60, reps: 8, rir: null }] },
-    ]);
+    const add = suggestProgression(
+      P({ plannedSets: 2 }),
+      one({ sets: [{ weightKg: 57.5, reps: 9, rir: null }, { weightKg: 60, reps: 8, rir: null }] }),
+    );
     expect(add.status).toBe("ADD_REP");
     expect(weights(add)).toEqual([60, 60]);
   });
 
   it("plannedSets longer than L copies the last set; shorter truncates", () => {
-    const longer = suggestProgression(P({ plannedSets: 5 }), [sess(60, [10, 9])]);
+    const longer = suggestProgression(P({ plannedSets: 5 }), one(sess(60, [10, 9])));
     expect(reps(longer)).toEqual([11, 10, 10, 10, 10]);
-    const shorter = suggestProgression(P({ plannedSets: 2 }), [sess(60, [10, 9, 8, 8])]);
+    const shorter = suggestProgression(P({ plannedSets: 2 }), one(sess(60, [10, 9, 8, 8])));
     expect(reps(shorter)).toEqual([11, 10]);
   });
 
   it("bodyweight at the top: HOLD asking for added load", () => {
-    const s = suggestProgression(P({ loadStep: null }), [sess(0, [12, 12, 12])]);
+    const s = suggestProgression(P({ loadStep: null }), one(sess(0, [12, 12, 12])));
     expect(s.status).toBe("HOLD");
     expect(weights(s)).toEqual([0, 0, 0]);
     expect(s.reason).toBe("En el tope del rango (12 reps): añade lastre.");
@@ -156,7 +174,7 @@ describe("suggestProgression - core rules", () => {
 
 describe("suggestProgression - modifiers and STALLED", () => {
   it("FAST adds two steps", () => {
-    const s = suggestProgression(P({ speed: "FAST" }), [sess(60, [12, 12, 12])]);
+    const s = suggestProgression(P({ speed: "FAST" }), one(sess(60, [12, 12, 12])));
     expect(weights(s)).toEqual([65, 65, 65]);
   });
 
@@ -214,13 +232,13 @@ describe("suggestProgression - modifiers and STALLED", () => {
   });
 
   it("rounds the new weight to the step", () => {
-    const s = suggestProgression(P({ loadStep: 5 }), [sess(47.5, [12, 12, 12])]);
+    const s = suggestProgression(P({ loadStep: 5 }), one(sess(47.5, [12, 12, 12])));
     expect(weights(s)).toEqual([55, 55, 55]);
     expect(s.reason).toBe("Tope del rango con 47.5 kg: sube a 55 kg y vuelve a 8 reps.");
   });
 
   it("no floating-point residue", () => {
-    const s = suggestProgression(P({ loadStep: 0.1 }), [sess(0.3, [12])]);
+    const s = suggestProgression(P({ loadStep: 0.1 }), one(sess(0.3, [12])));
     expect(weights(s)).toEqual([0.4, 0.4, 0.4]);
   });
 
@@ -230,7 +248,7 @@ describe("suggestProgression - modifiers and STALLED", () => {
   });
 
   it("reasons carry the numbers", () => {
-    expect(suggestProgression(P(), [sess(60, [10, 9, 8])]).reason).toBe(
+    expect(suggestProgression(P(), one(sess(60, [10, 9, 8]))).reason).toBe(
       "Suma una rep por serie con 60 kg (hasta 12).",
     );
     expect(suggestProgression(P(), [sess(60, [9, 8, 7]), sess(60, [8, 7, 7])]).reason).toBe(

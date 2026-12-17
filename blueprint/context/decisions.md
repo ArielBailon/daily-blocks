@@ -9,3 +9,10 @@
 - [46a, 46b] **Token de la PC.** Es la variable de entorno nueva `USAGE_PC_TOKEN`, al estilo de `API_READ_TOKEN`: mínimo 32 caracteres; si no existe, el token queda apagado. Solo abre dos rutas: `PUT /api/usage/days/<fecha>/pc` y `PUT /api/usage/rules`. Cualquier otra ruta o método con ese token responde 401. La sesión (cookie o Bearer) abre todas las rutas de uso.
 - [46a] **Historial.** Sin trabajo de borrado: son 2 filas por día. El GET solo sirve la ventana de 8 días.
 - [46] **Fuera de alcance.** Mostrar el uso del celular en la web. Sumar los dos dispositivos. Detalle por título, sitio o URL. Alertas de uso. Borrar días viejos. Lo del repo Android (25b y 25c se hacen allá).
+- [36] cancela la feature 36 por ahora
+- [all] el tema de las mancuernas déjalo en kg, usaremos todo en kg
+- [all] Mancuernas: opción «b»: los números que anoté se tratan como kg y no se convierte el historial.
+- [all] Peso muerto rumano con barra: «usa la que ya existe» (`peso-muerto-rumano`). «pullthrough ya no haremos, haremos peso muerto».
+- [all] Progresión solo tras 2 sesiones (regla global): «si».
+- [all] Descarga sugerida también por dolor de codo mayor a 3/10 en 14 días y por 6 semanas de entrenamiento sin descarga: «si».
+- [all] «la elevacion la hago en la maquina de sentadillas».
