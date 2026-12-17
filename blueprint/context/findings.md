@@ -7,22 +7,6 @@
 > finding is `open` or `fixed`, then archives resolved findings with the work
 > and resets this file.
 
-### F-13 [P2] open - Hoy does not show blocks filled by generating an existing day again
-
-**File:** src/components/hoy/BlockRow.tsx:43
-**Found:** 2026-12-17 by /audit (scope: full; lens: quality)
-**Why it matters:** "Generar día" fills existing empty blocks in place, keeping
-their ids (`src/lib/daily-plan.ts`), and then calls `router.refresh()`.
-`BlockRow` copies its props into state on mount and `BlockList` keys it by block
-id, so a row that was empty keeps showing empty until a full reload, although the
-server already stores the routine's text and tag. Spec 13b chose that local state
-when generating never changed an existing block; feature 19 added the fill later.
-Found by reading the code, not observed in the browser.
-**Suggested fix:** Remount the rows after a successful generate (for example, a
-key that changes with the generation), without re-syncing state on every render,
-which 13b rules out.
-**Resolution:**
-
 ### F-14 [P3] unverified - Generating a day can run many sequential updates under the default transaction limit
 
 **File:** src/lib/daily-plan.ts:73

@@ -3,6 +3,7 @@ import {
   buildBlockTimes,
   findCurrentAndNext,
   foldCount,
+  blockRowKey,
   isValidRange,
 } from "@/lib/blocks";
 
@@ -113,5 +114,28 @@ describe("foldCount", () => {
 
   it("folds nothing on an empty list", () => {
     expect(foldCount([], at(9, 0))).toBe(0);
+  });
+});
+
+describe("blockRowKey", () => {
+  const block = { id: 7, activity: "", tag: null };
+
+  it("stays the same while the server content is the same", () => {
+    expect(blockRowKey(block)).toBe(blockRowKey({ ...block }));
+  });
+
+  it("changes when generating fills the text or the tag of the same block", () => {
+    expect(blockRowKey({ ...block, activity: "Leer" })).not.toBe(blockRowKey(block));
+    expect(blockRowKey({ ...block, tag: "DEEP" })).not.toBe(blockRowKey(block));
+  });
+
+  it("differs between blocks with the same content", () => {
+    expect(blockRowKey({ ...block, id: 8 })).not.toBe(blockRowKey(block));
+  });
+
+  it("does not mix up text and id boundaries", () => {
+    expect(blockRowKey({ id: 1, activity: "2:", tag: null })).not.toBe(
+      blockRowKey({ id: 12, activity: ":", tag: null })
+    );
   });
 });

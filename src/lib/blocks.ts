@@ -70,3 +70,15 @@ export function foldCount<T extends { startTime: string }>(
   const index = anchor ? blocks.indexOf(anchor) : blocks.length;
   return Math.max(0, index - 1);
 }
+
+// React key for a Hoy row: the block id plus the text and tag the server sent.
+// Generating a day again fills empty blocks in place (same id), so only those
+// rows get a new key and remount with the new content; the rest keep their
+// local state (13b).
+export function blockRowKey(block: {
+  id: number;
+  activity: string;
+  tag: string | null;
+}): string {
+  return JSON.stringify([block.id, block.activity, block.tag]);
+}

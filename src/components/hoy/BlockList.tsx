@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { findCurrentAndNext } from "@/lib/blocks";
+import { blockRowKey, findCurrentAndNext } from "@/lib/blocks";
 import type { BlockTag } from "@/lib/block-tags";
 import { localMinutesOfDay } from "@/lib/date";
 import { useFocus } from "@/components/focus/FocusProvider";
@@ -77,7 +77,7 @@ export function BlockList({
       )}
       {blocks.map((block, index) => (
         <BlockRow
-          key={block.id}
+          key={blockRowKey(block)}
           dateKey={dateKey}
           id={block.id}
           startTime={block.startTime}
