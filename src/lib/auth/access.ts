@@ -33,6 +33,14 @@ export function classifyRequest(method: string, pathname: string): Access {
   return "protected";
 }
 
+// The only requests USAGE_PC_TOKEN opens (46a): the PC uploading its day and
+// its category rules. Everything else with that token stays unauthorized.
+const PC_DAY_UPLOAD = /^\/api\/usage\/days\/[^/]+\/pc$/;
+
+export function isUsageUpload(method: string, pathname: string): boolean {
+  return method === "PUT" && (pathname === "/api/usage/rules" || PC_DAY_UPLOAD.test(pathname));
+}
+
 export const isApiPath = (pathname: string) => pathname.startsWith("/api/");
 
 export function parseBearer(header: string | null): string | null {

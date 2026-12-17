@@ -7,7 +7,7 @@ import { isOutdatedClient, parseMinVersion, upgradeRequiredBody } from "@/lib/cl
 
 // Guards every page and route handler (no database call). The decision lives
 // in lib/auth/gate: session cookie or session Bearer anywhere, API_READ_TOKEN
-// only for GET on the read API.
+// only for GET on the read API, USAGE_PC_TOKEN only for the PC usage PUTs.
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 

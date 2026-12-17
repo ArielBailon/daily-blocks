@@ -361,7 +361,7 @@
 - [ ] 46. Tiempo de uso celular + PC - el servidor guarda y sirve los totales
       diarios por dispositivo, app y categoría (hoy y los 7 días
       anteriores), sin títulos ni URLs.
-    - [ ] 46a. API de uso - tablas `UsageDay` y `UsageRules`;
+    - [x] 46a. API de uso - tablas `UsageDay` y `UsageRules`;
           `PUT /api/usage/days/[date]/[device]`, `GET /api/usage/days/[date]`,
           `PUT` y `GET /api/usage/rules`; token `USAGE_PC_TOKEN` que solo
           sube; sección "Tiempo de uso" en `docs/mobile-api.md`.

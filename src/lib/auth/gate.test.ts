@@ -6,7 +6,13 @@ import { SESSION_MAX_AGE_S, issueSession } from "./session";
 const SECRET = "a".repeat(32);
 const READ_TOKEN = "read-token-123";
 const NOW = Date.UTC(2026, 11, 10, 15);
-const CONFIG: GateConfig = { sessionSecret: SECRET, sessionVersion: 1, readToken: READ_TOKEN };
+const USAGE_TOKEN = "u".repeat(40);
+const CONFIG: GateConfig = {
+  sessionSecret: SECRET,
+  sessionVersion: 1,
+  readToken: READ_TOKEN,
+  usageToken: USAGE_TOKEN,
+};
 
 const session = issueSession(SECRET, 1, NOW).token;
 const expired = issueSession(SECRET, 1, NOW - SESSION_MAX_AGE_S * 1000).token;
@@ -122,6 +128,74 @@ describe("decideAccess: API_READ_TOKEN (agent)", () => {
     expect(decide({ pathname: "/api/days", authorization: bearer(READ_TOKEN) }, config)).toBe(
       "unauthorized"
     );
+  });
+});
+
+describe("decideAccess: USAGE_PC_TOKEN (46a)", () => {
+  const pc = (method: string, pathname: string, config = CONFIG) =>
+    decide({ method, pathname, authorization: bearer(USAGE_TOKEN) }, config);
+
+  it("opens only the PC day upload and the rules upload", () => {
+    expect(pc("PUT", "/api/usage/days/2026-12-16/pc")).toBe("allow");
+    expect(pc("PUT", "/api/usage/rules")).toBe("allow");
+  });
+
+  it.each([
+    ["PUT", "/api/usage/days/2026-12-16/phone"],
+    ["GET", "/api/usage/days/2026-12-16"],
+    ["GET", "/api/usage/rules"],
+    ["GET", "/api/usage/days/2026-12-16/pc"],
+    ["POST", "/api/usage/days/2026-12-16/pc"],
+    ["PUT", "/api/usage/days/2026-12-16/pc/extra"],
+    ["PUT", "/api/usage/days/pc"],
+    ["PUT", "/api/presets/1"],
+    ["GET", "/api/days"],
+    ["GET", "/api/v1/fitness/sessions"],
+  ])("rejects %s %s with 401", (method, pathname) => {
+    expect(pc(method, pathname)).toBe("unauthorized");
+  });
+
+  it("sends pages to /login, as for any other rejected credential", () => {
+    expect(pc("GET", "/")).toBe("login");
+  });
+
+  it("rejects a wrong token", () => {
+    expect(
+      decide({
+        method: "PUT",
+        pathname: "/api/usage/rules",
+        authorization: bearer("x".repeat(40)),
+      })
+    ).toBe("unauthorized");
+  });
+
+  it("is off when USAGE_PC_TOKEN is not configured", () => {
+    const config = { ...CONFIG, usageToken: null };
+    expect(pc("PUT", "/api/usage/days/2026-12-16/pc", config)).toBe("unauthorized");
+    expect(pc("PUT", "/api/usage/rules", config)).toBe("unauthorized");
+  });
+
+  it("lets a session open every usage route", () => {
+    for (const [method, pathname] of [
+      ["PUT", "/api/usage/days/2026-12-16/phone"],
+      ["PUT", "/api/usage/days/2026-12-16/pc"],
+      ["GET", "/api/usage/days/2026-12-16"],
+      ["GET", "/api/usage/rules"],
+      ["PUT", "/api/usage/rules"],
+    ]) {
+      expect(decide({ method, pathname, cookie: session })).toBe("allow");
+      expect(decide({ method, pathname, authorization: bearer(session) })).toBe("allow");
+    }
+  });
+
+  it("is not part of the API_READ_TOKEN read API", () => {
+    for (const [method, pathname] of [
+      ["GET", "/api/usage/days/2026-12-16"],
+      ["GET", "/api/usage/rules"],
+      ["PUT", "/api/usage/days/2026-12-16/pc"],
+    ]) {
+      expect(decide({ method, pathname, authorization: bearer(READ_TOKEN) })).toBe("unauthorized");
+    }
   });
 });
 

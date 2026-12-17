@@ -1,5 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { classifyRequest, parseBearer, safeNext } from "./access";
+import { classifyRequest, isUsageUpload, parseBearer, safeNext } from "./access";
+
+describe("isUsageUpload", () => {
+  it.each([
+    ["PUT", "/api/usage/days/2026-12-16/pc"],
+    ["PUT", "/api/usage/rules"],
+  ])("%s %s is a PC usage upload", (method, path) => {
+    expect(isUsageUpload(method, path)).toBe(true);
+  });
+
+  it.each([
+    ["PUT", "/api/usage/days/2026-12-16/phone"],
+    ["GET", "/api/usage/days/2026-12-16/pc"],
+    ["POST", "/api/usage/rules"],
+    ["GET", "/api/usage/rules"],
+    ["PUT", "/api/usage/days/2026-12-16/pc/"],
+    ["PUT", "/api/usage/days//pc"],
+    ["PUT", "/api/usage/days/a/b/pc"],
+    ["PUT", "/api/usage/rules/1"],
+  ])("%s %s is not", (method, path) => {
+    expect(isUsageUpload(method, path)).toBe(false);
+  });
+
+  it("leaves the usage routes out of the read API", () => {
+    expect(classifyRequest("GET", "/api/usage/days/2026-12-16")).toBe("protected");
+    expect(classifyRequest("GET", "/api/usage/rules")).toBe("protected");
+  });
+});
 
 describe("classifyRequest", () => {
   it.each([

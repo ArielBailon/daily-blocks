@@ -409,3 +409,31 @@ model AppearanceSettings {
   foreground String
   accent     String
 }
+
+// Usage time (46a): daily totals per device, app and category. Never window
+// titles or URLs. Each upload replaces the whole day; the newest measuredAt wins.
+enum UsageDevice {
+  PHONE
+  PC
+}
+
+model UsageDay {
+  id           Int         @id @default(autoincrement())
+  device       UsageDevice
+  date         DateTime    @db.Date
+  totalSeconds Int
+  unlocks      Int?        // solo PHONE
+  apps         Json        // [{ name, seconds }]
+  categories   Json        // [{ path: string[], seconds }]
+  measuredAt   DateTime
+  updatedAt    DateTime    @updatedAt
+
+  @@unique([device, date])
+}
+
+// The PC's ActivityWatch category rules (46a). No row means the defaults.
+model UsageRules {
+  id        Int      @id @default(1)
+  rules     Json     // [{ path: string[], regex, ignoreCase }]
+  updatedAt DateTime @updatedAt
+}

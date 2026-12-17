@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { isAuthConfigured, parseSessionVersion, readAuthConfig } from "./config";
 
+describe("readAuthConfig: USAGE_PC_TOKEN (46a)", () => {
+  const env = (value: string | undefined) =>
+    ({ USAGE_PC_TOKEN: value }) as unknown as NodeJS.ProcessEnv;
+
+  it("keeps a token of 32 or more characters, trimmed", () => {
+    expect(readAuthConfig(env("t".repeat(32))).usageToken).toBe("t".repeat(32));
+    expect(readAuthConfig(env(` ${"t".repeat(40)} `)).usageToken).toBe("t".repeat(40));
+  });
+
+  it.each([undefined, "", "   ", "t".repeat(31)])("is off for %s", (value) => {
+    expect(readAuthConfig(env(value)).usageToken).toBeNull();
+  });
+});
+
 describe("parseSessionVersion", () => {
   it.each([undefined, "", "  "])("defaults %s to 1", (raw) => {
     expect(parseSessionVersion(raw)).toBe(1);

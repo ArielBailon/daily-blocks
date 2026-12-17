@@ -6,8 +6,9 @@ Depth30 puede mostrar qué hiciste en la PC durante cada bloque leyendo
 
 La integración es 100% del navegador: la app en Vercel no puede llegar a tu PC,
 así que es el navegador de la PC el que consulta ActivityWatch directamente.
-Nada de ActivityWatch se envía a Depth30 ni se guarda en su base de datos;
-los títulos de ventana y las URLs nunca salen del navegador.
+Desde la feature 46 se guardan en la base de datos los totales diarios por app
+y categoría (ver "Tiempo de uso" en `docs/mobile-api.md`); los títulos de
+ventana y las URLs siguen sin salir de la PC.
 
 Por ahora es solo para escritorio: en pantallas angostas (el celular) no se
 muestra nada ni se hace ninguna consulta.

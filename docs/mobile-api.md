@@ -6,8 +6,8 @@ endpoint cambia, este documento cambia en el mismo commit.
 
 - Prefijo: `/api`. Respuestas en JSON (UTF-8).
 - Fuera de este documento: la API de lectura del agente (`/api/v1/fitness/*`,
-  ver `docs/fitness-api.md`), `/api/push/*` (Web Push no aplica en Android) y
-  ActivityWatch (solo PC).
+  ver `docs/fitness-api.md`) y `/api/push/*` (Web Push no aplica en Android).
+  El uso de ActivityWatch de la PC sí está: ver [Tiempo de uso](#tiempo-de-uso).
 
 ## Índice
 
@@ -23,6 +23,7 @@ endpoint cambia, este documento cambia en el mismo commit.
 - [Historial](#historial)
 - [Winter Arc](#winter-arc)
 - [Ajustes](#ajustes)
+- [Tiempo de uso](#tiempo-de-uso)
 
 ## Convenciones
 
@@ -80,8 +81,9 @@ con status `426`. La app muestra el mensaje y no reintenta. Sin la variable
 
 - Los mensajes están en español y se pueden mostrar tal cual.
 - Un cuerpo que no es JSON responde `400 { "error": "JSON inválido" }`.
-- Los ajustes (`PUT` de apariencia, Fitness y notificaciones) agregan
-  `"field"` con el nombre del campo rechazado (o `null`).
+- Los ajustes (`PUT` de apariencia, Fitness y notificaciones) y los `PUT` de
+  Tiempo de uso agregan `"field"` con el nombre del campo rechazado (o
+  `null`).
 - Login y 401/426 agregan `"code"` (ver cada sección).
 
 ### Fechas, horas y números
@@ -90,7 +92,9 @@ con status `426`. La app muestra el mensaje y no reintenta. Sin la variable
   America/Guayaquil.
 - **El servidor decide qué día es hoy.** La app pide `today` (por ejemplo
   `GET /api/days/today`) y lee la fecha de la respuesta; nunca calcula ni
-  manda "hoy" por su cuenta.
+  manda "hoy" por su cuenta. La única excepción es la subida de
+  [Tiempo de uso](#tiempo-de-uso): ahí la fecha dice a qué día pertenecen
+  unos totales ya medidos, no qué día es hoy.
 - **Instantes** (`startedAt`, `finishedAt`, `endsAt`…): ISO 8601 en UTC
   (`2026-12-10T18:42:05.000Z`). Al enviar, se acepta cualquier ISO 8601 con
   zona (`Z` o `-05:00`).
@@ -1050,3 +1054,133 @@ reprograma los Web Push de la web.
 |---|---|
 | 400 | `No hay cambios`, `La antelación va de 0 a 60 min`, `Etiqueta desconocida`, `Hay etiquetas repetidas`, `Zona horaria desconocida` (con `field`), `JSON inválido` |
 | 500 | `Error al guardar los ajustes de avisos` |
+
+## Tiempo de uso
+
+Totales diarios del celular y de la PC (ActivityWatch) por app y categoría,
+hoy y los 7 días anteriores. Cada dispositivo se guarda y se muestra por
+separado, sin suma. Nunca hay títulos de ventana ni URLs.
+
+- **Quién llama:** la sesión abre las cuatro rutas. La PC usa
+  `Authorization: Bearer <USAGE_PC_TOKEN>`, que solo abre
+  `PUT /api/usage/days/[date]/pc` y `PUT /api/usage/rules`; con ese token,
+  cualquier otra ruta o método responde 401.
+- **La fecha la manda el que mide:** `date` es el día del calendario en que
+  midió (`YYYY-MM-DD` en America/Guayaquil). El servidor la acepta solo entre
+  hoy − 7 y hoy, con su propio reloj.
+- **Reemplazo completo:** cada subida trae el día entero y reemplaza lo
+  guardado de ese dispositivo y ese día, sin sumar.
+- **Gana la medición más nueva:** si lo guardado tiene un `measuredAt` más
+  nuevo, la subida no lo pisa y responde `200` con `stored: false`. Con el
+  mismo `measuredAt`, vuelve a guardar. Reintentar es seguro.
+- **Subir solo si cambió:** el cliente compara una huella local del día (sin
+  `measuredAt`) con la de su última subida con éxito; el servidor no lo
+  detecta.
+- Los segundos son enteros de 0 a 86 400. Los campos desconocidos se
+  ignoran.
+
+### `PUT /api/usage/days/[date]/[device]`
+
+`device` es `phone` o `pc`.
+
+```json
+{
+  "measuredAt": "2026-12-16T22:41:05.000Z",
+  "totalSeconds": 8521,
+  "unlocks": 47,
+  "apps": [{ "name": "YouTube", "seconds": 3100 }],
+  "categories": [{ "path": ["Media", "Video"], "seconds": 3100 }]
+}
+```
+
+- `measuredAt`: ISO 8601 con zona; no antes de la medianoche de `date` en
+  Guayaquil ni después de ahora + 5 min.
+- `unlocks`: entero de 0 a 10 000 o `null` (solo `phone`; con `pc`, `null` u
+  omitido).
+- `apps`: hasta 500; `name` de 1 a 200 caracteres.
+- `categories`: hasta 500; `path` de 1 a 10 partes de 1 a 100 caracteres.
+
+`200`:
+
+```json
+{ "date": "2026-12-16", "device": "phone", "stored": true, "updatedAt": "2026-12-16T22:41:06.120Z" }
+```
+
+`updatedAt` es el de la fila guardada (la anterior si `stored: false`).
+
+| Status | `error` (con `field`) |
+|---|---|
+| 400 | `Fecha inválida`, `Fecha fuera de rango` (`date`); `Dispositivo inválido` (`device`); `JSON inválido`, `Cuerpo inválido` (`null`); `measuredAt inválido`, `measuredAt fuera de rango`; `Segundos inválidos`; `Apps inválidas`, `Demasiadas apps`, `Nombre de app inválido`; `Categorías inválidas`, `Demasiadas categorías`, `Categoría inválida`; `Desbloqueos inválidos`, `Desbloqueos solo aplica al celular` |
+| 401 | Sin sesión, o `USAGE_PC_TOKEN` con `phone` |
+| 500 | `Error al guardar el uso` |
+
+### `GET /api/usage/days/[date]`
+
+Solo sesión. `date` es `today` o una fecha de hoy − 7 a hoy.
+
+```json
+{
+  "date": "2026-12-16",
+  "today": "2026-12-16",
+  "serverNow": "2026-12-16T22:43:00.000Z",
+  "phone": {
+    "totalSeconds": 8521,
+    "unlocks": 47,
+    "apps": [{ "name": "YouTube", "seconds": 3100 }],
+    "categories": [{ "path": ["Media", "Video"], "seconds": 3100 }],
+    "measuredAt": "2026-12-16T22:41:05.000Z",
+    "updatedAt": "2026-12-16T22:41:06.120Z"
+  },
+  "pc": null
+}
+```
+
+- `apps` y `categories` van ordenados de mayor a menor.
+- Un dispositivo sin datos ese día es `null`.
+- `serverNow` sirve para el "actualizado hace N min".
+
+| Status | `error` |
+|---|---|
+| 400 | `Fecha inválida`, `Fecha fuera de rango` |
+| 500 | `Error al leer el uso` |
+
+### `PUT /api/usage/rules`
+
+Sesión o `USAGE_PC_TOKEN`. Reemplaza las reglas de categorías de
+ActivityWatch de la PC, para que el celular clasifique con las mismas.
+
+```json
+{ "rules": [{ "path": ["Work", "Programming"], "regex": "GitHub|Stack Overflow", "ignoreCase": true }] }
+```
+
+- De 1 a 300 reglas; `path` igual que en las categorías; `regex` de 1 a 500
+  caracteres; `ignoreCase` booleano obligatorio.
+- El servidor no compila las expresiones: el que las usa salta las
+  inválidas.
+
+`200 { "rules": [...], "updatedAt": "2026-12-16T22:41:06.120Z" }`.
+
+| Status | `error` (con `field`) |
+|---|---|
+| 400 | `Debe haber de 1 a 300 reglas`, `Regla inválida`, `Categoría inválida` (`rules`); `JSON inválido`, `Cuerpo inválido` (`null`) |
+| 401 | Sin sesión ni `USAGE_PC_TOKEN` |
+| 500 | `Error al guardar las reglas` |
+
+### `GET /api/usage/rules`
+
+Solo sesión.
+
+```json
+{
+  "rules": [{ "path": ["Work", "Programming"], "regex": "GitHub|Stack Overflow", "ignoreCase": false }],
+  "source": "pc",
+  "updatedAt": "2026-12-16T22:41:06.120Z"
+}
+```
+
+Sin reglas subidas, devuelve las reglas por defecto de ActivityWatch con
+`"source": "default"` y `"updatedAt": null`.
+
+| Status | `error` |
+|---|---|
+| 500 | `Error al leer las reglas` |

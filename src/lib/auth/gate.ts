@@ -1,11 +1,11 @@
-import { classifyRequest, isApiPath, parseBearer } from "./access";
+import { classifyRequest, isApiPath, isUsageUpload, parseBearer } from "./access";
 import type { AuthConfig } from "./config";
 import { safeEqual, verifySession } from "./session";
 
 // The proxy's access decision, free of Next imports so it is testable.
 // A session (signed cookie or, since feature 41, the same token as
 // `Authorization: Bearer`) opens every protected route; API_READ_TOKEN opens
-// only GET on the read API.
+// only GET on the read API; USAGE_PC_TOKEN (46a) opens only the PC usage PUTs.
 
 export type GateRequest = {
   method: string;
@@ -16,7 +16,10 @@ export type GateRequest = {
 
 export type GateDecision = "allow" | "home" | "unauthorized" | "login";
 
-export type GateConfig = Pick<AuthConfig, "sessionSecret" | "sessionVersion" | "readToken">;
+export type GateConfig = Pick<
+  AuthConfig,
+  "sessionSecret" | "sessionVersion" | "readToken" | "usageToken"
+>;
 
 export const UNAUTHORIZED_BODY = { error: "No autorizado", code: "UNAUTHORIZED" } as const;
 
@@ -41,6 +44,15 @@ export function decideAccess(req: GateRequest, config: GateConfig, nowMs: number
   if (isSession(bearer, config, nowMs)) return "allow";
 
   if (access === "readApi" && config.readToken && bearer && safeEqual(bearer, config.readToken)) {
+    return "allow";
+  }
+
+  if (
+    config.usageToken &&
+    bearer &&
+    isUsageUpload(req.method, req.pathname) &&
+    safeEqual(bearer, config.usageToken)
+  ) {
     return "allow";
   }
 

@@ -10,6 +10,9 @@ export type AuthConfig = {
   sessionVersion: number | null;
   // Optional: bearer access to the read API is off when unset.
   readToken: string | null;
+  // USAGE_PC_TOKEN (46a): opens only the PC usage uploads. Off when unset or
+  // shorter than MIN_SECRET_LENGTH.
+  usageToken: string | null;
 };
 
 export function parseSessionVersion(raw: string | undefined): number | null {
@@ -23,11 +26,13 @@ export function parseSessionVersion(raw: string | undefined): number | null {
 export function readAuthConfig(env: NodeJS.ProcessEnv = process.env): AuthConfig {
   const secret = env.SESSION_SECRET?.trim() ?? "";
   const token = env.API_READ_TOKEN?.trim() ?? "";
+  const usageToken = env.USAGE_PC_TOKEN?.trim() ?? "";
   return {
     passwordHash: parsePasswordHash(env.APP_PASSWORD_HASH),
     sessionSecret: secret.length >= MIN_SECRET_LENGTH ? secret : null,
     sessionVersion: parseSessionVersion(env.SESSION_VERSION),
     readToken: token.length > 0 ? token : null,
+    usageToken: usageToken.length >= MIN_SECRET_LENGTH ? usageToken : null,
   };
 }
 
