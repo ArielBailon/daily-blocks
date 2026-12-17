@@ -20,3 +20,4 @@
 - [all] Fotos de las máquinas fuera de git: «añade las fotos al gitignore».
 - [33] Modo retorno: las tres sesiones (85 %, 90 % y 100 %) se calculan sobre el peso de antes de la pausa, no sobre la última sesión: «sí» (2026-12-17, al añadir F-09 a la rama de F-08).
 - [all] Discos del gym: «solo hay discos de 2.5kg» como el más pequeño (no hay de 1.25); el salto mínimo en barra es 5 kg.
+- [32, 33, 34] F-21, «Estancado» tras un retorno: «Pausar tras retorno»: no marcar «Estancado» mientras alguna de las últimas 5 sesiones del ejercicio sea de retorno; el aviso vuelve tras 5 sesiones normales (2026-12-17).

@@ -161,8 +161,9 @@ export function suggestProgression(params: ProgressionParams, history: HistorySe
     };
   }
 
-  // 6. No e1RM gain over the last 5 sessions.
-  if (sessions.length >= STALL_SESSIONS && base > 0) {
+  // 6. No e1RM gain over the last 5 sessions. Paused while a return session
+  // (33, lighter on purpose) is among them (F-21).
+  if (sessions.length >= STALL_SESSIONS && base > 0 && !sessions.some((s) => s.returning)) {
     const reference = sessionE1rm(sessions[STALL_SESSIONS - 1]);
     const best = Math.max(...sessions.slice(0, STALL_SESSIONS - 1).map(sessionE1rm));
     if (best <= reference + EPS) {

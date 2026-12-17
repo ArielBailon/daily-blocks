@@ -226,6 +226,26 @@ describe("suggestProgression - modifiers and STALLED", () => {
     expect(suggestProgression(P(), h).status).toBe("ADD_REP");
   });
 
+  // F-21: return sessions (33) are deliberately lighter, so the stall check
+  // waits until none of the last 5 sessions is a return session.
+  const ret = (s: HistorySession): HistorySession => ({ ...s, returning: true });
+
+  it("not STALLED while a return session is among the last 5", () => {
+    const h = [
+      sess(100, [10, 10, 10]),
+      ret(sess(100, [10, 10, 10])),
+      ret(sess(90, [10, 10, 10])),
+      ret(sess(85, [10, 10, 10])),
+      sess(100, [10, 10, 10]),
+    ];
+    expect(suggestProgression(P(), h).status).toBe("ADD_REP");
+    expect(suggestProgression(P(), [...flat.slice(0, 4), ret(flat[4])]).status).toBe("ADD_REP");
+  });
+
+  it("STALLED again once the last 5 sessions are normal", () => {
+    expect(suggestProgression(P(), [...flat, ret(sess(60, [10, 9, 8]))]).status).toBe("STALLED");
+  });
+
   it("not STALLED for bodyweight", () => {
     const bw = Array.from({ length: 5 }, () => sess(0, [10, 9, 8]));
     expect(suggestProgression(P({ loadStep: null }), bw).status).toBe("ADD_REP");

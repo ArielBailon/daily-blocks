@@ -77,21 +77,6 @@ repeated in `routine-status.ts`, `deload-state.ts` and `api-v1.ts`.
 history reads on it. Share one loader if those lines are touched anyway.
 **Resolution:**
 
-### F-21 [P3] open - An exercise is marked as stalled once after a return that repeats it
-
-**File:** src/lib/fitness/progression.ts:164
-**Found:** 2026-12-17 by /audit (scope: current; lens: quality)
-**Why it matters:** The engine compares the last five sessions, and return
-sessions count with their reduced weight. When an exercise appears in all three
-return sessions, the second normal session after them shows "Estancado" and
-repeats the same sets, although nothing stalled. Simulated with the real engine,
-with 5 kg and 2.5 kg steps: one `STALLED`, then progression goes on by itself.
-Three such exercises at once would also count for suggesting a deload. This was
-already so before F-09 was repaired.
-**Suggested fix:** Skip sessions marked `returning` in the stall check only. It
-changes a suggestion rule, so it needs the user's decision.
-**Resolution:**
-
 ### F-22 [P3] open - No test notices if the return mark is lost on its way to the engine
 
 **File:** src/lib/fitness/progression.ts:229
@@ -102,4 +87,5 @@ brings back the return half of F-09, because the new tests build the engine's
 history by hand.
 **Suggested fix:** Add one case to the `progressionInputs` tests with a
 `returning` session.
-**Resolution:**
+**Resolution:** Note 2026-12-17 (F-21): `routine-status.ts` and `session-summary.ts` now also
+carry the mark from the database, with no test either.

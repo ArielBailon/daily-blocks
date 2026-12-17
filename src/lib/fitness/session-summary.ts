@@ -94,16 +94,21 @@ export async function loadSessionSummary(
     orderBy: [{ session: { date: "desc" } }, { session: { startedAt: "desc" } }],
     select: {
       exerciseId: true,
-      session: { select: { date: true } },
+      session: { select: { date: true, returnSession: true } },
       sets: { where: { completed: true, reps: { gt: 0 } }, orderBy: { setNumber: "asc" } },
     },
   });
-  const historyByExercise = new Map<number, { sets: { weightKg: number | null; reps: number | null; completed: boolean; rir: number | null }[] }[]>();
+  const historyByExercise = new Map<
+    number,
+    { sets: { weightKg: number | null; reps: number | null; completed: boolean; rir: number | null }[]; returning?: boolean }[]
+  >();
   for (const entry of entries) {
     const list = historyByExercise.get(entry.exerciseId) ?? [];
     if (list.length < 5 && !inDeloadWeek(toDateKey(entry.session.date), deloadWeeks)) {
       list.push({
         sets: entry.sets.map((s) => ({ weightKg: num(s.weightKg), reps: s.reps, completed: s.completed, rir: s.rir })),
+        // Return sessions (33) pause the stall rule (F-21).
+        ...(entry.session.returnSession !== null && { returning: true }),
       });
     }
     historyByExercise.set(entry.exerciseId, list);

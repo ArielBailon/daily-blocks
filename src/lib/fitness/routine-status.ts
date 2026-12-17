@@ -57,11 +57,15 @@ export async function loadRoutineStatus(): Promise<RoutineExerciseStatus[]> {
     orderBy: [{ session: { date: "desc" } }, { session: { startedAt: "desc" } }],
     select: {
       exerciseId: true,
-      session: { select: { date: true } },
+      session: { select: { date: true, returnSession: true } },
       sets: { where: { completed: true, reps: { gt: 0 } }, orderBy: { setNumber: "asc" } },
     },
   });
-  type Entry = { date: string; sets: { weightKg: number | null; reps: number | null; completed: boolean; rir: number | null }[] };
+  type Entry = {
+    date: string;
+    sets: { weightKg: number | null; reps: number | null; completed: boolean; rir: number | null }[];
+    returning?: boolean;
+  };
   const newest = new Map<number, Entry>();
   const history = new Map<number, Entry[]>();
   for (const e of entries) {
@@ -69,6 +73,8 @@ export async function loadRoutineStatus(): Promise<RoutineExerciseStatus[]> {
     const entry = {
       date: toDateKey(e.session.date),
       sets: e.sets.map((s) => ({ weightKg: num(s.weightKg), reps: s.reps, completed: s.completed, rir: s.rir })),
+      // Return sessions (33) pause the stall rule (F-21).
+      ...(e.session.returnSession !== null && { returning: true }),
     };
     if (!newest.has(e.exerciseId)) newest.set(e.exerciseId, entry);
     if (list.length < HISTORY_SESSIONS && !inDeloadWeek(entry.date, deloadWeeks)) list.push(entry);
