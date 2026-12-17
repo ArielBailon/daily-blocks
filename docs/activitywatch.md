@@ -1,6 +1,6 @@
-# ActivityWatch en Depth30
+# ActivityWatch en Kairos
 
-Depth30 puede mostrar qué hiciste en la PC durante cada bloque leyendo
+Kairos puede mostrar qué hiciste en la PC durante cada bloque leyendo
 [ActivityWatch](https://activitywatch.net/), que corre en tu PC en
 `http://localhost:5600`.
 

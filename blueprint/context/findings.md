@@ -103,12 +103,3 @@ history by hand.
 **Suggested fix:** Add one case to the `progressionInputs` tests with a
 `returning` session.
 **Resolution:**
-
-### F-23 [P3] open - The ActivityWatch guide still calls the app Depth30
-
-**File:** docs/activitywatch.md:1
-**Found:** 2026-12-17 by /audit (scope: current; lens: quality)
-**Why it matters:** The web app is named Kairos since 45, and the new README links to this guide,
-but its title and first line still say Depth30.
-**Suggested fix:** Say Kairos in those two lines. Current requirement lost: None.
-**Resolution:**
