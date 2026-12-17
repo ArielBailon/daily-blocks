@@ -26,7 +26,7 @@
 ## 2. Review de la app actual
 
 Corte al 2026-12-10, rama `master` (`4e56ea8`): features 1–40 construidas,
-sin contar la 36 (open source). Hay 55 archivos de test con 613 tests, todos
+sin contar la 36 (open source, cancelada por ahora). Hay 55 archivos de test con 613 tests, todos
 en verde, y 26 migraciones. No hay nada en curso.
 
 ### Módulos y qué significan para el móvil
@@ -378,8 +378,8 @@ personalización del sistema sin configuración extra.
   no bloquea nada.
 - **¿Preset "Kairos" como paleta predeterminada** en la web, o solo como un
   preset más?
-- **Feature 36 (open source)** queda después de esto. Su capa de repositorio
-  (36c) se puede alinear con los endpoints de 42.
+- **Feature 36 (open source)** está cancelada por ahora (ver
+  `blueprint/context/decisions.md`).
 
 ## 10. Próximos pasos
 

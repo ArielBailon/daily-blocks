@@ -369,16 +369,3 @@
           ActivityWatch sin títulos y sube hoy y ayer, y las reglas, solo si
           cambiaron; tarea de Windows cada 3 min sin ventana; documentado en
           `docs/activitywatch.md`.
-- [ ] 36. Preparación open source (al final)
-    - [ ] 36a. `.env.example` documentado y script `setup` (SESSION_SECRET,
-          hash de la contraseña, claves VAPID, API_READ_TOKEN).
-    - [ ] 36b. README con instalación en unos 5 minutos (Vercel + Postgres +
-          QStash, o `docker compose up`).
-    - [ ] 36c. Capa de repositorio - interfaces de almacenamiento y de
-          notificaciones, sin cambiar el comportamiento.
-    - [ ] 36d. `docker-compose` oficial (app + Postgres) con un `PushScheduler`
-          interno, sin QStash.
-    - [ ] 36e. Seed de ejemplo genérico, separado del seed personal.
-    - [ ] 36f. Licencia: se elige entre MIT y AGPL antes de añadirla.
-    - [ ] 36g. Opcional: provider de GitHub con Auth.js, restringido a
-          `ALLOWED_EMAIL`.

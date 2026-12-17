@@ -35,7 +35,7 @@ dos apps lo usen. El proyecto será open source, con una instancia por usuario.
 - Se retiran las plantillas (con su recurrencia y predeterminada) y la lista
   de tareas anterior de Hoy.
 
-### Workout Engine y notificaciones (features 30-36)
+### Workout Engine y notificaciones (features 30-35)
 - Notificaciones push (Web Push estándar con VAPID) con la PWA instalada,
   programadas con un scheduler de mensajes diferidos; nunca se entrega un push
   obsoleto.
@@ -47,7 +47,6 @@ dos apps lo usen. El proyecto será open source, con una instancia por usuario.
   discos, resumen post-sesión y detector de deload.
 - Avisos de bloques del día solo cuando cambia la actividad.
 - Todo valor por defecto es configurable (por ejercicio o en `/ajustes`).
-- Al final, preparación open source: setup, README, Docker y seed genérico.
 
 ### Cliente Android (features 41-46)
 - Token de sesión para clientes nativos (Bearer), aceptado en todas las rutas

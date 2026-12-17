@@ -46,7 +46,7 @@ view and the gym.
 ## Features
 
 Features 1-45 are built (no 39); 46 (phone and PC usage time on the
-server), then 36, are planned. 30-36 are the Workout Engine master
+server) is planned. 30-35 are the Workout Engine master
 plan. 1-10 were the original template-based checklist;
 11-16 moved the app to the block planner and retired the template model. The
 headline is **"Hoy" as block planning (13)**. 17 made the app installable.
@@ -155,7 +155,7 @@ removed the Ahora half of 29.
 37. **Métricas de la caminata post-sesión** - the post-session walk keeps
     its done check and adds optional incline (0–30 %), speed (0.5–20 km/h),
     distance (0–50 km) and duration (min), prefilled from the last walk done,
-    autosaved, shown in History detail and in the v1 API. Built before 36.
+    autosaved, shown in History detail and in the v1 API.
 38. **Rediseño Esencial (opción A)** - system font, no cards or shadows,
     44 px rows with hairlines (`DESIGN.md` world A). 38a free palette in
     `AppearanceSettings` (rest derived, applied server-side with no flash,
@@ -196,9 +196,6 @@ removed the Ahora half of 29.
     ActivityWatch without titles and uploads today, yesterday and the rules
     only when changed; Windows task every 3 min with no window, documented in
     `docs/activitywatch.md`.
-36. **Preparación open source** - setup script, README, repository layer,
-    docker-compose with an internal scheduler, generic seed, license (MIT or
-    AGPL, user picks), optional GitHub provider via Auth.js.
 
 ## Data model
 
