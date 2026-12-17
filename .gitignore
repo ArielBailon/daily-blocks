@@ -45,3 +45,6 @@ next-env.d.ts
 
 # local Playwright captures and design previews
 /.playwright-mcp/
+
+# gym machine photos: other people appear in them and the repo is public
+/docs/fotos-maquinas/

@@ -161,8 +161,8 @@ export const EXERCISE_PARAMS: Record<string, ExerciseParamsSeed> = {
     substitutes: ["press-plano-mancuernas"],
   },
   dominadas: { category: "COMPOUND_MAIN", equipment: "BODYWEIGHT" },
-  "prensa-piernas": { category: "COMPOUND_MAIN", equipment: "MACHINE", speed: "FAST" },
-  "jalon-pecho-maquina": { category: "COMPOUND_SECONDARY", equipment: "MACHINE", speed: "FAST" },
+  "prensa-piernas": { category: "COMPOUND_MAIN", equipment: "MACHINE" },
+  "jalon-pecho-maquina": { category: "COMPOUND_SECONDARY", equipment: "MACHINE" },
   // A cable station (Long Pull), not a machine: same selector as the wide-bar row.
   "remo-sentado-maquina-neutro": { category: "COMPOUND_SECONDARY", equipment: "CABLE", speed: "FAST" },
   "remo-sentado-polea-barra-ancha": { category: "COMPOUND_SECONDARY", equipment: "CABLE", speed: "FAST" },
@@ -188,8 +188,8 @@ export const EXERCISE_PARAMS: Record<string, ExerciseParamsSeed> = {
   "curl-bayesiano-polea": { category: "ISOLATION", equipment: "CABLE" },
   "curl-martillo-mancuernas": { category: "ISOLATION", equipment: "DUMBBELL" },
   "encogimientos-barra": { category: "ISOLATION", equipment: "BARBELL" },
-  "extension-cuadriceps": { category: "ISOLATION", equipment: "MACHINE", speed: "FAST" },
-  "curl-femoral-sentado": { category: "ISOLATION", equipment: "MACHINE", speed: "FAST" },
+  "extension-cuadriceps": { category: "ISOLATION", equipment: "MACHINE" },
+  "curl-femoral-sentado": { category: "ISOLATION", equipment: "MACHINE" },
   "aduccion-cadera-maquina": { category: "ISOLATION", equipment: "MACHINE" },
   "abduccion-cadera-maquina": { category: "ISOLATION", equipment: "MACHINE" },
   "jalon-triceps-unilateral-polea": {
@@ -282,7 +282,7 @@ export const ROUTINE: RoutineDaySeed[] = [
         note: "Terapia del codo, no de carga: 10 reps controladas con una pausa de ~30 s a mitad del recorrido (codo a ~90°). Si el codo pasa de 3/10, baja carga y rango; nunca empujes a través del dolor",
       },
       { slug: "encogimientos-barra", sets: 3, reps: "10", rir: 1, note: "Pausa de 1 s arriba" },
-      { slug: "elevaciones-piernas-l", sets: 3, reps: "10", rir: 1 },
+      { slug: "elevaciones-piernas-l", sets: 3, reps: "8–12", rir: 1 },
     ],
     warmup: [
       "5 min bici o elíptica suave",
@@ -307,7 +307,7 @@ export const ROUTINE: RoutineDaySeed[] = [
       { slug: "dominadas", sets: 3, reps: "6–8", rir: 2, note: "Si logras 3×8 limpias, añade lastre" },
       { slug: "jalon-pecho-maquina", sets: 3, reps: "10", rir: 2 },
       { slug: "remo-sentado-maquina-neutro", sets: 3, reps: "10", rir: 2 },
-      { slug: "pullover-polea-de-pie", sets: 3, reps: "12", rir: 1 },
+      { slug: "pullover-polea-de-pie", sets: 3, reps: "10–12", rir: 1 },
       { slug: "pec-deck-inverso", sets: 4, reps: "12–15", rir: 1 },
       { slug: "curl-bayesiano-polea", sets: 3, reps: "10", rir: 1 },
       { slug: "curl-martillo-mancuernas", sets: 3, reps: "10", rir: 1, note: "También trabaja antebrazo" },
@@ -342,7 +342,7 @@ export const ROUTINE: RoutineDaySeed[] = [
       { slug: "elevacion-talones-de-pie", sets: 6, reps: "12", rir: 1, note: "Pausa de 1 s abajo, en estiramiento" },
       { slug: "elevaciones-laterales-maquina", sets: 4, reps: "12", rir: 1 },
       { slug: "hiperextensiones-banco-45", sets: 3, reps: "8", rir: 2 },
-      { slug: "elevaciones-piernas-l", sets: 3, reps: "10", rir: 1 },
+      { slug: "elevaciones-piernas-l", sets: 3, reps: "8–12", rir: 1 },
       { slug: "plancha", sets: 3, reps: "30–45", rir: 2, note: "Por tiempo: anota los segundos en el campo de reps, con peso 0" },
     ],
     warmup: [
@@ -404,7 +404,7 @@ export const ROUTINE: RoutineDaySeed[] = [
       { slug: "abduccion-cadera-maquina", sets: 4, reps: "12", rir: 1 },
       { slug: "elevacion-talones-de-pie", sets: 6, reps: "12–15", rir: 1, note: "Pausa de 1 s abajo, en estiramiento" },
       { slug: "elevaciones-laterales-maquina", sets: 4, reps: "12", rir: 1 },
-      { slug: "elevaciones-piernas-l", sets: 3, reps: "10", rir: 1 },
+      { slug: "elevaciones-piernas-l", sets: 3, reps: "8–12", rir: 1 },
     ],
     warmup: [
       "5 min caminadora inclinada",

@@ -86,7 +86,7 @@ describe("seed data", () => {
       ["jalon-triceps-unilateral-polea", 3, "10", 2],
       ["triceps-cuerda-isometrico-polea", 2, "10", 3],
       ["encogimientos-barra", 3, "10", 1],
-      ["elevaciones-piernas-l", 3, "10", 1],
+      ["elevaciones-piernas-l", 3, "8–12", 1],
     ]);
     expect(EXERCISE_PARAMS["press-militar-barra-pie"]).toEqual({
       category: "COMPOUND_SECONDARY",
@@ -126,6 +126,12 @@ describe("seed data", () => {
     expect(rdl.active ?? true).toBe(true);
     expect(rdl.muscles).toMatchObject({ isquios: 1, gluteo: 0.5 });
     expect(EXERCISE_PARAMS["peso-muerto-rumano"].equipment).toBe("BARBELL");
+  });
+
+  it("goes up one step at a time where the steps are 5 kg or more", () => {
+    for (const slug of ["jalon-pecho-maquina", "prensa-piernas", "extension-cuadriceps", "curl-femoral-sentado"]) {
+      expect(EXERCISE_PARAMS[slug].speed ?? "NORMAL", slug).toBe("NORMAL");
+    }
   });
 
   it("treats the neutral-grip row as the cable station it is", () => {

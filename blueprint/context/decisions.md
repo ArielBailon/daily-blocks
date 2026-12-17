@@ -16,3 +16,5 @@
 - [all] Progresión solo tras 2 sesiones (regla global): «si».
 - [all] Descarga sugerida también por dolor de codo mayor a 3/10 en 14 días y por 6 semanas de entrenamiento sin descarga: «si».
 - [all] «la elevacion la hago en la maquina de sentadillas».
+- [all] Jalón al pecho, prensa, extensión y curl femoral pasan de `FAST` a `NORMAL`; elevaciones de piernas 8–12 y pullover 10–12: «sí, aplica los ajustes».
+- [all] Fotos de las máquinas fuera de git: «añade las fotos al gitignore».
