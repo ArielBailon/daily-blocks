@@ -9,11 +9,6 @@ const calendarDayFormat = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
-// The server clock as epoch ms, kept out of components so they stay pure.
-export function serverNowMs(): number {
-  return Date.now();
-}
-
 export function resolveToday(now: Date = new Date()) {
   const parts = calendarDayFormat.formatToParts(now);
   const part = (type: Intl.DateTimeFormatPartTypes) =>

@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { blockPeriod, periodSeconds } from "./period";
+import { blockBounds, periodOf, periodSeconds } from "./period";
 
-describe("blockPeriod", () => {
+describe("blockBounds", () => {
   it("covers 30 minutes from the Guayaquil start time, in UTC", () => {
-    expect(blockPeriod("2026-11-24", "07:30")).toBe(
+    const { startMs, endMs } = blockBounds("2026-11-24", "07:30");
+    expect(periodOf(startMs, endMs)).toBe(
       "2026-11-24T12:30:00.000Z/2026-11-24T13:00:00.000Z"
     );
   });
 
   it("ends at local midnight for the 23:30 block", () => {
-    expect(blockPeriod("2026-11-24", "23:30")).toBe(
+    const { startMs, endMs } = blockBounds("2026-11-24", "23:30");
+    expect(periodOf(startMs, endMs)).toBe(
       "2026-11-25T04:30:00.000Z/2026-11-25T05:00:00.000Z"
     );
   });
@@ -17,6 +19,7 @@ describe("blockPeriod", () => {
 
 describe("periodSeconds", () => {
   it("is the length of a timeperiod", () => {
-    expect(periodSeconds(blockPeriod("2026-11-24", "10:00"))).toBe(1800);
+    const start = Date.parse("2026-11-24T15:00:00.000Z");
+    expect(periodSeconds(periodOf(start, start + 1_800_000))).toBe(1800);
   });
 });

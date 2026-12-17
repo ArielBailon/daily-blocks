@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kairos (daily-blocks)
 
-## Getting Started
+Planificador personal de un solo usuario. Divide el día en bloques de 30
+minutos, cada uno con una actividad, una etiqueta opcional y una casilla de
+hecho, y guarda un historial de cada día que ya no se puede editar. Encima
+añade el reto Winter Arc, el registro de entrenos con un motor de progresión,
+sesiones de foco Pomodoro, notificaciones y el tiempo de uso de ActivityWatch.
 
-First, run the development server:
+Una contraseña protege todo. El mismo backend sirve esta web y la app Android
+nativa (repo aparte `kairos-android`); el contrato entre los dos está en
+[`docs/mobile-api.md`](docs/mobile-api.md).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Stack
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Prisma 7 con
+PostgreSQL, Zod y Vitest. Se despliega en Vercel; los avisos diferidos usan
+Upstash QStash y las notificaciones, Web Push.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Arrancar en local
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Copia `.env.example` a `.env` y rellena las variables. Cada una explica
+   para qué sirve y cómo generarla; sin `APP_PASSWORD_HASH` y `SESSION_SECRET`
+   no se puede entrar.
+2. `npm install` (también genera el cliente de Prisma).
+3. Aplica las migraciones: `npx prisma migrate deploy --config prisma7.config.ts`.
+4. `npm run dev` y abre http://localhost:3000.
 
-## Learn More
+## Comandos
 
-To learn more about Next.js, take a look at the following resources:
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Build de producción |
+| `npm run start` | Servidor de producción |
+| `npm run lint` | ESLint |
+| `npm test` | Tests (Vitest, una pasada) |
+| `npm run test:watch` | Tests en modo watch |
+| `npm run vercel-build` | `prisma migrate deploy` y luego `next build` (lo usa Vercel) |
+| `npm run auth:hash` | Imprime un `APP_PASSWORD_HASH` para una contraseña leída de stdin |
+| `npm run push:vapid` | Imprime un par `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Documentación
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [`docs/mobile-api.md`](docs/mobile-api.md): la API que usa la app Android.
+- [`docs/fitness-api.md`](docs/fitness-api.md): la API de lectura de fitness.
+- [`docs/activitywatch.md`](docs/activitywatch.md): el tiempo de uso del PC.
+- [`blueprint/`](blueprint/): planes, contexto e historial del proyecto.

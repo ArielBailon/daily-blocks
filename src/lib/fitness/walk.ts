@@ -16,13 +16,6 @@ export const WALK_FIELDS: Record<WalkField, FieldSpec> = {
 
 export const WALK_FIELD_KEYS = Object.keys(WALK_FIELDS) as WalkField[];
 
-export const EMPTY_WALK: Walk = {
-  inclinePct: null,
-  speedKmh: null,
-  distanceKm: null,
-  durationMin: null,
-};
-
 // Error message for a value outside the field's range or step, else null.
 export function walkValueError(field: WalkField, value: number): string | null {
   const { label, unit, min, max, step } = WALK_FIELDS[field];

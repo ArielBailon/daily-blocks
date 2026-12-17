@@ -28,11 +28,6 @@ export function weekEnd(dateKey: string): string {
   return addDays(weekStart(dateKey), 6);
 }
 
-export function weekDates(dateKey: string): string[] {
-  const start = weekStart(dateKey);
-  return Array.from({ length: 7 }, (_, i) => addDays(start, i));
-}
-
 export function daysBetween(fromKey: string, toKey: string): number {
   const from = parseDateKey(fromKey);
   const to = parseDateKey(toKey);

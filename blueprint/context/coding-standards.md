@@ -70,7 +70,13 @@
 - Server components fetch directly with Prisma
 - Client components call Route Handlers via `fetch`
 - Validate all inputs with Zod
-- Single-user app: no auth or multi-tenancy, so no per-user scoping is needed
+- Single-user app: no multi-tenancy, so no per-user scoping is needed. Auth is
+  one password (30a): `src/proxy.ts` guards every page and route with
+  `decideAccess` (`src/lib/auth/gate.ts`): session cookie or session Bearer
+  everywhere, `API_READ_TOKEN` only for GET on the read API, `USAGE_PC_TOKEN`
+  only for the PC usage uploads. A new route is protected by default; make a
+  path public only through `PUBLIC_PATHS` or `PUBLIC_PREFIXES`
+  (`src/lib/auth/access.ts`)
 
 ## Error Handling
 

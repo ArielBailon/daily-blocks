@@ -252,7 +252,7 @@ removed the Ahora half of 29.
 ### AppearanceSettings (38a)
 
 - Single row: `background`, `foreground`, `accent` (string `#rrggbb`). No row
-  means the Grafito preset (`#101012`, `#ededf0`, `#5b93ff`).
+  means the Kairos preset (`#0a0a0c`, `#f8fafc`, `#38bdf8`), the default since 45.
 
 ### UsageDay (46)
 
@@ -346,8 +346,9 @@ mobile viewport. From 45 the web app is named **Kairos** (icons from
   env vars.
 - Done item 27 says nothing from ActivityWatch is stored; 46 now stores its
   daily totals.
-- Whether the "Kairos" preset becomes the default palette (45) is open in
-  `docs/mobile-plan.md` §9.
+- The code makes the "Kairos" preset the default palette (45), but
+  `project-plan.md` §4 still says that without a row the Grafito palette is
+  used, and `docs/mobile-plan.md` §9 still leaves it open.
 - `/plantillas` (routine presets for "Generar día", model `RoutinePreset`)
   exists in the code and the NavBar, but neither plan describes it; feature 19
   still says the default blocks are a code constant and that templates do not

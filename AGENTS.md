@@ -13,7 +13,14 @@ for optional tool settings.
 
 ## What this is
 
-A description of your project and the problem it solves.
+Kairos (repo `daily-blocks`) is a personal, single-user day planner. It splits
+the day into 30-minute blocks with a free-text activity, an optional tag and a
+completion checkbox, and keeps an immutable, browsable history of each day. On
+top it adds the Winter Arc challenge, workout tracking with a progression
+engine, Pomodoro focus sessions, notifications and usage time from
+ActivityWatch. One password protects everything. The same backend serves this
+Next.js web app and the native Android app (`kairos-android`), whose contract
+is `docs/mobile-api.md`.
 
 This project is built with the **AI Blueprint**, a workflow layer, not an
 app skeleton. To start a new project, scaffold the app first in an empty folder

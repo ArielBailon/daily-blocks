@@ -4,7 +4,6 @@ import {
   findCurrentAndNext,
   foldCount,
   blockRowKey,
-  isValidRange,
 } from "@/lib/blocks";
 
 describe("buildBlockTimes", () => {
@@ -15,17 +14,6 @@ describe("buildBlockTimes", () => {
       "07:30",
       "08:00",
     ]);
-  });
-});
-
-describe("isValidRange", () => {
-  it("rejects a start that is not before the end", () => {
-    expect(isValidRange("09:00", "09:00")).toBe(false);
-    expect(isValidRange("10:00", "09:00")).toBe(false);
-  });
-
-  it("rejects times that are not on :00 or :30", () => {
-    expect(isValidRange("06:15", "09:00")).toBe(false);
   });
 });
 

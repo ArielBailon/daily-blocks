@@ -33,23 +33,6 @@ user it may stay fast for a long time.
 `loadProgressionStatus`. Leave the rest until a measurement shows it is slow.
 **Resolution:**
 
-### F-16 [P3] open - Unused exports and documentation that no longer matches the app
-
-**File:** src/lib/date.ts:13
-**Found:** 2026-12-17 by /audit (scope: full; lens: quality)
-**Why it matters:** `serverNowMs` has no caller. `isValidRange` (`blocks.ts`),
-`blockPeriod` (`activitywatch/period.ts`), `EMPTY_WALK` (`fitness/walk.ts`) and
-`weekDates` (`fitness/week.ts`) are used only by tests. In the docs: the
-`RoutinePreset` comment in `prisma/schema.prisma` sits above `LoginThrottle`; the
-appearance default is described as Grafito there and in `project-overview.md`,
-but `palette.ts` defaults to Kairos; `coding-standards.md` still describes a
-project without auth; `AGENTS.md` keeps its placeholder description; and the
-README is the create-next-app text. Agents read several of these as fact.
-**Suggested fix:** Delete `serverNowMs` and, if no test needs them as helpers,
-the test-only exports. Correct the comments and docs. Current requirement lost:
-None.
-**Resolution:**
-
 ### F-17 [P3] open - Request validators and the autosave logic have no tests
 
 **File:** src/lib/validation/day.ts:1
@@ -119,4 +102,13 @@ brings back the return half of F-09, because the new tests build the engine's
 history by hand.
 **Suggested fix:** Add one case to the `progressionInputs` tests with a
 `returning` session.
+**Resolution:**
+
+### F-23 [P3] open - The ActivityWatch guide still calls the app Depth30
+
+**File:** docs/activitywatch.md:1
+**Found:** 2026-12-17 by /audit (scope: current; lens: quality)
+**Why it matters:** The web app is named Kairos since 45, and the new README links to this guide,
+but its title and first line still say Depth30.
+**Suggested fix:** Say Kairos in those two lines. Current requirement lost: None.
 **Resolution:**

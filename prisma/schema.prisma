@@ -345,9 +345,6 @@ model FitnessGoal {
   startedOn           DateTime  @db.Date
 }
 
-// Routine presets that "Generar día" preloads into empty blocks. `blocks` is
-// [{ startTime: "HH:MM", activity, tag }]; times not listed stay empty.
-// Exactly one preset is the default (enforced in code, not in the database).
 // Failed logins per client key (first x-forwarded-for entry). Serverless
 // instances share no memory, so the rate limit lives here. Deleted on success.
 model LoginThrottle {
@@ -395,6 +392,9 @@ model PushDailyCount {
   count Int      @default(0)
 }
 
+// Routine presets that "Generar día" preloads into empty blocks. `blocks` is
+// [{ startTime: "HH:MM", activity, tag }]; times not listed stay empty.
+// Exactly one preset is the default (enforced in code, not in the database).
 model RoutinePreset {
   id        Int     @id @default(autoincrement())
   name      String  @unique
@@ -402,7 +402,7 @@ model RoutinePreset {
   blocks    Json
 }
 
-// User palette (38a): one row, id 1. No row means the Grafito preset.
+// User palette (38a): one row, id 1. No row means the Kairos preset (45).
 model AppearanceSettings {
   id         Int    @id @default(1)
   background String

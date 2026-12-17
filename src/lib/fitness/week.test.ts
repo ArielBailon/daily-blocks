@@ -4,7 +4,6 @@ import {
   daysBetween,
   isoWeekday,
   localDateKey,
-  weekDates,
   weekEnd,
   weekStart,
 } from "./week";
@@ -21,7 +20,6 @@ describe("week", () => {
   it("runs Monday to Sunday", () => {
     expect(weekStart("2026-10-30")).toBe("2026-10-26");
     expect(weekEnd("2026-10-30")).toBe("2026-11-01");
-    expect(weekDates("2026-10-26")).toHaveLength(7);
   });
 
   it("keeps Sunday in the week that started the previous Monday", () => {

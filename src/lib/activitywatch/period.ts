@@ -17,11 +17,6 @@ export function periodOf(startMs: number, endMs: number): string {
   return `${new Date(startMs).toISOString()}/${new Date(endMs).toISOString()}`;
 }
 
-export function blockPeriod(dateKey: string, startTime: string): string {
-  const { startMs, endMs } = blockBounds(dateKey, startTime);
-  return periodOf(startMs, endMs);
-}
-
 export function periodSeconds(period: string): number {
   const [start, end] = period.split("/").map(Date.parse);
   return Math.max(0, (end - start) / 1000);

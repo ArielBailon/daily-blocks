@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_WALK, formatWalk, parseWalkInput, walkColumns } from "./walk";
+import { formatWalk, parseWalkInput, walkColumns } from "./walk";
 
 describe("parseWalkInput", () => {
   it("reads dot or comma decimals", () => {
@@ -35,13 +35,15 @@ describe("parseWalkInput", () => {
   });
 });
 
+const noWalk = { inclinePct: null, speedKmh: null, distanceKm: null, durationMin: null };
+
 describe("formatWalk", () => {
   it("joins the present values with their units", () => {
     expect(formatWalk({ inclinePct: 10, speedKmh: 5.5, distanceKm: 2.1, durationMin: 20 })).toBe(
       "10 % · 5.5 km/h · 2.1 km · 20 min"
     );
-    expect(formatWalk({ ...EMPTY_WALK, speedKmh: 6 })).toBe("6 km/h");
-    expect(formatWalk(EMPTY_WALK)).toBe("");
+    expect(formatWalk({ ...noWalk, speedKmh: 6 })).toBe("6 km/h");
+    expect(formatWalk(noWalk)).toBe("");
   });
 });
 

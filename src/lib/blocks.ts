@@ -27,14 +27,6 @@ export function buildBlockTimes(start: string, end: string): string[] {
   return times;
 }
 
-export function isValidRange(start: string, end: string): boolean {
-  return (
-    TIME_PATTERN.test(start) &&
-    TIME_PATTERN.test(end) &&
-    toMinutes(start) < toMinutes(end)
-  );
-}
-
 export function isOnTheHour(time: string): boolean {
   return time.endsWith(":00");
 }
