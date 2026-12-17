@@ -7,21 +7,6 @@
 > finding is `open` or `fixed`, then archives resolved findings with the work
 > and resets this file.
 
-### F-11 [P2] open - A push whose publish failed is never sent or retried
-
-**File:** src/lib/notifications/scheduler.ts:82
-**Found:** 2026-12-17 by /audit (scope: full; lens: quality)
-**Why it matters:** `schedulePush` stores the row as `SCHEDULED` before calling
-QStash. If the publish throws, the row stays `SCHEDULED` with no
-`providerMessageId`, and the next `syncDayBlockPushes` sees the same time and
-payload and counts it as `unchanged`. Reproduced with the real functions and an
-in-memory store: first sync with QStash down returns `null`, second sync with
-QStash up returns `{ scheduled: 0, unchanged: 1 }` and publishes nothing. The
-first error also stops the remaining pushes of that day.
-**Suggested fix:** Treat a `SCHEDULED` row without `providerMessageId` as not
-scheduled in the block sync, so the next sync publishes it.
-**Resolution:**
-
 ### F-12 [P2] open - A rejected workout update can be half saved, and it is not serialized with the rest timer
 
 **File:** src/lib/fitness/sessions.ts:438

@@ -10,8 +10,11 @@ export type BlockSyncDeps = {
   configured: () => boolean;
   loadDay: (date: string) => Promise<{ closed: boolean; blocks: TransitionBlock[] } | null>;
   settings: () => Promise<NotificationSettingsValues>;
-  // SCHEDULED records whose key starts with the prefix.
-  listScheduled: (prefix: string) => Promise<{ key: string; sendAt: Date; payload: PushPayload }[]>;
+  // SCHEDULED records whose key starts with the prefix. Without a
+  // providerMessageId the provider never confirmed the message.
+  listScheduled: (
+    prefix: string
+  ) => Promise<{ key: string; sendAt: Date; payload: PushPayload; providerMessageId: string | null }[]>;
   schedule: (key: string, sendAt: Date, payload: PushPayloadInput) => Promise<unknown>;
   cancel: (key: string) => Promise<unknown>;
   now: () => Date;
@@ -46,13 +49,16 @@ export async function syncDayBlockPushes(deps: BlockSyncDeps, date: string): Pro
       scheduledKeys: scheduled.map((s) => s.key),
     });
 
+    // Before scheduling, so a failed publish cannot leave a removed block ringing.
+    for (const key of cancel) await deps.cancel(key);
+
     const current = new Map(scheduled.map((s) => [s.key, s]));
     let unchanged = 0;
     let published = 0;
     for (const push of schedule) {
       const existing = current.get(push.key);
       if (
-        existing &&
+        existing?.providerMessageId &&
         existing.sendAt.getTime() === push.sendAt.getTime() &&
         stable(existing.payload) === stable(pushPayload.parse(push.payload))
       ) {
@@ -62,7 +68,6 @@ export async function syncDayBlockPushes(deps: BlockSyncDeps, date: string): Pro
       await deps.schedule(push.key, push.sendAt, push.payload);
       published++;
     }
-    for (const key of cancel) await deps.cancel(key);
     return { scheduled: published, unchanged, cancelled: cancel.length };
   } catch (error) {
     console.warn("Could not sync block notifications", error);

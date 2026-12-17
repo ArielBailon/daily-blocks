@@ -100,8 +100,8 @@ export const pushScheduler = {
   listScheduled: async (prefix: string) => {
     const rows = await prisma.scheduledPush.findMany({
       where: { key: { startsWith: prefix }, status: "SCHEDULED" },
-      select: { key: true, sendAt: true, payload: true },
+      select: { key: true, sendAt: true, payload: true, providerMessageId: true },
     });
-    return rows.map((r) => ({ key: r.key, sendAt: r.sendAt, payload: r.payload as PushPayload }));
+    return rows.map((r) => ({ ...r, payload: r.payload as PushPayload }));
   },
 };
