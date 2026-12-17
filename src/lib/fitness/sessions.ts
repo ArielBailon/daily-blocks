@@ -29,6 +29,11 @@ const CLEAR_REST_TIMER = {
   restTimerVersion: { increment: 1 },
 };
 
+// Operations on one session run one after another. Call it first in the
+// transaction: what was read before the lock may already be old.
+const lockSession = (tx: Prisma.TransactionClient, id: number) =>
+  tx.$executeRaw`SELECT 1 FROM "WorkoutSession" WHERE id = ${id} FOR UPDATE`;
+
 const sessionInclude = {
   routineDay: {
     include: {
@@ -443,9 +448,16 @@ export async function createSession(
   }
 }
 
-export type UpdateResult =
-  | { ok: true }
-  | { ok: false; reason: "not-found" | "closed" | "invalid" | "started" };
+type RejectReason = "not-found" | "closed" | "invalid" | "started";
+
+export type UpdateResult = { ok: true } | { ok: false; reason: RejectReason };
+
+// Thrown, not returned: only an error makes the transaction undo its writes.
+class UpdateRejected extends Error {
+  constructor(readonly reason: RejectReason) {
+    super(reason);
+  }
+}
 
 type SessionUpdate = z.infer<typeof sessionUpdateInput>;
 
@@ -454,16 +466,17 @@ export async function updateDraft(
   input: SessionUpdate
 ): Promise<UpdateResult> {
   return prisma.$transaction(async (tx): Promise<UpdateResult> => {
+    await lockSession(tx, id);
     const session = await tx.workoutSession.findUnique({
       where: { id },
       select: { status: true, startedAt: true },
     });
-    if (!session) return { ok: false, reason: "not-found" };
-    if (session.status !== "IN_PROGRESS") return { ok: false, reason: "closed" };
+    if (!session) throw new UpdateRejected("not-found");
+    if (session.status !== "IN_PROGRESS") throw new UpdateRejected("closed");
     const now = new Date();
 
     // Fixed notes belong to the Exercise, so only exercises of this session may
-    // be edited. Checked before any write so a bad request changes nothing.
+    // be edited.
     if (input.exerciseNotes) {
       const inSession = new Set(
         (
@@ -474,7 +487,7 @@ export async function updateDraft(
         ).map((e) => e.exerciseId)
       );
       if (input.exerciseNotes.some((n) => !inSession.has(n.exerciseId))) {
-        return { ok: false, reason: "invalid" };
+        throw new UpdateRejected("invalid");
       }
       for (const { exerciseId, notes } of input.exerciseNotes) {
         await tx.exercise.update({ where: { id: exerciseId }, data: { notes } });
@@ -517,7 +530,7 @@ export async function updateDraft(
         where: { id: input.addExercise.exerciseId, active: true },
         select: { id: true, repMin: true, repMax: true, targetRir: true },
       });
-      if (!exercise) return { ok: false, reason: "invalid" };
+      if (!exercise) throw new UpdateRejected("invalid");
       const last = await tx.sessionExercise.aggregate({
         where: { sessionId: id },
         _max: { order: true },
@@ -556,13 +569,13 @@ export async function updateDraft(
           sets: { select: { completed: true } },
         },
       });
-      if (!slot) return { ok: false, reason: "invalid" };
-      if (slot.sets.some((s) => s.completed)) return { ok: false, reason: "started" };
+      if (!slot) throw new UpdateRejected("invalid");
+      if (slot.sets.some((s) => s.completed)) throw new UpdateRejected("started");
       const target = await tx.exercise.findFirst({
         where: { id: exerciseId, active: true },
         select: { id: true },
       });
-      if (!target || target.id === slot.exerciseId) return { ok: false, reason: "invalid" };
+      if (!target || target.id === slot.exerciseId) throw new UpdateRejected("invalid");
       await tx.setLog.deleteMany({ where: { sessionExerciseId: slotId } });
       await tx.sessionExercise.update({
         where: { id: slotId },
@@ -586,7 +599,7 @@ export async function updateDraft(
         where: { id: entry.id, sessionId: id },
         select: { id: true },
       });
-      if (!owned) return { ok: false, reason: "invalid" };
+      if (!owned) throw new UpdateRejected("invalid");
 
       const existing = await tx.setLog.findMany({
         where: { sessionExerciseId: entry.id },
@@ -619,7 +632,10 @@ export async function updateDraft(
     }
 
     return { ok: true };
-  }, TX_OPTIONS);
+  }, TX_OPTIONS).catch((error: unknown) => {
+    if (error instanceof UpdateRejected) return { ok: false, reason: error.reason };
+    throw error;
+  });
 }
 
 export type FinishResult =
@@ -633,6 +649,7 @@ export async function finishSession(
   input: { elbowPain?: number | null; finishedAt?: Date } = {}
 ): Promise<FinishResult> {
   return prisma.$transaction(async (tx): Promise<FinishResult> => {
+    await lockSession(tx, id);
     const session = await tx.workoutSession.findUnique({
       where: { id },
       include: { exercises: { include: { sets: true } } },
@@ -722,15 +739,14 @@ export async function discardSession(
   return exists ? "closed" : "not-found";
 }
 
-// Reads the rest state, applies the plan and writes it in one transaction. The
-// row lock serializes concurrent ops on the same session (two quick ✓ taps).
+// Reads the rest state, applies the plan and writes it in one transaction.
 export async function applyRestOp(
   sessionId: number,
   plan: (state: RestState) => RestPlan | RestError
 ): Promise<{ plan: RestPlan; version: number } | RestError> {
   const settings = await getFitnessSettings();
   return prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT 1 FROM "WorkoutSession" WHERE id = ${sessionId} FOR UPDATE`;
+    await lockSession(tx, sessionId);
     const session = await tx.workoutSession.findUnique({
       where: { id: sessionId },
       select: {

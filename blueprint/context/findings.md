@@ -7,25 +7,6 @@
 > finding is `open` or `fixed`, then archives resolved findings with the work
 > and resets this file.
 
-### F-12 [P2] open - A rejected workout update can be half saved, and it is not serialized with the rest timer
-
-**File:** src/lib/fitness/sessions.ts:438
-**Found:** 2026-12-17 by /audit (scope: full; lens: quality)
-**Why it matters:** Two problems in `updateDraft`. First, it returns
-`{ ok: false }` from inside the `$transaction` callback after earlier writes;
-returning does not roll back, so a request answered with 400 or 409 can still
-have saved notes, checklist values, an added exercise or the first exercises of
-the batch. The comment "a bad request changes nothing" holds only for the notes
-check. Second, `applyRestOp` locks the session row with `FOR UPDATE` and
-`updateDraft` does not, yet `updateDraft` reads the sets, deletes them and
-inserts them again. A rest "done" operation that commits between the read and the
-insert loses its `restSecActual`, and two overlapping PATCHes can collide on the
-set's unique key. Found by reading the code; the race was not reproduced.
-**Suggested fix:** Take the same row lock at the start of `updateDraft`, and
-throw a typed error (mapped back to the result outside the transaction) instead
-of returning once something may have been written.
-**Resolution:**
-
 ### F-13 [P2] open - Hoy does not show blocks filled by generating an existing day again
 
 **File:** src/components/hoy/BlockRow.tsx:43

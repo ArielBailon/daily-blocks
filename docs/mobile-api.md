@@ -350,6 +350,8 @@ Respuesta `200`:
 | 409 | `Esta sesión ya no está en curso.`, `Este ejercicio ya tiene series hechas` (sustituir un slot con series hechas) |
 | 500 | `Error al guardar la sesión` |
 
+Un `PATCH` rechazado no guarda nada, aunque parte del cuerpo fuera válida.
+
 ### `DELETE /api/fitness/sessions/[id]`
 
 Borra una sesión en cualquier estado. `204` sin cuerpo;
