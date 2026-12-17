@@ -7,22 +7,6 @@
 > finding is `open` or `fixed`, then archives resolved findings with the work
 > and resets this file.
 
-### F-10 [P2] open - Parallel wrong passwords are counted as one by the login throttle
-
-**File:** src/lib/auth/login.ts:27
-**Found:** 2026-12-17 by /audit (scope: full; lens: security)
-**Why it matters:** `attemptLogin` reads the throttle row, runs the slow password
-check, and then writes an absolute failure count computed from the row it read.
-Requests that arrive together all read the same count and all write the same next
-value, so many guesses can cost one failure and the lock after repeated failures
-can be exceeded. This password is the only barrier of a public app. Found by
-reading the code path; not reproduced against a database. The slow hash and the
-password's own strength limit the practical gain.
-**Suggested fix:** Count the attempt atomically before verifying the password
-(one upsert with `increment`, or a row lock in a transaction), and clear it on
-success.
-**Resolution:**
-
 ### F-11 [P2] open - A push whose publish failed is never sent or retried
 
 **File:** src/lib/notifications/scheduler.ts:82

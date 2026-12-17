@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { isAuthConfigured, readAuthConfig } from "./config";
 import { verifyPassword } from "./password";
 import { issueSession, type IssuedSession } from "./session";
-import { afterFailure, checkThrottle } from "./throttle";
+import { afterFailure, checkThrottle, type ThrottleRow } from "./throttle";
 
 export type LoginResult =
   | { ok: true; session: IssuedSession }
@@ -16,6 +16,25 @@ export function clientKey(request: Request): string {
   return first ? first.slice(0, 100) : "unknown";
 }
 
+// Stores this attempt as a failure before the password is checked, so attempts
+// sent at once all count. The write only applies to the row as it was read; when
+// another attempt got there first, it reads again. That ends by itself: each lost
+// round is a counted attempt, and MAX_FAILURES of them lock the key.
+async function countAttempt(key: string, now: Date): Promise<{ allowed: boolean; row: ThrottleRow }> {
+  while (true) {
+    const row = await prisma.loginThrottle.findUnique({ where: { key } });
+    if (row && checkThrottle(row, now).locked) return { allowed: false, row };
+    const next = afterFailure(row, now);
+    const { count } = row
+      ? await prisma.loginThrottle.updateMany({
+          where: { key, failures: row.failures, windowStart: row.windowStart },
+          data: next,
+        })
+      : await prisma.loginThrottle.createMany({ data: { key, ...next }, skipDuplicates: true });
+    if (count === 1) return { allowed: true, row: next };
+  }
+}
+
 export async function attemptLogin(
   password: string,
   key: string,
@@ -24,11 +43,8 @@ export async function attemptLogin(
   const config = readAuthConfig();
   if (!isAuthConfigured(config)) return { ok: false, code: "NOT_CONFIGURED" };
 
-  const row = await prisma.loginThrottle.findUnique({ where: { key } });
-  const check = checkThrottle(row, now);
-  if (check.locked) return { ok: false, code: "LOCKED", retryAfterMin: check.retryAfterMin };
-
-  if (await verifyPassword(password, config.passwordHash!)) {
+  const { allowed, row } = await countAttempt(key, now);
+  if (allowed && (await verifyPassword(password, config.passwordHash!))) {
     await prisma.loginThrottle.deleteMany({ where: { key } });
     return {
       ok: true,
@@ -36,14 +52,8 @@ export async function attemptLogin(
     };
   }
 
-  const next = afterFailure(row, now);
-  await prisma.loginThrottle.upsert({
-    where: { key },
-    create: { key, ...next },
-    update: next,
-  });
-  const after = checkThrottle(next, now);
-  return after.locked
-    ? { ok: false, code: "LOCKED", retryAfterMin: after.retryAfterMin }
+  const check = checkThrottle(row, now);
+  return check.locked
+    ? { ok: false, code: "LOCKED", retryAfterMin: check.retryAfterMin }
     : { ok: false, code: "INVALID" };
 }
