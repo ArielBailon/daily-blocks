@@ -22,6 +22,11 @@ export function readinessScore(r: { sleep: number; energy: number; pain: number 
 // Monday of the ISO week after `today`.
 export const nextWeekStart = (today: string) => addDays(weekStart(today), 7);
 
+// Whether a date falls in one of the deload weeks (Monday to Sunday). Sessions in
+// them are not progression history (F-09): the next weight starts from before.
+export const inDeloadWeek = (date: string, weeks: { startDate: string }[]) =>
+  weeks.some((w) => w.startDate <= date && date <= addDays(w.startDate, 6));
+
 const oneDecimal = (n: number) => (Math.round(n * 10) / 10).toLocaleString("es-ES");
 
 export type DeloadSignal = { kind: "suggest"; reasons: string[]; startDate: string } | { kind: "none" };

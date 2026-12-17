@@ -11,9 +11,10 @@ import { nextReturnSession, suggestWithModifiers, type ModifiedSuggestion, type 
 import { detectPR, type LoggedSet } from "./records";
 import { nextReplacedFrom, substituteCandidates } from "./substitutes";
 import { historyPace } from "./finish-time";
+import { inDeloadWeek } from "./deload";
 import { deloadWeekFor } from "./deload-state";
 import type { MuscleKey, MuscleMap } from "./seed-data";
-import { localDateKey } from "./week";
+import { addDays, localDateKey } from "./week";
 import { WALK_SELECT, walkColumns, walkOf, type Walk } from "./walk";
 import { acceptClientTime } from "./client-time";
 
@@ -155,19 +156,30 @@ async function loadPrevious(
 
 // Progression history (32b): the 5 newest COMPLETED sessions whose entry for
 // this exercise has a completed set with reps > 0, same order as loadPrevious.
-async function loadHistory(sessionId: number, exerciseId: number) {
+// Sessions in a deload week are left out (see inDeloadWeek).
+async function loadHistory(sessionId: number, exerciseId: number, deloadWeeks: { startDate: string }[]) {
   const workingSet = { completed: true, reps: { gt: 0 } };
   const rows = await prisma.sessionExercise.findMany({
     where: {
       exerciseId,
-      session: { status: "COMPLETED", id: { not: sessionId } },
+      session: {
+        status: "COMPLETED",
+        id: { not: sessionId },
+        NOT: deloadWeeks.map(({ startDate }) => ({
+          date: { gte: parseDateKey(startDate)!, lte: parseDateKey(addDays(startDate, 6))! },
+        })),
+      },
       sets: { some: workingSet },
     },
     orderBy: [{ session: { date: "desc" } }, { session: { startedAt: "desc" } }],
     take: 5,
-    include: { sets: { where: workingSet, orderBy: { setNumber: "asc" } } },
+    include: {
+      session: { select: { returnSession: true } },
+      sets: { where: workingSet, orderBy: { setNumber: "asc" } },
+    },
   });
   return rows.map((r) => ({
+    returning: r.session.returnSession !== null,
     sets: r.sets.map((s) => ({
       weightKg: num(s.weightKg),
       reps: s.reps,
@@ -227,9 +239,12 @@ const returnSessionOf = (n: number | null): 1 | 2 | 3 | null =>
   n === 1 || n === 2 || n === 3 ? n : null;
 
 async function toDto(row: SessionRow): Promise<SessionDto> {
-  const [previous, history, settings, elbowPain, allExercises, paceSecPerSet, deloadWeek] = await Promise.all([
+  const deloadWeeks = (await prisma.deloadWeek.findMany({ select: { startDate: true } })).map((w) => ({
+    startDate: toDateKey(w.startDate),
+  }));
+  const [previous, history, settings, elbowPain, allExercises, paceSecPerSet] = await Promise.all([
     Promise.all(row.exercises.map((e) => loadPrevious(row.id, e.exerciseId))),
-    Promise.all(row.exercises.map((e) => loadHistory(row.id, e.exerciseId))),
+    Promise.all(row.exercises.map((e) => loadHistory(row.id, e.exerciseId, deloadWeeks))),
     getFitnessSettings(),
     loadElbowPain(row.id),
     // Substitute candidates (34a): the whole catalog is small, one query.
@@ -237,7 +252,6 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
       select: { id: true, name: true, muscles: true, active: true, substituteIds: true },
     }),
     loadPace(row.id),
-    deloadWeekFor(toDateKey(row.date)),
   ]);
   const catalog = allExercises.map((x) => ({
     id: x.id,
@@ -250,7 +264,7 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
   const inSession = row.exercises.map((e) => e.exerciseId);
   const readiness = readinessOf(row);
   const returnSession = returnSessionOf(row.returnSession);
-  const deload = deloadWeek !== null;
+  const deload = inDeloadWeek(toDateKey(row.date), deloadWeeks);
   const context = { deload, returnSession, readiness, elbowPain };
   const now = new Date();
   const mobility = row.routineDay?.mobility ?? [];

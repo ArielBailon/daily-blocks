@@ -69,7 +69,8 @@ export function suggestWithModifiers(
   context: ModifierContext,
 ): ModifiedSuggestion {
   const engine = suggestProgression(params, history);
-  const L = workingSessions(history)[0] as HistorySession | undefined;
+  const sessions = workingSessions(history);
+  const L = sessions[0] as HistorySession | undefined;
   const n = Math.max(0, params.plannedSets);
   const { returnSession, readiness, elbowPain } = context;
 
@@ -99,22 +100,25 @@ export function suggestWithModifiers(
   if (returnSession !== null && L) {
     const targetRir = plusOne(params.targetRir);
     const rir = targetRir === null ? "" : `, RIR ${targetRir}`;
+    // The percentages apply to the weight before the break, not to the reduced
+    // one of an earlier return session with the same exercise.
+    const B = sessions.find((s) => !s.returning) ?? L;
     const pct = RETURN_PCT[returnSession];
     const label = `Retorno ${returnSession}/3`;
     if (params.loadStep === null) {
       return {
         status: "HOLD",
-        sets: fromLast(L, undefined, params.repMin, n),
+        sets: fromLast(B, undefined, params.repMin, n),
         reason: `${label}: mismo peso${rir}.`,
         mode: "RETURN",
         targetRir,
       };
     }
-    const last = baseWeight(L);
+    const last = baseWeight(B);
     const weight = round2(Math.max(0, Math.floor((last * pct) / params.loadStep + EPS) * params.loadStep));
     return {
       status: "HOLD",
-      sets: fromLast(L, weight, params.repMin, n),
+      sets: fromLast(B, weight, params.repMin, n),
       reason: `${label}: ${Math.round(pct * 100)} % de ${fmtWeight(last)} → ${fmtWeight(weight)}${rir}.`,
       mode: "RETURN",
       targetRir,

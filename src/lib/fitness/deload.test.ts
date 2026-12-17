@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deloadSignal, nextWeekStart, readinessScore } from "./deload";
+import { deloadSignal, inDeloadWeek, nextWeekStart, readinessScore } from "./deload";
 import { addDays } from "./week";
 
 // 2026-12-02 is a Wednesday; the next week starts on Monday 2026-12-07.
@@ -19,6 +19,18 @@ describe("nextWeekStart", () => {
     expect(nextWeekStart("2026-12-06")).toBe("2026-12-07"); // Sunday
     expect(nextWeekStart("2026-12-07")).toBe("2026-12-14"); // Monday
     expect(nextWeekStart(today)).toBe("2026-12-07");
+  });
+});
+
+describe("inDeloadWeek", () => {
+  it("covers Monday to Sunday of any scheduled week", () => {
+    const weeks = [{ startDate: "2026-10-05" }, { startDate: "2026-12-07" }];
+    expect(inDeloadWeek("2026-12-06", weeks)).toBe(false);
+    expect(inDeloadWeek("2026-12-07", weeks)).toBe(true);
+    expect(inDeloadWeek("2026-12-13", weeks)).toBe(true);
+    expect(inDeloadWeek("2026-12-14", weeks)).toBe(false);
+    expect(inDeloadWeek("2026-10-08", weeks)).toBe(true);
+    expect(inDeloadWeek("2026-12-07", [])).toBe(false);
   });
 });
 

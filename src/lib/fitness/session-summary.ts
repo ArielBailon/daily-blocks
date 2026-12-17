@@ -3,6 +3,7 @@
 
 import { toDateKey } from "@/lib/date";
 import { prisma } from "@/lib/prisma";
+import { inDeloadWeek } from "./deload";
 import { formatSet } from "./format";
 import { loadStepFor, restSecFor } from "./params";
 import { progressionInputs, suggestProgression, type SuggestionStatus } from "./progression";
@@ -76,9 +77,14 @@ export async function loadSessionSummary(
     ? tonnage(previous.exercises.flatMap((e) => e.sets.map((s) => ({ ...s, weightKg: num(s.weightKg) }))))
     : null;
 
-  // Next targets: the engine with this session as the newest history entry.
-  // One query for all exercises: their 5 newest completed entries up to this session.
+  // Next targets: the engine with this session as the newest history entry
+  // (after a deload session, they continue from the weight before that week).
+  // One query for all exercises: their 5 newest completed entries up to this
+  // session, without the ones in a deload week.
   const exerciseIds = [...new Set(row.exercises.map((e) => e.exerciseId))];
+  const deloadWeeks = (await prisma.deloadWeek.findMany({ select: { startDate: true } })).map((w) => ({
+    startDate: toDateKey(w.startDate),
+  }));
   const entries = await prisma.sessionExercise.findMany({
     where: {
       exerciseId: { in: exerciseIds },
@@ -88,13 +94,14 @@ export async function loadSessionSummary(
     orderBy: [{ session: { date: "desc" } }, { session: { startedAt: "desc" } }],
     select: {
       exerciseId: true,
+      session: { select: { date: true } },
       sets: { where: { completed: true, reps: { gt: 0 } }, orderBy: { setNumber: "asc" } },
     },
   });
   const historyByExercise = new Map<number, { sets: { weightKg: number | null; reps: number | null; completed: boolean; rir: number | null }[] }[]>();
   for (const entry of entries) {
     const list = historyByExercise.get(entry.exerciseId) ?? [];
-    if (list.length < 5) {
+    if (list.length < 5 && !inDeloadWeek(toDateKey(entry.session.date), deloadWeeks)) {
       list.push({
         sets: entry.sets.map((s) => ({ weightKg: num(s.weightKg), reps: s.reps, completed: s.completed, rir: s.rir })),
       });

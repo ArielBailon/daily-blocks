@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FIELD, SECTION, SECTION_LABEL } from "@/components/layout/sections";
 import type { FitnessSettingsValues } from "@/lib/fitness/params";
 import { parsePlateList } from "@/lib/fitness/plates";
@@ -74,36 +74,11 @@ export function TrainingSettingsCard({ initial }: { initial: FitnessSettingsValu
   const pending = useRef<Partial<FitnessSettingsValues>>({});
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Last chance to save on tab close, navigation or when the app goes to the
-  // background, like useSessionAutosave.
-  useEffect(() => {
-    function saveOnExit() {
-      if (timer.current) clearTimeout(timer.current);
-      const changes = pending.current;
-      pending.current = {};
-      if (Object.keys(changes).length === 0) return;
-      fetch("/api/fitness/settings", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(changes),
-        keepalive: true,
-      }).catch(() => {});
-    }
-    function onVisibility() {
-      if (document.visibilityState === "hidden") saveOnExit();
-    }
-    window.addEventListener("pagehide", saveOnExit);
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      window.removeEventListener("pagehide", saveOnExit);
-      document.removeEventListener("visibilitychange", onVisibility);
-      saveOnExit();
-    };
-  }, []);
-
-  async function flush() {
+  // A value leaves `pending` only when the server answered for that same value;
+  // after a network or server error it stays for the next save.
+  const flush = useCallback(async (keepalive = false) => {
+    if (timer.current) clearTimeout(timer.current);
     const changes = pending.current;
-    pending.current = {};
     if (Object.keys(changes).length === 0) return;
     setStatus("saving");
     try {
@@ -111,8 +86,15 @@ export function TrainingSettingsCard({ initial }: { initial: FitnessSettingsValu
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(changes),
+        keepalive,
       });
       const body = (await res.json().catch(() => ({}))) as { error?: string; field?: Key };
+      // A rejected value (4xx) is dropped too, so it can't block the other fields.
+      if (res.status < 500) {
+        pending.current = Object.fromEntries(
+          Object.entries(pending.current).filter(([key, value]) => changes[key as Key] !== value)
+        );
+      }
       if (!res.ok) {
         if (body.field) setFieldErrors((e) => ({ ...e, [body.field!]: body.error }));
         else setError(body.error ?? "No se pudieron guardar los ajustes.");
@@ -125,20 +107,38 @@ export function TrainingSettingsCard({ initial }: { initial: FitnessSettingsValu
       setError("No se pudieron guardar los ajustes.");
       setStatus("idle");
     }
-  }
+  }, []);
+
+  // Last chance to save on tab close, navigation or when the app goes to the
+  // background, like useSessionAutosave.
+  useEffect(() => {
+    const saveOnExit = () => void flush(true);
+    function onVisibility() {
+      if (document.visibilityState === "hidden") saveOnExit();
+    }
+    window.addEventListener("pagehide", saveOnExit);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pagehide", saveOnExit);
+      document.removeEventListener("visibilitychange", onVisibility);
+      saveOnExit();
+    };
+  }, [flush]);
 
   function change(key: Key, raw: string) {
     setText((t) => ({ ...t, [key]: raw }));
     const parsed = parseField(key, raw);
     if (!parsed.ok) {
       setFieldErrors((e) => ({ ...e, [key]: parsed.error }));
+      // A copy: the request in flight compares against the object it sent.
+      pending.current = { ...pending.current };
       delete pending.current[key];
       return;
     }
     setFieldErrors((e) => ({ ...e, [key]: undefined }));
     pending.current = { ...pending.current, [key]: parsed.value };
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(flush, SAVE_DELAY_MS);
+    timer.current = setTimeout(() => void flush(), SAVE_DELAY_MS);
   }
 
   return (

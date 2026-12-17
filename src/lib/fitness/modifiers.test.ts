@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { inDeloadWeek } from "./deload";
 import { nextReturnSession, suggestWithModifiers, type ModifierContext } from "./modifiers";
-import { deloadWeight, suggestProgression, type HistorySession, type ProgressionParams } from "./progression";
+import { baseWeight, deloadWeight, suggestProgression, type HistorySession, type ProgressionParams } from "./progression";
 
 const P = (over: Partial<ProgressionParams> = {}): ProgressionParams => ({
   repMin: 8,
@@ -99,6 +100,51 @@ describe("suggestWithModifiers - normal and return", () => {
   it("return keeps exactly plannedSets sets", () => {
     const s = suggestWithModifiers(P({ plannedSets: 5 }), ADD, C({ returnSession: 3 }));
     expect(s.sets).toHaveLength(5);
+  });
+});
+
+describe("an exercise repeated in the same week (F-09)", () => {
+  // Trains what is suggested and keeps it as the newest entry, like the loaders.
+  const params = P({ loadStep: 5, speed: "SLOW" });
+  const before = [sess(40, [10, 10, 10], 2), sess(40, [9, 9, 9], 2)];
+
+  it("a deload week stays at -10 % and leaves progression where it was", () => {
+    const weeks = [{ startDate: "2026-12-07" }];
+    const entries = before.map((s, i) => ({ ...s, date: `2026-12-0${5 - i}` }));
+    const history = () => entries.filter((e) => !inDeloadWeek(e.date, weeks));
+    const got: (number | null)[] = [];
+    for (const date of ["2026-12-07", "2026-12-08", "2026-12-11", "2026-12-12"]) {
+      const s = suggestWithModifiers(params, history(), C({ deload: true }));
+      got.push(s.sets[0].weightKg);
+      entries.unshift({ ...sess(s.sets[0].weightKg!, reps(s), 4), date });
+    }
+    expect(got).toEqual([35, 35, 35, 35]);
+
+    const after = suggestWithModifiers(params, history(), C());
+    expect(after.status).toBe("ADD_REP");
+    expect(weights(after)).toEqual([40, 40, 40]);
+  });
+
+  it("return applies 85/90/100 % to the weight before the break", () => {
+    const history = [...before];
+    const got = ([1, 2, 3] as const).map((r) => {
+      const s = suggestWithModifiers(params, history, C({ returnSession: r }));
+      history.unshift({ ...sess(s.sets[0].weightKg!, reps(s)), returning: true });
+      return s;
+    });
+    expect(got.map((s) => s.sets[0].weightKg)).toEqual([30, 35, 40]);
+    expect(got[1].reason).toBe("Retorno 2/3: 90 % de 40 kg → 35 kg, RIR 3.");
+  });
+
+  it("return uses the newest session when only return sessions are known", () => {
+    const only = [{ ...sess(40, [8]), returning: true }];
+    expect(suggestWithModifiers(params, only, C({ returnSession: 2 })).sets[0].weightKg).toBe(35);
+  });
+
+  it("progression after the return continues from the newest session", () => {
+    const h = [{ ...sess(35, [8, 8, 8], 3), returning: true }, ...before];
+    expect(baseWeight(h[0])).toBe(35);
+    expect(suggestWithModifiers(params, h, C()).sets[0]).toEqual({ weightKg: 35, reps: 9 });
   });
 });
 

@@ -7,111 +7,182 @@
 > finding is `open` or `fixed`, then archives resolved findings with the work
 > and resets this file.
 
-### F-02 [P3] unverified - Foreign-key columns have no indexes
+### F-10 [P2] open - Parallel wrong passwords are counted as one by the login throttle
 
-**File:** prisma/schema.prisma:27
-**Found:** 2026-09-22 by /audit (scope: current; lens: performance)
-**Why it matters:** PostgreSQL does not index foreign-key columns automatically,
-and Prisma does not add them for this provider. The applied migration confirms it:
-`prisma/migrations/20260922152321_init/migration.sql:52` creates only
-`DailyPlan_date_key`, so `TemplateTask.templateId` (schema line 27),
-`TemplateRecurrence.templateId` (line 36), `DailyPlan.templateId` (line 43), and
-`DailyTask.dailyPlanId` (line 51) are unindexed. Every relation read that later
-features will run (loading a plan's tasks, a template's tasks) and every
-`ON DELETE CASCADE`/`SET NULL` parent delete scans the child table. Marked
-unverified because there is no profiling evidence and no query code exists yet:
-for a single-user planner these tables stay small enough that a sequential scan
-is likely faster than an index lookup, so this is a scale-dependent lead rather
-than a confirmed defect. It is recorded so the decision is deliberate rather than
-accidental.
-**Suggested fix:** If a later feature shows slow relation reads, add
-`@@index([templateId])` to `TemplateTask` and `TemplateRecurrence`,
-`@@index([templateId])` to `DailyPlan`, and `@@index([dailyPlanId])` to
-`DailyTask`, then a follow-up `prisma migrate dev`. Do not add them now on
-hypothetical scale alone.
+**File:** src/lib/auth/login.ts:27
+**Found:** 2026-12-17 by /audit (scope: full; lens: security)
+**Why it matters:** `attemptLogin` reads the throttle row, runs the slow password
+check, and then writes an absolute failure count computed from the row it read.
+Requests that arrive together all read the same count and all write the same next
+value, so many guesses can cost one failure and the lock after repeated failures
+can be exceeded. This password is the only barrier of a public app. Found by
+reading the code path; not reproduced against a database. The slow hash and the
+password's own strength limit the practical gain.
+**Suggested fix:** Count the attempt atomically before verifying the password
+(one upsert with `increment`, or a row lock in a transaction), and clear it on
+success.
 **Resolution:**
 
-### F-05 [P2] unverified - `@db.Date` maps to UTC midnight, so local-time writers can record the wrong day
+### F-11 [P2] open - A push whose publish failed is never sent or retried
 
-**File:** prisma/schema.prisma:42
-**Found:** 2026-09-22 by /audit (scope: current; lens: quality)
-**Why it matters:** The spec's rationale says `@db.Date` "avoids
-timezone-dependent duplicate-day bugs". It removes the time component in the
-database, but Prisma Client still exposes the field as a JavaScript `Date` and
-truncates to the calendar day in UTC. A writer that passes a locally constructed
-value (`new Date()`) from a UTC+1/+2 timezone between local midnight and 01:00 or
-02:00 stores the previous calendar day, which then collides with yesterday's row
-through `DailyPlan_date_key` (`migration.sql:52`) or silently attaches today's
-tasks to yesterday's plan. "One plan per calendar day" is the core contract of
-this app. Marked unverified because no code in this delta reads or writes the
-field, so this is a lead for the features that do (3 and 6), not a defect in the
-current diff.
-**Suggested fix:** When feature 3 or 6 writes `DailyPlan.date`, build the value
-at UTC midnight for the user's local calendar day (a small shared helper in
-`src/lib/`), and cover the boundary case. No schema change is needed.
+**File:** src/lib/notifications/scheduler.ts:82
+**Found:** 2026-12-17 by /audit (scope: full; lens: quality)
+**Why it matters:** `schedulePush` stores the row as `SCHEDULED` before calling
+QStash. If the publish throws, the row stays `SCHEDULED` with no
+`providerMessageId`, and the next `syncDayBlockPushes` sees the same time and
+payload and counts it as `unchanged`. Reproduced with the real functions and an
+in-memory store: first sync with QStash down returns `null`, second sync with
+QStash up returns `{ scheduled: 0, unchanged: 1 }` and publishes nothing. The
+first error also stops the remaining pushes of that day.
+**Suggested fix:** Treat a `SCHEDULED` row without `providerMessageId` as not
+scheduled in the block sync, so the next sync publishes it.
 **Resolution:**
 
-### F-06 [P3] fixed - The generate step covers `npm run build` but not `npm run dev`
+### F-12 [P2] open - A rejected workout update can be half saved, and it is not serialized with the rest timer
 
-**File:** package.json:7
-**Found:** 2026-09-22 by /audit (scope: current; lens: quality)
-**Why it matters:** F-01's repair uses `prebuild`, which npm runs only for
-`npm run build`. `AGENTS.md` also declares `npm run dev` as a project command,
-and there is no `postinstall` or `predev` script, so a fresh clone that runs
-`npm install && npm run dev` never produces `src/generated/prisma` (gitignored
-at `.gitignore:43`). Nothing breaks today because no page or route imports the
-client yet: `src/lib/prisma.ts:1` is the only reference, and it is unreachable
-from any route, so Turbopack never compiles it on demand. Once feature 3 wires
-a Server Component or Route Handler to `prisma`, the first `npm run dev` on a
-clean checkout fails on an unresolved `@/generated/prisma/client` until someone
-happens to run a build. Marked unverified because that break is not reachable in
-this delta; it is recorded so the narrower `prebuild` choice stays deliberate.
-**Suggested fix:** When feature 3 adds the first importer, either change
-`prebuild` to `postinstall` (one script covering install, dev, and build, since
-`DATABASE_URL= npx prisma generate` exits 0 and needs no database) or add a
-matching `predev`. Prisma ORM 7 no longer generates on install, so the script
-has to be explicit either way. No new dependency is needed. Nothing is lost by
-deferring: the only current cost is one manual `npx prisma generate`.
-**Resolution:** Feature 3 (Template CRUD) is exactly the predicted trigger -
-it wires `src/lib/prisma.ts` into Route Handlers and Server Components.
-Reproduced the break first: removed `src/generated/prisma`, ran a fresh dev
-server, and `GET /plantillas` failed with `Module not found: Can't resolve
-'@/generated/prisma/client'`. Replaced `"prebuild": "prisma generate"` with
-`"postinstall": "prisma generate"` in `package.json`, which npm runs after
-`npm install` regardless of whether `dev`, `build`, or nothing follows.
-Re-verified: removed the generated client again, ran `npm install` (which
-regenerated it via `postinstall`), then confirmed both `npm run dev` (`GET
-/plantillas` returns `200`) and `npm run build` succeed. Not yet closed - no
-review has looked at the fix.
+**File:** src/lib/fitness/sessions.ts:438
+**Found:** 2026-12-17 by /audit (scope: full; lens: quality)
+**Why it matters:** Two problems in `updateDraft`. First, it returns
+`{ ok: false }` from inside the `$transaction` callback after earlier writes;
+returning does not roll back, so a request answered with 400 or 409 can still
+have saved notes, checklist values, an added exercise or the first exercises of
+the batch. The comment "a bad request changes nothing" holds only for the notes
+check. Second, `applyRestOp` locks the session row with `FOR UPDATE` and
+`updateDraft` does not, yet `updateDraft` reads the sets, deletes them and
+inserts them again. A rest "done" operation that commits between the read and the
+insert loses its `restSecActual`, and two overlapping PATCHes can collide on the
+set's unique key. Found by reading the code; the race was not reproduced.
+**Suggested fix:** Take the same row lock at the start of `updateDraft`, and
+throw a typed error (mapped back to the result outside the transaction) instead
+of returning once something may have been written.
+**Resolution:**
 
-### F-07 [P2] fixed - Nothing applies the migration on a production deploy
+### F-13 [P2] open - Hoy does not show blocks filled by generating an existing day again
 
-**File:** package.json:8
-**Found:** 2026-09-22 by /audit (scope: current; lens: quality)
-**Why it matters:** This feature ships the project's first migration
-(`prisma/migrations/20260922152321_init/migration.sql`), so from now on a
-deployed instance needs the migration applied before it serves a request.
-`coding-standards.md:66` states the rule directly: "Production deployments must
-run `prisma migrate deploy` before the app starts". The repair added
-`prisma generate` to the build, which only emits client code and never touches
-the database, and `build`/`start` (`package.json:8-9`) are plain `next build`
-and `next start`. There is no `vercel.json`, CI workflow, or release script, so
-a first deploy to the Vercel host named in `project-overview.md` would build
-successfully against a database with no tables and fail at the first query.
-Marked unverified because nothing is deployed yet and
-`project-overview.md:133-134` explicitly defers build and start commands to
-`/release`, so this is a release-readiness gap rather than a defect in the
-current delta.
-**Suggested fix:** During `/release`, put `prisma migrate deploy` in the
-deployment's build or pre-start step (for Vercel, folding it into the build
-command is the usual place, for example `"build": "prisma migrate deploy &&
-next build"`). Do not add it to the local `prebuild`: `prisma migrate dev`
-already owns local schema changes per `coding-standards.md:64`, and running
-`migrate deploy` on every local build would be machinery this project does not
-need yet.
-**Resolution:** During /release (2026-09-24) added a `vercel-build` script to
-`package.json`: `prisma migrate deploy --config prisma7.config.ts && next build`.
-Vercel runs `vercel-build` instead of `build` when it exists, so local
-`npm run build` stays migration-free. Verified locally with `npm run vercel-build`:
-"No pending migrations to apply." and the build passed. Not yet closed - no review
-has looked at the fix, and it has not run on Vercel yet.
+**File:** src/components/hoy/BlockRow.tsx:43
+**Found:** 2026-12-17 by /audit (scope: full; lens: quality)
+**Why it matters:** "Generar día" fills existing empty blocks in place, keeping
+their ids (`src/lib/daily-plan.ts`), and then calls `router.refresh()`.
+`BlockRow` copies its props into state on mount and `BlockList` keys it by block
+id, so a row that was empty keeps showing empty until a full reload, although the
+server already stores the routine's text and tag. Spec 13b chose that local state
+when generating never changed an existing block; feature 19 added the fill later.
+Found by reading the code, not observed in the browser.
+**Suggested fix:** Remount the rows after a successful generate (for example, a
+key that changes with the generation), without re-syncing state on every render,
+which 13b rules out.
+**Resolution:**
+
+### F-14 [P3] unverified - Generating a day can run many sequential updates under the default transaction limit
+
+**File:** src/lib/daily-plan.ts:73
+**Found:** 2026-12-17 by /audit (scope: full; lens: performance)
+**Why it matters:** The fill loop sends one UPDATE per empty block inside an
+interactive transaction that keeps Prisma's default 5 s timeout. `sessions.ts`
+and `focus/service.ts` raise it to 15 s because the database is remote. A day
+with many empty blocks on a slow connection could time out and roll back. The
+timeout was not reproduced.
+**Suggested fix:** Pass the same 15 s transaction options here.
+**Resolution:**
+
+### F-15 [P3] unverified - Fitness reads repeat queries per exercise and load the full set history
+
+**File:** src/lib/fitness/sessions.ts:229
+**Found:** 2026-12-17 by /audit (scope: full; lens: performance)
+**Why it matters:** `toDto` runs two queries per exercise every time a workout is
+opened. `loadTopPRs` (`dashboard.ts`), the exercise progress and
+`loadRoutineStatus` read every completed set ever stored, and
+`loadProgressionStatus` (`api-v1.ts`) runs `loadRoutineStatus` twice per request.
+This grows with the training history. There is no profiling evidence, and for one
+user it may stay fast for a long time.
+**Suggested fix:** Reuse the already loaded routine status in
+`loadProgressionStatus`. Leave the rest until a measurement shows it is slow.
+**Resolution:**
+
+### F-16 [P3] open - Unused exports and documentation that no longer matches the app
+
+**File:** src/lib/date.ts:13
+**Found:** 2026-12-17 by /audit (scope: full; lens: quality)
+**Why it matters:** `serverNowMs` has no caller. `isValidRange` (`blocks.ts`),
+`blockPeriod` (`activitywatch/period.ts`), `EMPTY_WALK` (`fitness/walk.ts`) and
+`weekDates` (`fitness/week.ts`) are used only by tests. In the docs: the
+`RoutinePreset` comment in `prisma/schema.prisma` sits above `LoginThrottle`; the
+appearance default is described as Grafito there and in `project-overview.md`,
+but `palette.ts` defaults to Kairos; `coding-standards.md` still describes a
+project without auth; `AGENTS.md` keeps its placeholder description; and the
+README is the create-next-app text. Agents read several of these as fact.
+**Suggested fix:** Delete `serverNowMs` and, if no test needs them as helpers,
+the test-only exports. Correct the comments and docs. Current requirement lost:
+None.
+**Resolution:**
+
+### F-17 [P3] open - Request validators and the autosave logic have no tests
+
+**File:** src/lib/validation/day.ts:1
+**Found:** 2026-12-17 by /audit (scope: full; lens: tests)
+**Why it matters:** The standards put validators in the test scope, but
+`validation/day.ts` and `validation/preset.ts` have no test file. The autosave
+merge, retry and exit logic in `useSessionAutosave.ts` and the `updateDraft`
+transaction are also untested, which is where F-08 and F-12 were found. The 874
+existing tests pass, with none skipped or focused.
+**Suggested fix:** Add small tests for the two validators, and cover the autosave
+and `updateDraft` behavior as part of the F-08 and F-12 repairs.
+**Resolution:** Partly covered 2026-12-17: the autosave logic now has
+`src/lib/fitness/autosave.test.ts`. Still missing: `validation/day.ts`,
+`validation/preset.ts` and `updateDraft`.
+
+### F-19 [P3] unverified - A save that never answers holds the whole queue
+
+**File:** src/components/fitness/useSessionAutosave.ts:19
+**Found:** 2026-12-17 by /audit (scope: current; lens: performance)
+**Why it matters:** The autosave `fetch` has no time limit, and saves run one at a
+time. On a very weak signal, or when the phone suspends a request, one hung save
+keeps the next ones, the retry on return and "Terminar" waiting until the browser
+gives up. Nothing is lost, since the values stay queued. Regular saves already
+worked this way; after F-08, saves started on exit wait as well. Not reproduced
+on a phone.
+**Suggested fix:** If it shows up at the gym, pass
+`signal: AbortSignal.timeout(...)` to that `fetch`, so a hung save fails and is
+retried. Do not add it before that.
+**Resolution:**
+
+### F-20 [P3] open - Opening a workout or a summary waits for one more query in series
+
+**File:** src/lib/fitness/sessions.ts:242
+**Found:** 2026-12-17 by /audit (scope: current; lens: performance)
+**Why it matters:** The F-09 repair loads the deload weeks before the parallel
+reads of `toDto`, where the old lookup ran in parallel, and adds the same wait to
+`session-summary.ts`. Measured from this PC against the real database: about
+100 ms of the 1,060 ms that opening a workout takes. From the deployed server it
+should be less, but that was not measured. The query and its mapping are also
+repeated in `routine-status.ts`, `deload-state.ts` and `api-v1.ts`.
+**Suggested fix:** Start the query together with the others and chain only the
+history reads on it. Share one loader if those lines are touched anyway.
+**Resolution:**
+
+### F-21 [P3] open - An exercise is marked as stalled once after a return that repeats it
+
+**File:** src/lib/fitness/progression.ts:164
+**Found:** 2026-12-17 by /audit (scope: current; lens: quality)
+**Why it matters:** The engine compares the last five sessions, and return
+sessions count with their reduced weight. When an exercise appears in all three
+return sessions, the second normal session after them shows "Estancado" and
+repeats the same sets, although nothing stalled. Simulated with the real engine,
+with 5 kg and 2.5 kg steps: one `STALLED`, then progression goes on by itself.
+Three such exercises at once would also count for suggesting a deload. This was
+already so before F-09 was repaired.
+**Suggested fix:** Skip sessions marked `returning` in the stall check only. It
+changes a suggestion rule, so it needs the user's decision.
+**Resolution:**
+
+### F-22 [P3] open - No test notices if the return mark is lost on its way to the engine
+
+**File:** src/lib/fitness/progression.ts:229
+**Found:** 2026-12-17 by /audit (scope: current; lens: tests)
+**Why it matters:** `progressionInputs` passes the `returning` mark from the
+stored sessions to the engine. Removing that line leaves every test passing and
+brings back the return half of F-09, because the new tests build the engine's
+history by hand.
+**Suggested fix:** Add one case to the `progressionInputs` tests with a
+`returning` session.
+**Resolution:**

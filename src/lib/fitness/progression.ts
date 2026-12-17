@@ -13,7 +13,8 @@ export type ProgressionParams = {
 };
 
 export type HistorySet = { weightKg: number; reps: number; rir: number | null };
-export type HistorySession = { sets: HistorySet[] }; // newest first
+// Newest first. `returning`: done in return mode (33b), at a reduced weight.
+export type HistorySession = { sets: HistorySet[]; returning?: boolean };
 
 export type SuggestionStatus = "UP_WEIGHT" | "ADD_REP" | "HOLD" | "DELOAD_LOAD" | "STALLED";
 export type SuggestedSet = { weightKg: number | null; reps: number };
@@ -60,7 +61,7 @@ export const uniform = (weightKg: number | null, reps: number, n: number) => sha
 // dropped, newest first, at most MAX_SESSIONS.
 export const workingSessions = (history: HistorySession[]): HistorySession[] =>
   history
-    .map((s) => ({ sets: s.sets.filter((x) => x.reps > 0) }))
+    .map((s) => ({ ...s, sets: s.sets.filter((x) => x.reps > 0) }))
     .filter((s) => s.sets.length > 0)
     .slice(0, MAX_SESSIONS);
 
@@ -212,7 +213,7 @@ export function progressionInputs(input: {
   exercise: ParamsSource & { progressionSpeed: ProgressionSpeed };
   loadStep: number | null;
   plannedSets: number;
-  history: { sets: HistoryRowSet[] }[];
+  history: { sets: HistoryRowSet[]; returning?: boolean }[];
 }): { params: ProgressionParams; history: HistorySession[] } {
   const { session, exercise } = input;
   return {
@@ -225,6 +226,7 @@ export function progressionInputs(input: {
       plannedSets: input.plannedSets,
     },
     history: input.history.map((h) => ({
+      ...(h.returning && { returning: true }),
       sets: h.sets
         .filter((s) => s.completed && s.reps !== null && s.reps > 0)
         .map((s) => ({ weightKg: s.weightKg ?? 0, reps: s.reps ?? 0, rir: s.rir })),

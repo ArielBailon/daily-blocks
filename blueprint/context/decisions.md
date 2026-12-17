@@ -18,4 +18,5 @@
 - [all] «la elevacion la hago en la maquina de sentadillas».
 - [all] Jalón al pecho, prensa, extensión y curl femoral pasan de `FAST` a `NORMAL`; elevaciones de piernas 8–12 y pullover 10–12: «sí, aplica los ajustes».
 - [all] Fotos de las máquinas fuera de git: «añade las fotos al gitignore».
+- [33] Modo retorno: las tres sesiones (85 %, 90 % y 100 %) se calculan sobre el peso de antes de la pausa, no sobre la última sesión: «sí» (2026-12-17, al añadir F-09 a la rama de F-08).
 - [all] Discos del gym: «solo hay discos de 2.5kg» como el más pequeño (no hay de 1.25); el salto mínimo en barra es 5 kg.

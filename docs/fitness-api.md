@@ -434,3 +434,5 @@ curl https://<tu-dominio>/api/v1/fitness/progression-status
 - La sugerencia **no** aplica los ajustes del día (check de estado, retorno,
   dolor de codo ni semana de descarga): dependen de cómo empiece esa sesión.
   Usa `deload` para saber si hay una descarga en curso o programada.
+- Las sesiones hechas en una semana de descarga no cuentan para la sugerencia,
+  que sigue desde el peso anterior. `lastSession` sí puede ser una de ellas.
