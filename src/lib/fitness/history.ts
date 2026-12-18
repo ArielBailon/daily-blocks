@@ -1,5 +1,7 @@
-import { toDateKey } from "@/lib/date";
+import { parseDateKey, toDateKey } from "@/lib/date";
 import { prisma } from "@/lib/prisma";
+import { CHECKLIST_SINCE, weekChecks, type Progress } from "./gym-checklist";
+import { localDateKey, weekEnd, weekStart } from "./week";
 
 export type HistorySession = {
   id: number;
@@ -63,4 +65,25 @@ export async function loadHistory(opts: {
     })),
     nextCursor: rows.length > limit ? rows[limit].id : null,
   };
+}
+
+// Weekly indicator (47d): Entrada and Salida items checked over items total
+// of the sessions finished Monday to Sunday, from the start of the trial on.
+export async function loadChecklistWeek(today: string = localDateKey()): Promise<Progress> {
+  const monday = weekStart(today);
+  const from = monday < CHECKLIST_SINCE ? CHECKLIST_SINCE : monday;
+  const rows = await prisma.workoutSession.findMany({
+    where: {
+      status: "COMPLETED",
+      date: { gte: parseDateKey(from)!, lte: parseDateKey(weekEnd(today))! },
+    },
+    select: { entryChecked: true, exitChecked: true, routineDay: { select: { key: true } } },
+  });
+  return weekChecks(
+    rows.map((r) => ({
+      routineDayKey: r.routineDay?.key ?? null,
+      entryChecked: r.entryChecked,
+      exitChecked: r.exitChecked,
+    }))
+  );
 }

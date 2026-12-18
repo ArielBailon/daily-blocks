@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { parseId } from "@/lib/fitness/http";
 import { formatDateLong } from "@/lib/fitness/format";
+import { CHECKLIST_SINCE } from "@/lib/fitness/gym-checklist";
+import { loadChecklist } from "@/lib/fitness/sessions";
 import { loadSessionSummary } from "@/lib/fitness/session-summary";
 import { STATUS_CHIP } from "@/lib/fitness/status-chip";
 import { formatWalk } from "@/lib/fitness/walk";
@@ -26,6 +28,22 @@ export default async function SessionSummaryPage(props: PageProps<"/fitness/hist
   if (!result) notFound();
   if (result.kind === "in-progress") redirect("/fitness/workout");
   const s = result.summary;
+  // Gym checklist (47d): only sessions from the start of the trial on.
+  const checklist = s.date >= CHECKLIST_SINCE ? await loadChecklist(id) : null;
+  const checklistRows = checklist
+    ? (
+        [
+          ["Entrada", checklist.entrada],
+          ["Salida", checklist.salida],
+        ] as const
+      )
+        .filter(([, items]) => items.length > 0)
+        .map(([label, items]) => ({
+          label,
+          done: items.filter((item) => item.checked).length,
+          total: items.length,
+        }))
+    : [];
 
   return (
     <ScreenTransition>
@@ -56,6 +74,28 @@ export default async function SessionSummaryPage(props: PageProps<"/fitness/hist
             <section className={CARD}>
               <h2 className={LABEL}>Caminata</h2>
               <p className={`${ROW} border-y tabular-nums`}>{formatWalk(s.walk) || "Hecha"}</p>
+            </section>
+          )}
+
+          {checklistRows.length > 0 && (
+            <section className={CARD}>
+              <h2 className={LABEL}>Checklist</h2>
+              <dl className={ROW_LIST}>
+                {checklistRows.map((row) => (
+                  <div key={row.label} className={ROW}>
+                    <dt>{row.label}</dt>
+                    <dd className="tabular-nums">
+                      <span className={row.done === row.total ? "font-semibold" : "text-muted-foreground"}>
+                        {row.done === row.total ? "Completa" : "Incompleta"}
+                      </span>
+                      <span className="text-muted-foreground">
+                        {" "}
+                        · {row.done}/{row.total}
+                      </span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </section>
           )}
 

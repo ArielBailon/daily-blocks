@@ -8,6 +8,11 @@ import type { ROUTINE_DAY_KEYS } from "@/lib/validation/fitness";
 
 export type ChecklistItem = { id: string; title: string; description: string };
 
+// First day of the trial (YYYY-MM-DD, America/Guayaquil). Sessions dated
+// before it show no Entrada/Salida in History and do not count in the weekly
+// indicator (47d). Change it here to move the start of the trial.
+export const CHECKLIST_SINCE = "2026-12-18";
+
 type RoutineDayKey = (typeof ROUTINE_DAY_KEYS)[number];
 
 type SessionChecklist = { entrada: ChecklistItem[]; salida: ChecklistItem[] };
@@ -114,4 +119,37 @@ export function checkedIndices(items: ChecklistItem[], ids: string[]): number[] 
 // the list are ignored (a client may still hold an older version of the list).
 export function idsAt(items: ChecklistItem[], indices: number[]): string[] {
   return items.filter((_, i) => indices.includes(i)).map((item) => item.id);
+}
+
+export type Progress = { done: number; total: number };
+
+// Checked items over list length, per list. Ids not in the current list, or
+// repeated, do not count.
+export function checklistProgress(
+  key: string | null,
+  entryChecked: string[],
+  exitChecked: string[]
+): { entrada: Progress; salida: Progress } {
+  const { entrada, salida } = checklistFor(key);
+  const progress = (items: ChecklistItem[], ids: string[]): Progress => ({
+    done: items.filter((item) => ids.includes(item.id)).length,
+    total: items.length,
+  });
+  return { entrada: progress(entrada, entryChecked), salida: progress(salida, exitChecked) };
+}
+
+// Entrada + Salida of every session, added up (weekly indicator, 47d).
+export function weekChecks(
+  sessions: { routineDayKey: string | null; entryChecked: string[]; exitChecked: string[] }[]
+): Progress {
+  return sessions.reduce(
+    (sum, s) => {
+      const { entrada, salida } = checklistProgress(s.routineDayKey, s.entryChecked, s.exitChecked);
+      return {
+        done: sum.done + entrada.done + salida.done,
+        total: sum.total + entrada.total + salida.total,
+      };
+    },
+    { done: 0, total: 0 }
+  );
 }

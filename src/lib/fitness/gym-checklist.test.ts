@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { ROUTINE_DAY_KEYS } from "@/lib/validation/fitness";
-import { checkedIndices, checklistFor, GYM_CHECKLIST, idsAt } from "./gym-checklist";
+import {
+  CHECKLIST_SINCE,
+  checkedIndices,
+  checklistFor,
+  checklistProgress,
+  GYM_CHECKLIST,
+  idsAt,
+  weekChecks,
+} from "./gym-checklist";
 
 const titles = (key: string, list: "entrada" | "salida") =>
   checklistFor(key)[list].map((item) => item.title);
@@ -124,5 +132,49 @@ describe("checkedIndices / idsAt", () => {
   it("maps positions to ids in list order, ignoring out-of-range and repeated ones", () => {
     expect(idsAt(salida, [2, 0, 9, 2])).toEqual(["pectoral", "triceps-nuca"]);
     expect(idsAt([], [0])).toEqual([]);
+  });
+});
+
+describe("checklistProgress (47d)", () => {
+  it("counts checked items of the current lists only, once each", () => {
+    expect(
+      checklistProgress(
+        "push",
+        ["tijeras-brazos", "hombro", "tijeras-brazos"],
+        ["pectoral", "hombro-posterior", "triceps-nuca"]
+      )
+    ).toEqual({ entrada: { done: 1, total: 4 }, salida: { done: 3, total: 3 } });
+  });
+
+  it("gives 0/0 without a session type", () => {
+    expect(checklistProgress(null, ["tijeras-brazos"], [])).toEqual({
+      entrada: { done: 0, total: 0 },
+      salida: { done: 0, total: 0 },
+    });
+  });
+});
+
+describe("weekChecks (47d)", () => {
+  it("adds up Entrada and Salida of every session", () => {
+    expect(
+      weekChecks([
+        {
+          routineDayKey: "push",
+          entryChecked: ["munecas-codos-antebrazos", "tijeras-brazos"],
+          exitChecked: ["pectoral", "hombro-posterior", "triceps-nuca"],
+        },
+        { routineDayKey: "pull", entryChecked: [], exitChecked: [] },
+      ])
+    ).toEqual({ done: 5, total: 14 });
+  });
+
+  it("gives 0/0 without sessions", () => {
+    expect(weekChecks([])).toEqual({ done: 0, total: 0 });
+  });
+});
+
+describe("CHECKLIST_SINCE", () => {
+  it("is a YYYY-MM-DD date", () => {
+    expect(CHECKLIST_SINCE).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
