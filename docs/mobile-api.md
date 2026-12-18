@@ -270,7 +270,7 @@ Lo devuelven `POST /sessions`, `GET`/`PATCH /sessions/[id]` (según el caso),
 | `status` | `IN_PROGRESS`, `COMPLETED` o `DISCARDED` |
 | `routineDayKey` | `null` si el día de rutina se borró |
 | `warmup` / `cooldown` | títulos de la checklist de entrada y de salida del tipo de sesión (47); `[]` en una sesión sin día de rutina |
-| `warmupChecked` / `cooldownChecked` | posiciones marcadas de `warmup` / `cooldown`, ascendentes. El servidor guarda ids estables de cada ítem y calcula las posiciones con la lista actual. Los endpoints con ids, títulos y descripciones llegan en 47b |
+| `warmupChecked` / `cooldownChecked` | posiciones marcadas de `warmup` / `cooldown`, ascendentes. El servidor guarda ids estables de cada ítem y calcula las posiciones con la lista actual. Para marcar por id, con títulos y descripciones, usa [la checklist de la sesión](#get-apifitnesssessionsidchecklist) |
 | `walk` | caminata post-sesión; cada campo `null` si falta |
 | `restTimer` | descanso activo o `null` |
 | `returnSession` | 1–3 en modo retorno, si no `null` |
@@ -313,7 +313,7 @@ es obligatorio. Solo para sesiones `IN_PROGRESS`.
 | Campo | Tipo | Notas |
 |---|---|---|
 | `exercises` | `[{ id, sets: [Set] }]` | Hasta 40. **Reemplaza todas las series** del slot `id`; 1–30 series. `setNumber` es la posición + 1 |
-| `warmupChecked` / `cooldownChecked` | `int[]` | Índices 0–50, hasta 50. Reemplaza la lista entera; las posiciones fuera de la lista actual se ignoran |
+| `warmupChecked` / `cooldownChecked` | `int[]` | Índices 0–50, hasta 50. Reemplaza la lista entera; las posiciones fuera de la lista actual se ignoran. Si la lista cambió de orden en el servidor, la marca cae en otro ítem: mejor [`PUT …/checklist`](#put-apifitnesssessionsidchecklist), que marca por id |
 | `cardioDone` | boolean | |
 | `walk` | `{ inclinePct?, speedKmh?, distanceKm?, durationMin? }` | `null` borra un campo. Rangos abajo |
 | `exerciseNotes` | `[{ exerciseId, notes }]` | Notas fijas del ejercicio (no de la sesión); máx. 500 caracteres; `""` o `null` borran |
@@ -352,6 +352,81 @@ Respuesta `200`:
 | 500 | `Error al guardar la sesión` |
 
 Un `PATCH` rechazado no guarda nada, aunque parte del cuerpo fuera válida.
+
+### `GET /api/fitness/sessions/[id]/checklist`
+
+Checklist del gym de la sesión (47): las listas "Entrada" y "Salida" de su
+tipo de sesión, con lo marcado. Funciona en cualquier estado de la sesión.
+El contenido vive en el servidor y puede cambiar entre sesiones: la app lo
+pide, no lo guarda como fijo.
+
+`200`:
+
+```json
+{
+  "sessionId": 12,
+  "routineDayKey": "push",
+  "entrada": [
+    {
+      "id": "munecas-codos-antebrazos",
+      "title": "Muñecas + codos + antebrazos",
+      "description": "Rotación de muñeca 10 por lado y dirección, flexión y extensión suave de codo sin carga 10 reps, estiramiento de flexores y extensores de antebrazo 20 s cada uno.",
+      "checked": true
+    },
+    { "id": "tijeras-brazos", "title": "Tijeras de brazos", "description": "2×10.", "checked": false },
+    { "id": "rotacion-interna", "title": "Rotación interna", "description": "2×12.", "checked": false },
+    { "id": "rotacion-externa-90", "title": "Rotación externa a 90° en abducción", "description": "2×12.", "checked": false }
+  ],
+  "salida": [
+    { "id": "pectoral", "title": "Pectoral en marco de puerta", "description": "1×30 s por lado.", "checked": false },
+    { "id": "hombro-posterior", "title": "Deltoide posterior cruzado", "description": "1×30 s por lado.", "checked": false },
+    { "id": "triceps-nuca", "title": "Tríceps tras nuca suave (sin forzar el codo)", "description": "1×30 s por lado.", "checked": false }
+  ]
+}
+```
+
+| Campo | Notas |
+|---|---|
+| `routineDayKey` | `null` en una sesión sin día de rutina; entonces `entrada` y `salida` son `[]` |
+| `entrada` / `salida` | Ítems en el orden en que se muestran. `id` es estable (minúsculas y guiones); `title` es el texto del checkbox y `description` el texto secundario (la dosis) |
+| `checked` | Si el ítem está marcado en esta sesión |
+
+| Status | `error` |
+|---|---|
+| 404 | `Sesión no encontrada` (id inválido o inexistente) |
+| 500 | `Error al leer la checklist` |
+
+### `PUT /api/fitness/sessions/[id]/checklist`
+
+Marca o desmarca **un** ítem por su id. Solo para sesiones `IN_PROGRESS`.
+
+Cuerpo:
+
+```json
+{ "list": "entrada", "itemId": "tijeras-brazos", "checked": true }
+```
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `list` | `"entrada"` o `"salida"` | |
+| `itemId` | string | 1–100 caracteres; un `id` de esa lista |
+| `checked` | boolean | `true` marca, `false` desmarca |
+
+`200` + la checklist completa, igual que el `GET`.
+
+- **Idempotente:** mandar dos veces lo mismo deja lo mismo. Se puede
+  reintentar sin miedo.
+- Cada `PUT` cambia un solo ítem; dos toques seguidos sobre ítems distintos
+  no se pisan.
+- Los `warmupChecked` / `cooldownChecked` de `SessionDto` reflejan el cambio.
+  Un `PATCH` con esos campos sigue reemplazando la lista entera.
+
+| Status | `error` |
+|---|---|
+| 400 | `JSON inválido`, `La lista debe ser entrada o salida`, `El ítem debe ser un texto`, `Marcado debe ser verdadero o falso`, `Campo desconocido`, `Ítem inválido para esta sesión` (el id no está en esa lista) |
+| 404 | `Sesión no encontrada` |
+| 409 | `Esta sesión ya no está en curso.` |
+| 500 | `Error al guardar la checklist` |
 
 ### `DELETE /api/fitness/sessions/[id]`
 

@@ -4,6 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // records the calls in order and whether the transaction was kept or undone.
 const db = vi.hoisted(() => ({
   status: "IN_PROGRESS" as string | null,
+  routineDayKey: "push" as string | null,
+  entryChecked: [] as string[],
+  exitChecked: [] as string[],
   slotCompleted: false,
   failOn: null as string | null,
   calls: [] as string[],
@@ -20,11 +23,14 @@ vi.mock("@/lib/prisma", () => {
   };
   const session = () =>
     db.status && {
+      id: 1,
       status: db.status,
+      entryChecked: db.entryChecked,
+      exitChecked: db.exitChecked,
       startedAt: new Date(0),
       restTimerStartedAt: null,
       restTimerEndsAt: null,
-      routineDay: { key: "push" },
+      routineDay: db.routineDayKey === null ? null : { key: db.routineDayKey },
       exercises: [],
     };
   type ById = { where: { id: number } };
@@ -61,6 +67,7 @@ vi.mock("@/lib/prisma", () => {
   return {
     prisma: {
       fitnessSettings: { findUnique: async () => null },
+      workoutSession: { findUnique: async () => call("session.read", session()) },
       $transaction: async (run: (client: typeof tx) => Promise<unknown>) => {
         try {
           const result = await run(tx);
@@ -75,7 +82,7 @@ vi.mock("@/lib/prisma", () => {
   };
 });
 
-import { applyRestOp, finishSession, updateDraft } from "./sessions";
+import { applyRestOp, finishSession, loadChecklist, setChecklistItem, updateDraft } from "./sessions";
 
 const sets = [{ weightKg: 50, reps: 10, completed: true, rir: null }];
 const note = { exerciseNotes: [{ exerciseId: 100, notes: "Asiento 4" }] };
@@ -83,6 +90,9 @@ const note = { exerciseNotes: [{ exerciseId: 100, notes: "Asiento 4" }] };
 beforeEach(() => {
   Object.assign(db, {
     status: "IN_PROGRESS",
+    routineDayKey: "push",
+    entryChecked: [],
+    exitChecked: [],
     slotCompleted: false,
     failOn: null,
     calls: [],
@@ -146,9 +156,96 @@ describe("operations on one session", () => {
     ["updateDraft", () => updateDraft(1, note)],
     ["finishSession", () => finishSession(1)],
     ["applyRestOp", () => applyRestOp(1, () => "invalid")],
+    ["setChecklistItem", () => setChecklistItem(1, { list: "entrada", itemId: "tijeras-brazos", checked: true })],
   ])("%s locks the row before reading the session", async (_name, run) => {
     await run();
     expect(db.calls[0]).toBe('SELECT 1 FROM "WorkoutSession" WHERE id = ? FOR UPDATE');
     expect(db.calls[1]).toBe("session.read");
+  });
+});
+
+describe("gym checklist (47b)", () => {
+  const checkedIds = (items: { id: string; checked: boolean }[]) =>
+    items.filter((item) => item.checked).map((item) => item.id);
+  const mark = (itemId: string, checked = true, list: "entrada" | "salida" = "entrada") =>
+    setChecklistItem(1, { list, itemId, checked });
+
+  it("loads the lists of the session type with what is checked", async () => {
+    db.entryChecked = ["tijeras-brazos", "hombro"];
+    const checklist = await loadChecklist(1);
+    expect(checklist).toMatchObject({ sessionId: 1, routineDayKey: "push" });
+    expect(checklist?.entrada.map((item) => item.id)).toEqual([
+      "munecas-codos-antebrazos",
+      "tijeras-brazos",
+      "rotacion-interna",
+      "rotacion-externa-90",
+    ]);
+    expect(checklist?.entrada[1]).toEqual({
+      id: "tijeras-brazos",
+      title: "Tijeras de brazos",
+      description: "2×10.",
+      checked: true,
+    });
+    expect(checkedIds(checklist!.entrada)).toEqual(["tijeras-brazos"]);
+    expect(checklist?.salida).toHaveLength(3);
+    expect(checkedIds(checklist!.salida)).toEqual([]);
+  });
+
+  it("gives empty lists for a session without a routine day, and null without a session", async () => {
+    db.routineDayKey = null;
+    expect(await loadChecklist(1)).toEqual({ sessionId: 1, routineDayKey: null, entrada: [], salida: [] });
+    db.status = null;
+    expect(await loadChecklist(1)).toBeNull();
+  });
+
+  it("checks an item and stores the ids in list order", async () => {
+    db.entryChecked = ["rotacion-interna"];
+    const result = await mark("tijeras-brazos");
+    expect(db.updated).toEqual({ entryChecked: ["tijeras-brazos", "rotacion-interna"] });
+    expect(result.ok && checkedIds(result.checklist.entrada)).toEqual(["tijeras-brazos", "rotacion-interna"]);
+    expect(db.outcome).toBe("committed");
+  });
+
+  it("unchecks an item and drops ids no longer in the list", async () => {
+    db.entryChecked = ["hombro", "tijeras-brazos", "rotacion-interna"];
+    await mark("tijeras-brazos", false);
+    expect(db.updated).toEqual({ entryChecked: ["rotacion-interna"] });
+  });
+
+  it("changes nothing when the item already has that state", async () => {
+    db.entryChecked = ["tijeras-brazos"];
+    await mark("tijeras-brazos");
+    expect(db.updated).toEqual({ entryChecked: ["tijeras-brazos"] });
+    db.entryChecked = [];
+    await mark("rotacion-interna", false);
+    expect(db.updated).toEqual({ entryChecked: [] });
+  });
+
+  it("writes the Salida list only", async () => {
+    db.entryChecked = ["tijeras-brazos"];
+    const result = await mark("pectoral", true, "salida");
+    expect(db.updated).toEqual({ exitChecked: ["pectoral"] });
+    expect(result.ok && checkedIds(result.checklist.entrada)).toEqual(["tijeras-brazos"]);
+  });
+
+  it.each([
+    ["an item of the other list", "pectoral"],
+    ["an unknown item", "hombro"],
+  ])("rejects %s without writing", async (_name, itemId) => {
+    expect(await mark(itemId)).toEqual({ ok: false, reason: "invalid" });
+    expect(db.calls).not.toContain("session.update");
+  });
+
+  it("rejects any item of a session without a routine day", async () => {
+    db.routineDayKey = null;
+    expect(await mark("munecas-codos-antebrazos")).toEqual({ ok: false, reason: "invalid" });
+  });
+
+  it("rejects a closed or unknown session without writing", async () => {
+    db.status = "COMPLETED";
+    expect(await mark("tijeras-brazos")).toEqual({ ok: false, reason: "closed" });
+    db.status = null;
+    expect(await mark("tijeras-brazos")).toEqual({ ok: false, reason: "not-found" });
+    expect(db.calls).not.toContain("session.update");
   });
 });

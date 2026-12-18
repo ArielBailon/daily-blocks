@@ -378,7 +378,7 @@
           las marcas pasan de índices a ids (migración); sale
           `RoutineDayMobility`; `SessionDto` y `PATCH` siguen aceptando los
           campos actuales para no romper Android.
-    - [ ] 47b. API de la checklist - `GET` y `PUT
+    - [x] 47b. API de la checklist - `GET` y `PUT
           /api/fitness/sessions/[id]/checklist` (definición + marcado, marcar
           o desmarcar un ítem); contrato en `docs/mobile-api.md`.
     - [ ] 47c. Bloques en Workout - "Entrada" al inicio y "Salida" después

@@ -274,3 +274,17 @@ export const finishSessionInput = z.object({
   // When the session ended on the client (43); omitted = server time.
   finishedAt: clientTime.optional(),
 });
+
+// Mark or unmark one gym checklist item by id (47b).
+const CHECKLIST_ITEM_ERROR = "El ítem debe ser un texto";
+export const checklistItemInput = z.strictObject(
+  {
+    list: z.enum(["entrada", "salida"], "La lista debe ser entrada o salida"),
+    itemId: z
+      .string(CHECKLIST_ITEM_ERROR)
+      .min(1, CHECKLIST_ITEM_ERROR)
+      .max(100, CHECKLIST_ITEM_ERROR),
+    checked: z.boolean("Marcado debe ser verdadero o falso"),
+  },
+  "Campo desconocido"
+);

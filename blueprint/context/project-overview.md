@@ -1,6 +1,6 @@
 # daily-blocks - Project Overview
 
-<!-- blueprint:source-hash 96dd3279ff6f045310af0b2c0e95cf1e0ef8864a460016883b5393ca4c6b78d7 -->
+<!-- blueprint:source-hash a84f1057f34c886af9450b58eb40c8ff8ccd056f58f601afbdca487065f4768e -->
 
 > A personal day planner that splits the day into 30-minute blocks, each with
 > a free-text activity, an optional tag and a completion checkbox, keeps an

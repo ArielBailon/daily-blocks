@@ -2,7 +2,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { parseDateKey, toDateKey } from "@/lib/date";
 import { prisma } from "@/lib/prisma";
 import type { z } from "zod";
-import type { sessionUpdateInput } from "@/lib/validation/fitness";
+import type { checklistItemInput, sessionUpdateInput } from "@/lib/validation/fitness";
 import { loadStepFor, restSecFor, sessionParamsFromExercise, sessionParamsFromRoutine } from "./params";
 import type { RestError, RestPlan, RestState, RestTimerDto } from "./rest-timer";
 import { getFitnessSettings } from "./settings";
@@ -17,7 +17,7 @@ import type { MuscleKey, MuscleMap } from "./seed-data";
 import { addDays, localDateKey } from "./week";
 import { WALK_SELECT, walkColumns, walkOf, type Walk } from "./walk";
 import { acceptClientTime } from "./client-time";
-import { checkedIndices, checklistFor, idsAt } from "./gym-checklist";
+import { checkedIndices, checklistFor, idsAt, type ChecklistItem } from "./gym-checklist";
 
 const EXTRA_EXERCISE_TARGET = "3 series · RIR 1–2";
 const EXTRA_EXERCISE_SETS = 3;
@@ -362,6 +362,73 @@ export async function loadActiveSessionDto(): Promise<SessionDto | null> {
     include: sessionInclude,
   });
   return row ? toDto(row) : null;
+}
+
+// Gym checklist of one session (47b): the items of its session type, each with
+// whether it is checked. Ids stored for items no longer in the lists are left out.
+export type ChecklistDto = {
+  sessionId: number;
+  routineDayKey: string | null;
+  entrada: (ChecklistItem & { checked: boolean })[];
+  salida: (ChecklistItem & { checked: boolean })[];
+};
+
+const checklistSelect = {
+  id: true,
+  status: true,
+  entryChecked: true,
+  exitChecked: true,
+  routineDay: { select: { key: true } },
+} satisfies Prisma.WorkoutSessionSelect;
+
+type ChecklistRow = Prisma.WorkoutSessionGetPayload<{ select: typeof checklistSelect }>;
+
+function toChecklistDto(row: ChecklistRow): ChecklistDto {
+  const key = row.routineDay?.key ?? null;
+  const { entrada, salida } = checklistFor(key);
+  const mark = (items: ChecklistItem[], ids: string[]) =>
+    items.map((item) => ({ ...item, checked: ids.includes(item.id) }));
+  return {
+    sessionId: row.id,
+    routineDayKey: key,
+    entrada: mark(entrada, row.entryChecked),
+    salida: mark(salida, row.exitChecked),
+  };
+}
+
+export async function loadChecklist(id: number): Promise<ChecklistDto | null> {
+  const row = await prisma.workoutSession.findUnique({ where: { id }, select: checklistSelect });
+  return row ? toChecklistDto(row) : null;
+}
+
+export type ChecklistResult =
+  | { ok: true; checklist: ChecklistDto }
+  | { ok: false; reason: "not-found" | "closed" | "invalid" };
+
+// Marks or unmarks one item of an in-progress session. The row lock keeps two
+// quick taps from overwriting each other; repeating a request changes nothing.
+export async function setChecklistItem(
+  id: number,
+  input: z.infer<typeof checklistItemInput>
+): Promise<ChecklistResult> {
+  return prisma.$transaction(async (tx): Promise<ChecklistResult> => {
+    await lockSession(tx, id);
+    const row = await tx.workoutSession.findUnique({ where: { id }, select: checklistSelect });
+    if (!row) return { ok: false, reason: "not-found" };
+    if (row.status !== "IN_PROGRESS") return { ok: false, reason: "closed" };
+    const items = checklistFor(row.routineDay?.key ?? null)[input.list];
+    if (!items.some((item) => item.id === input.itemId)) return { ok: false, reason: "invalid" };
+
+    const entrada = input.list === "entrada";
+    const stored = entrada ? row.entryChecked : row.exitChecked;
+    // List order; ids no longer in the list are dropped.
+    const ids = items
+      .filter((item) => (item.id === input.itemId ? input.checked : stored.includes(item.id)))
+      .map((item) => item.id);
+    const data = entrada ? { entryChecked: ids } : { exitChecked: ids };
+    await tx.workoutSession.update({ where: { id }, data });
+    return { ok: true, checklist: toChecklistDto({ ...row, ...data }) };
+  }, TX_OPTIONS);
 }
 
 export type CreateResult =

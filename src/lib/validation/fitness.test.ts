@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { finishSessionInput, fitnessSettingsInput, restTimerInput, sessionUpdateInput } from "./fitness";
+import {
+  checklistItemInput,
+  finishSessionInput,
+  fitnessSettingsInput,
+  restTimerInput,
+  sessionUpdateInput,
+} from "./fitness";
 
 const notes = (value: unknown) =>
   sessionUpdateInput.safeParse({ exerciseNotes: [{ exerciseId: 3, notes: value }] });
@@ -248,5 +254,24 @@ describe("client times (43)", () => {
       expect(restTimerInput.safeParse({ ...op, notify: false }).success).toBe(true);
     }
     expect(restTimerInput.safeParse({ op: "skip", notify: "no" }).success).toBe(false);
+  });
+});
+
+describe("checklistItemInput (47b)", () => {
+  const item = { list: "entrada", itemId: "tijeras-brazos", checked: true };
+  const error = (body: unknown) => checklistItemInput.safeParse(body).error?.issues[0].message;
+
+  it("accepts one item of Entrada or Salida", () => {
+    expect(checklistItemInput.safeParse(item).success).toBe(true);
+    expect(checklistItemInput.safeParse({ ...item, list: "salida", checked: false }).success).toBe(true);
+  });
+
+  it("rejects a bad list, item, mark or an extra field", () => {
+    expect(error({ ...item, list: "otra" })).toBe("La lista debe ser entrada o salida");
+    expect(error({ ...item, itemId: "" })).toBe("El ítem debe ser un texto");
+    expect(error({ ...item, itemId: 3 })).toBe("El ítem debe ser un texto");
+    expect(error({ ...item, itemId: "a".repeat(101) })).toBe("El ítem debe ser un texto");
+    expect(error({ ...item, checked: "sí" })).toBe("Marcado debe ser verdadero o falso");
+    expect(error({ ...item, extra: 1 })).toBe("Campo desconocido");
   });
 });
