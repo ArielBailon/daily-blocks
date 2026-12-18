@@ -7,6 +7,7 @@ import { adherence, weeklyPace } from "./pace";
 import { loadStepFor, restSecFor } from "./params";
 import { loadExerciseProgress, loadWeekVolume } from "./progress";
 import { e1rm } from "./records";
+import { checklistFor } from "./gym-checklist";
 import { loadRoutineStatus } from "./routine-status";
 import { MUSCLE_GROUPS, type MuscleMap } from "./seed-data";
 import { getFitnessSettings } from "./settings";
@@ -265,7 +266,6 @@ export async function loadRoutine() {
         orderBy: { order: "asc" },
         include: { exercise: true },
       },
-      mobility: { orderBy: [{ type: "asc" }, { order: "asc" }] },
     },
   });
 
@@ -300,8 +300,9 @@ export async function loadRoutine() {
           .map((id) => slugById.get(id))
           .filter((slug): slug is string => slug !== undefined),
       })),
-      warmup: d.mobility.filter((m) => m.type === "WARMUP").map((m) => m.text),
-      cooldown: d.mobility.filter((m) => m.type === "COOLDOWN").map((m) => m.text),
+      // Gym checklist titles (47).
+      warmup: checklistFor(d.key).entrada.map((item) => item.title),
+      cooldown: checklistFor(d.key).salida.map((item) => item.title),
     })),
     restDays: [1, 2, 3, 4, 5, 6, 7].filter(
       (n) => !days.some((d) => d.dayOfWeek === n)

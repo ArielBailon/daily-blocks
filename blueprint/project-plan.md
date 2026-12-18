@@ -64,6 +64,18 @@ dos apps lo usen. El proyecto será open source, con una instancia por usuario.
 - La app Android se planifica y construye en su propio repo; este repo solo
   aporta el backend.
 
+### Checklist de entrada y salida (feature 47)
+- Orden de cada sesión de gym: calentamiento de entrada, series de
+  aproximación (en el logger), fuerza, caminata inclinada de 20 min y
+  estiramiento de salida.
+- Por tipo de sesión (Push, Pull, Legs A, Upper, Legs B), una lista "Entrada"
+  y otra "Salida"; cada ítem tiene id estable, título y descripción. El
+  contenido vive en un archivo del repo y se cambia sin migrar.
+- Las marcas se guardan por sesión (fecha y tipo de sesión) y se consultan y
+  marcan por API para la app móvil.
+- El historial muestra si entrada y salida se completaron y un indicador
+  semanal de cumplimiento. Es una prueba de 1 semana.
+
 ### Fuera de alcance
 iOS, series de aproximación automáticas, SDK o cuenta de Firebase, multi-tenancy,
 versión local-first con Capacitor y, por ahora, un editor de rutina en la app

@@ -254,12 +254,7 @@ export type RoutineDaySeed = {
   // 1 = Monday ... 7 = Sunday
   dayOfWeek: number;
   exercises: RoutineExerciseSeed[];
-  warmup: string[];
-  cooldown: string[];
 };
-
-export const DRILL_9090 =
-  "90/90 supino con pies en banco · 3–5 min de respiración diafragmática (inhala 4 s, exhala 6 s, lumbar apoyada)";
 
 export const ROUTINE: RoutineDaySeed[] = [
   {
@@ -284,19 +279,6 @@ export const ROUTINE: RoutineDaySeed[] = [
       { slug: "encogimientos-barra", sets: 3, reps: "10", rir: 1, note: "Pausa de 1 s arriba" },
       { slug: "elevaciones-piernas-l", sets: 3, reps: "8–12", rir: 1 },
     ],
-    warmup: [
-      "5 min bici o elíptica suave",
-      "Rotación externa con banda 2×12",
-      "Band pull-aparts 2×15",
-      "Flexiones escapulares 1×10",
-      "Aproximación press inclinado 50 % × 8 y 70 % × 4",
-    ],
-    cooldown: [
-      "Pectoral en marco de puerta 2×30 s/lado",
-      "Deltoide anterior en pared 30 s/lado",
-      "Tríceps suave tras nuca 30 s, sin dolor en el codo",
-      DRILL_9090,
-    ],
   },
   {
     key: "pull",
@@ -313,20 +295,6 @@ export const ROUTINE: RoutineDaySeed[] = [
       { slug: "curl-martillo-mancuernas", sets: 3, reps: "10", rir: 1, note: "También trabaja antebrazo" },
       { slug: "antebrazo-polea-alta-neutro", sets: 3, reps: "12–15", rir: 2, note: "Excéntrica de 2–3 s; carga ligera" },
       { slug: "curl-inverso-extension-muneca", sets: 3, reps: "12–15", rir: 2, note: "Excéntrica de 2–3 s; carga ligera" },
-    ],
-    warmup: [
-      "5 min remo ergómetro o elíptica",
-      "Colgado pasivo 2×20 s",
-      "Dislocaciones con banda 1×10",
-      "Gato-camello 1×8",
-      "Face pull ligero 1×15",
-      "Aproximación dominadas 1×3 asistidas",
-    ],
-    cooldown: [
-      "Dorsal colgado o en rack 2×30 s",
-      "Bíceps en pared 30 s/lado",
-      "Trapecio superior 30 s/lado",
-      DRILL_9090,
     ],
   },
   {
@@ -345,21 +313,6 @@ export const ROUTINE: RoutineDaySeed[] = [
       { slug: "elevaciones-piernas-l", sets: 3, reps: "8–12", rir: 1 },
       { slug: "plancha", sets: 3, reps: "30–45", rir: 2, note: "Por tiempo: anota los segundos en el campo de reps, con peso 0" },
     ],
-    warmup: [
-      "5 min bici estática",
-      "Balanceo de pierna frontal y lateral 10/lado",
-      "Movilidad 90/90 dinámica 6/lado",
-      "Rodilla a la pared 10/lado",
-      "Sentadilla goblet ligera 1×10",
-      "Aproximación prensa 50 % × 10 y 70 % × 5",
-    ],
-    cooldown: [
-      "Cuádriceps de pie 30 s/lado",
-      "Flexor de cadera semiarrodillado 30 s/lado",
-      "Aductores en mariposa 45 s",
-      "Gemelo en pared 30 s/lado",
-      DRILL_9090,
-    ],
   },
   {
     key: "upper",
@@ -377,19 +330,6 @@ export const ROUTINE: RoutineDaySeed[] = [
       { slug: "curl-bayesiano-polea", sets: 3, reps: "10", rir: 1, note: "Superserie A1 con el tríceps", superset: "A" },
       { slug: "jalon-triceps-unilateral-polea", sets: 3, reps: "10", rir: 2, note: "Superserie A2 · + isométrico de 30 s", superset: "A" },
     ],
-    warmup: [
-      "5 min elíptica",
-      "Rotación externa con banda 2×12",
-      "Band pull-aparts 2×15",
-      "Colgado pasivo 1×20 s",
-      "Aproximación press inclinado 50 % × 8 y 70 % × 4",
-    ],
-    cooldown: [
-      "Pectoral en marco de puerta 30 s/lado",
-      "Dorsal en rack 30 s/lado",
-      "Deltoide posterior cruzado 30 s/lado",
-      DRILL_9090,
-    ],
   },
   {
     key: "legsB",
@@ -405,21 +345,6 @@ export const ROUTINE: RoutineDaySeed[] = [
       { slug: "elevacion-talones-de-pie", sets: 6, reps: "12–15", rir: 1, note: "Pausa de 1 s abajo, en estiramiento" },
       { slug: "elevaciones-laterales-maquina", sets: 4, reps: "12", rir: 1 },
       { slug: "elevaciones-piernas-l", sets: 3, reps: "8–12", rir: 1 },
-    ],
-    warmup: [
-      "5 min caminadora inclinada",
-      "Bisagra de cadera con palo 1×10",
-      "Puente de glúteo 1×15",
-      "Inchworm 1×5",
-      "Balanceo de pierna 10/lado",
-      "Aproximación peso muerto rumano ligero 1×10",
-    ],
-    cooldown: [
-      "Isquios supino con banda 45 s/lado",
-      "Glúteo en figura 4 45 s/lado",
-      "Flexor de cadera semiarrodillado 30 s/lado",
-      "Sóleo en pared, rodilla flexionada, 30 s/lado",
-      DRILL_9090,
     ],
   },
 ];

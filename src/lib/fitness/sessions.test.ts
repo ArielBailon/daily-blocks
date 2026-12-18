@@ -8,6 +8,8 @@ const db = vi.hoisted(() => ({
   failOn: null as string | null,
   calls: [] as string[],
   outcome: null as "committed" | "rolled back" | null,
+  // The data of the last workoutSession.update.
+  updated: null as unknown,
 }));
 
 vi.mock("@/lib/prisma", () => {
@@ -22,6 +24,7 @@ vi.mock("@/lib/prisma", () => {
       startedAt: new Date(0),
       restTimerStartedAt: null,
       restTimerEndsAt: null,
+      routineDay: { key: "push" },
       exercises: [],
     };
   type ById = { where: { id: number } };
@@ -29,7 +32,10 @@ vi.mock("@/lib/prisma", () => {
     $executeRaw: async (sql: TemplateStringsArray) => call(sql.join("?"), 1),
     workoutSession: {
       findUnique: async () => call("session.read", session()),
-      update: async () => call("session.update", {}),
+      update: async ({ data }: { data: unknown }) => {
+        db.updated = data;
+        return call("session.update", {});
+      },
     },
     exercise: {
       findFirst: async ({ where }: ById) =>
@@ -75,7 +81,14 @@ const sets = [{ weightKg: 50, reps: 10, completed: true, rir: null }];
 const note = { exerciseNotes: [{ exerciseId: 100, notes: "Asiento 4" }] };
 
 beforeEach(() => {
-  Object.assign(db, { status: "IN_PROGRESS", slotCompleted: false, failOn: null, calls: [], outcome: null });
+  Object.assign(db, {
+    status: "IN_PROGRESS",
+    slotCompleted: false,
+    failOn: null,
+    calls: [],
+    outcome: null,
+    updated: null,
+  });
 });
 
 describe("updateDraft", () => {
@@ -105,6 +118,14 @@ describe("updateDraft", () => {
     db.status = "COMPLETED";
     expect(await updateDraft(1, note)).toEqual({ ok: false, reason: "closed" });
     expect(db.calls).not.toContain("exercise.update");
+  });
+
+  it("saves the Entrada and Salida checks as ids of the session type (47)", async () => {
+    expect(await updateDraft(1, { warmupChecked: [1], cooldownChecked: [0, 2, 9] })).toEqual({ ok: true });
+    expect(db.updated).toMatchObject({
+      entryChecked: ["hombro"],
+      exitChecked: ["pectoral", "triceps-antebrazos"],
+    });
   });
 
   it("keeps a valid update", async () => {

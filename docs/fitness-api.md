@@ -336,8 +336,8 @@ curl https://<tu-dominio>/api/v1/fitness/routine
           "substitutes": []
         }
       ],
-      "warmup": ["5 min bici o elíptica suave"],
-      "cooldown": ["Pectoral en marco de puerta 2×30 s/lado"]
+      "warmup": ["Muñecas + codos + antebrazos"],
+      "cooldown": ["Pectoral"]
     }
   ],
   "restDays": [4, 7],

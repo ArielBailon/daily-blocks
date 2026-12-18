@@ -17,6 +17,7 @@ import type { MuscleKey, MuscleMap } from "./seed-data";
 import { addDays, localDateKey } from "./week";
 import { WALK_SELECT, walkColumns, walkOf, type Walk } from "./walk";
 import { acceptClientTime } from "./client-time";
+import { checkedIndices, checklistFor, idsAt } from "./gym-checklist";
 
 const EXTRA_EXERCISE_TARGET = "3 series · RIR 1–2";
 const EXTRA_EXERCISE_SETS = 3;
@@ -35,11 +36,7 @@ const lockSession = (tx: Prisma.TransactionClient, id: number) =>
   tx.$executeRaw`SELECT 1 FROM "WorkoutSession" WHERE id = ${id} FOR UPDATE`;
 
 const sessionInclude = {
-  routineDay: {
-    include: {
-      mobility: { orderBy: [{ type: "asc" }, { order: "asc" }] },
-    },
-  },
+  routineDay: { select: { key: true } },
   exercises: {
     orderBy: { order: "asc" },
     include: {
@@ -272,7 +269,7 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
   const deload = inDeloadWeek(toDateKey(row.date), deloadWeeks);
   const context = { deload, returnSession, readiness, elbowPain };
   const now = new Date();
-  const mobility = row.routineDay?.mobility ?? [];
+  const checklist = checklistFor(row.routineDay?.key ?? null);
   return {
     id: row.id,
     name: row.name,
@@ -282,10 +279,11 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
     finishedAt: row.finishedAt?.toISOString() ?? null,
     durationMin: row.durationMin,
     routineDayKey: row.routineDay?.key ?? null,
-    warmup: mobility.filter((m) => m.type === "WARMUP").map((m) => m.text),
-    cooldown: mobility.filter((m) => m.type === "COOLDOWN").map((m) => m.text),
-    warmupChecked: row.warmupChecked,
-    cooldownChecked: row.cooldownChecked,
+    // Gym checklist (47): titles and positions, computed from the stored ids.
+    warmup: checklist.entrada.map((item) => item.title),
+    cooldown: checklist.salida.map((item) => item.title),
+    warmupChecked: checkedIndices(checklist.entrada, row.entryChecked),
+    cooldownChecked: checkedIndices(checklist.salida, row.exitChecked),
     cardioDone: row.cardioDone,
     walk: walkOf(row),
     restTimer:
@@ -469,11 +467,12 @@ export async function updateDraft(
     await lockSession(tx, id);
     const session = await tx.workoutSession.findUnique({
       where: { id },
-      select: { status: true, startedAt: true },
+      select: { status: true, startedAt: true, routineDay: { select: { key: true } } },
     });
     if (!session) throw new UpdateRejected("not-found");
     if (session.status !== "IN_PROGRESS") throw new UpdateRejected("closed");
     const now = new Date();
+    const checklist = checklistFor(session.routineDay?.key ?? null);
 
     // Fixed notes belong to the Exercise, so only exercises of this session may
     // be edited.
@@ -513,9 +512,12 @@ export async function updateDraft(
           ...(input.returnSession !== undefined && {
             returnSession: input.returnSession,
           }),
-          ...(input.warmupChecked && { warmupChecked: input.warmupChecked }),
+          // Positions of the current lists, stored as ids (47).
+          ...(input.warmupChecked && {
+            entryChecked: idsAt(checklist.entrada, input.warmupChecked),
+          }),
           ...(input.cooldownChecked && {
-            cooldownChecked: input.cooldownChecked,
+            exitChecked: idsAt(checklist.salida, input.cooldownChecked),
           }),
           ...(input.cardioDone !== undefined && {
             cardioDone: input.cardioDone,

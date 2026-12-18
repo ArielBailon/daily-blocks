@@ -86,11 +86,6 @@ enum SessionStatus {
   DISCARDED
 }
 
-enum MobilityType {
-  WARMUP
-  COOLDOWN
-}
-
 enum GoalPhase {
   CUT
   BULK
@@ -166,7 +161,6 @@ model RoutineDay {
   order     Int
 
   exercises RoutineExercise[]
-  mobility  RoutineDayMobility[]
   sessions  WorkoutSession[]
 }
 
@@ -192,17 +186,6 @@ model RoutineExercise {
   @@unique([routineDayId, order])
 }
 
-model RoutineDayMobility {
-  id           Int          @id @default(autoincrement())
-  routineDayId Int
-  routineDay   RoutineDay   @relation(fields: [routineDayId], references: [id], onDelete: Cascade)
-  type         MobilityType
-  order        Int
-  text         String
-
-  @@unique([routineDayId, type, order])
-}
-
 model WorkoutSession {
   id                 Int           @id @default(autoincrement())
   routineDayId       Int?
@@ -213,8 +196,10 @@ model WorkoutSession {
   startedAt          DateTime      @default(now())
   finishedAt         DateTime?
   durationMin        Int?
-  warmupChecked      Int[]         @default([])
-  cooldownChecked    Int[]         @default([])
+  // Gym checklist (47): ids of the checked Entrada / Salida items of
+  // src/lib/fitness/gym-checklist.ts for this session's routine day.
+  entryChecked       String[]      @default([])
+  exitChecked        String[]      @default([])
   cardioDone         Boolean       @default(false)
   // Post-session walk (37), all optional and independent of cardioDone. A new
   // session copies them from the newest COMPLETED session with cardioDone.

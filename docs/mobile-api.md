@@ -214,8 +214,8 @@ Lo devuelven `POST /sessions`, `GET`/`PATCH /sessions/[id]` (según el caso),
   "finishedAt": null,
   "durationMin": null,
   "routineDayKey": "push",
-  "warmup": ["5 min bici o elíptica suave", "Rotación externa con banda 2×12"],
-  "cooldown": ["Estiramiento de pecho 2×30 s"],
+  "warmup": ["Muñecas + codos + antebrazos", "Hombro: tijeras + rotación interna + rotación externa a 90°"],
+  "cooldown": ["Pectoral", "Hombro posterior", "Tríceps y antebrazos"],
   "warmupChecked": [0],
   "cooldownChecked": [],
   "cardioDone": false,
@@ -269,7 +269,8 @@ Lo devuelven `POST /sessions`, `GET`/`PATCH /sessions/[id]` (según el caso),
 |---|---|
 | `status` | `IN_PROGRESS`, `COMPLETED` o `DISCARDED` |
 | `routineDayKey` | `null` si el día de rutina se borró |
-| `warmupChecked` / `cooldownChecked` | índices marcados de `warmup` / `cooldown` |
+| `warmup` / `cooldown` | títulos de la checklist de entrada y de salida del tipo de sesión (47); `[]` en una sesión sin día de rutina |
+| `warmupChecked` / `cooldownChecked` | posiciones marcadas de `warmup` / `cooldown`, ascendentes. El servidor guarda ids estables de cada ítem y calcula las posiciones con la lista actual. Los endpoints con ids, títulos y descripciones llegan en 47b |
 | `walk` | caminata post-sesión; cada campo `null` si falta |
 | `restTimer` | descanso activo o `null` |
 | `returnSession` | 1–3 en modo retorno, si no `null` |
@@ -312,7 +313,7 @@ es obligatorio. Solo para sesiones `IN_PROGRESS`.
 | Campo | Tipo | Notas |
 |---|---|---|
 | `exercises` | `[{ id, sets: [Set] }]` | Hasta 40. **Reemplaza todas las series** del slot `id`; 1–30 series. `setNumber` es la posición + 1 |
-| `warmupChecked` / `cooldownChecked` | `int[]` | Índices 0–50, hasta 50 |
+| `warmupChecked` / `cooldownChecked` | `int[]` | Índices 0–50, hasta 50. Reemplaza la lista entera; las posiciones fuera de la lista actual se ignoran |
 | `cardioDone` | boolean | |
 | `walk` | `{ inclinePct?, speedKmh?, distanceKm?, durationMin? }` | `null` borra un campo. Rangos abajo |
 | `exerciseNotes` | `[{ exerciseId, notes }]` | Notas fijas del ejercicio (no de la sesión); máx. 500 caracteres; `""` o `null` borran |

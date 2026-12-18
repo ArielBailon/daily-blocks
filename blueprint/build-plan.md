@@ -369,3 +369,20 @@
           ActivityWatch sin títulos y sube hoy y ayer, y las reglas, solo si
           cambiaron; tarea de Windows cada 3 min sin ventana; documentado en
           `docs/activitywatch.md`.
+- [ ] 47. Checklist de entrada y salida en el gym - por tipo de sesión, una
+      lista "Entrada" y otra "Salida" con ítems de id estable, título y
+      descripción, editables sin migrar; se marcan en Workout y el historial
+      muestra el cumplimiento. Prueba de 1 semana.
+    - [x] 47a. Contenido y guardado - definición en un archivo de
+          configuración (5 tipos de sesión con el contenido de la prueba);
+          las marcas pasan de índices a ids (migración); sale
+          `RoutineDayMobility`; `SessionDto` y `PATCH` siguen aceptando los
+          campos actuales para no romper Android.
+    - [ ] 47b. API de la checklist - `GET` y `PUT
+          /api/fitness/sessions/[id]/checklist` (definición + marcado, marcar
+          o desmarcar un ítem); contrato en `docs/mobile-api.md`.
+    - [ ] 47c. Bloques en Workout - "Entrada" al inicio y "Salida" después
+          de la caminata; checkbox con título y descripción secundaria,
+          contador 2/2 y 3/3, móvil y paleta de la app.
+    - [ ] 47d. Historial - el detalle de una sesión muestra si entrada y
+          salida se completaron; indicador semanal "X/Y checks esta semana".

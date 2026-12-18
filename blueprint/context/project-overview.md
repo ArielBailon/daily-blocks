@@ -1,6 +1,6 @@
 # daily-blocks - Project Overview
 
-<!-- blueprint:source-hash e087d1eeb804eaf6837713d9871a11a35937102f92ee2777a67693be298e560b -->
+<!-- blueprint:source-hash 96dd3279ff6f045310af0b2c0e95cf1e0ef8864a460016883b5393ca4c6b78d7 -->
 
 > A personal day planner that splits the day into 30-minute blocks, each with
 > a free-text activity, an optional tag and a completion checkbox, keeps an
@@ -45,8 +45,8 @@ view and the gym.
 
 ## Features
 
-Features 1-45 are built (no 39); 46 (phone and PC usage time on the
-server) is planned. 30-35 are the Workout Engine master
+Features 1-46 are built (no 36 or 39); 47 (gym warm-up and cool-down
+checklist, 47a-47d) is planned. 30-35 are the Workout Engine master
 plan. 1-10 were the original template-based checklist;
 11-16 moved the app to the block planner and retired the template model. The
 headline is **"Hoy" as block planning (13)**. 17 made the app installable.
@@ -116,12 +116,10 @@ removed the Ahora half of 29.
 26. **Metricas de foco** - Historial shows per day real focus minutes,
     completed/abandoned sessions and skipped breaks; `/winter-arc` shows focus
     minutes per day and the week total; `GET /api/days` includes sessions.
-27. **Cliente de ActivityWatch y estado de conexion** - client-side only: the
-    browser on the PC calls ActivityWatch (`aw-server` at
-    `http://localhost:5600`); nothing is persisted. Config in
+27. **Cliente de ActivityWatch y estado de conexion** - the PC browser calls
+    `aw-server` (`http://localhost:5600`); config in
     `src/lib/activitywatch/config.ts` (`NEXT_PUBLIC_AW_URL`, distraction
-    categories by full path, 5-minute alert); `fetch` client with ~2 s
-    timeout and a NavBar status. Desktop only.
+    categories, 5-minute alert); ~2 s timeout, NavBar status. Desktop only.
 28. **Plan vs. realidad** - *replaced 2026-11-25:* instead of per-block bars,
     Hoy and Historial show an "Actividad en la PC" panel for the whole day
     (total active time, bar by category, top apps with per-app detail), desktop
@@ -130,12 +128,10 @@ removed the Ahora half of 29.
     focus session or the current DEEP block passes the distraction threshold.
     The `/ahora` live view of the original item is *retired.*
 30. **Base técnica** - 30a single-user auth (`APP_PASSWORD_HASH`, `/login`,
-    cookie signed with `SESSION_SECRET`, `proxy.ts` guarding all but login,
-    push delivery and PWA assets; constant-time compare; lockout after 5
-    failures in the DB; Bearer `API_READ_TOKEN` on the read API). 30b Web
-    Push with VAPID (`PushSubscription`, `/ajustes` opt-in, 404/410
-    endpoints dropped). 30c deferred pushes: `PushScheduler` (QStash and
-    local dev), versioned `ScheduledPush`, signed idempotent
+    cookie signed with `SESSION_SECRET`, `proxy.ts`, lockout after 5
+    failures, Bearer `API_READ_TOKEN` on the read API). 30b Web Push with
+    VAPID (`PushSubscription`). 30c deferred pushes: `PushScheduler`
+    (QStash), versioned `ScheduledPush`, signed idempotent
     `/api/push/deliver`.
 31. **Eficiencia en el gym** - 31a exercise/routine parameters and
     `FitnessSettings` with reseeded catalog; 31b timestamp-based rest timer
@@ -166,36 +162,38 @@ removed the Ahora half of 29.
     tab changes, sheets and fixed bars; CSS and `<ViewTransition>` only,
     `transform`/`opacity`, none under reduced motion; never delays a tap.
 41. **Token de sesión para clientes nativos** - `POST /api/auth/login` with
-    `{ password, client: "native" }` returns `{ token, expiresAt }` instead
-    of the cookie (same `SESSION_SECRET` signed format, same 5-failure
-    lockout, same ~30-day life). `proxy.ts` accepts `Authorization: Bearer
-    <session token>` on every protected route besides the cookie;
-    `API_READ_TOKEN` unchanged (read-only). A `SESSION_VERSION` in the payload
-    revokes lost tokens; no sessions table.
-42. **Endpoints de lectura para el móvil** - `GET /api/days/[date]`,
-    `/api/presets`, `/api/fitness/workout`, `/api/fitness/dashboard`,
-    `/api/fitness/sessions/[id]/summary`, `/api/fitness/progress?semana=` on
-    the existing loaders, no new logic; web pages call the same functions.
-43. **Soporte para el entreno offline** - optional per-set `completedAt` and
-    `finishedAt` on `…/finish`, accepted only between session start and now
-    (+ small margin); idempotent `…/finish` (summary instead of 409);
-    `POST …/rest-timer` with `notify: false` records rest without Web Push.
+    `{ password, client: "native" }` returns `{ token, expiresAt }` (same
+    signed format, lockout and ~30-day life as the cookie); `proxy.ts` also
+    accepts `Authorization: Bearer <session token>`; `SESSION_VERSION`
+    revokes lost tokens, no sessions table.
+42. **Endpoints de lectura para el móvil** - day, presets, workout,
+    dashboard, session summary and weekly progress on the existing loaders;
+    web pages call the same functions.
+43. **Soporte para el entreno offline** - client `completedAt`/`finishedAt`
+    bounded to session start..now, idempotent `…/finish`, rest timer with
+    `notify: false`.
 44. **Contrato `docs/mobile-api.md`** - every mobile endpoint with request,
-    response, errors and examples (style of `docs/fitness-api.md`);
-    `X-Client: android/<versionCode>` header and 426 for too-old versions.
-    Source of the Android repo's types.
+    response, errors and examples; `X-Client: android/<versionCode>` and 426
+    for too-old versions. Source of the Android repo's types.
 45. **Kairos en la web** - "Kairos" in `manifest.ts`, `layout.tsx` and the
     default `sw.js` title; PWA icons from `docs/brand/`; "Kairos" palette
     preset (`#0A0A0C` / `#F8FAFC` / `#38BDF8`). Independent of 41-44.
-46. **Tiempo de uso celular + PC** - the server stores and serves daily
-    totals per device, app and category (today and the 7 previous days), no
-    titles or URLs. 46a usage API: `UsageDay`, `UsageRules`,
-    `PUT /api/usage/days/[date]/[device]`, `GET /api/usage/days/[date]`,
-    `PUT`/`GET /api/usage/rules`, upload-only `USAGE_PC_TOKEN`, "Tiempo de
-    uso" in `docs/mobile-api.md`. 46b `scripts/usage-upload.ts` reads
-    ActivityWatch without titles and uploads today, yesterday and the rules
-    only when changed; Windows task every 3 min with no window, documented in
-    `docs/activitywatch.md`.
+46. **Tiempo de uso celular + PC** - daily totals per device, app and
+    category (today and the 7 previous days), no titles or URLs. 46a
+    `UsageDay`, `UsageRules`, `PUT /api/usage/days/[date]/[device]`,
+    `GET /api/usage/days/[date]`, `PUT`/`GET /api/usage/rules`, upload-only
+    `USAGE_PC_TOKEN`. 46b `scripts/usage-upload.ts` uploads from
+    ActivityWatch every 3 min (`docs/activitywatch.md`).
+47. **Checklist de entrada y salida en el gym** - per session type, an
+    "Entrada" and a "Salida" list of items with stable id, title and
+    description, kept in a repo file and edited without migrating; a 1-week
+    trial. 47a content file and per-session checks by id (migration; drops
+    `RoutineDayMobility`; `SessionDto`/`PATCH` keep their current fields for
+    Android). 47b `GET`/`PUT /api/fitness/sessions/[id]/checklist`, contract
+    in `docs/mobile-api.md`. 47c Workout blocks: Entrada first, Salida after
+    the walk, title plus secondary description, 2/2 and 3/3 counters. 47d
+    History detail shows whether both were completed, plus a weekly
+    "X/Y checks" indicator.
 
 ## Data model
 
@@ -237,10 +235,12 @@ removed the Ahora half of 29.
   are hidden from "Añadir ejercicio").
 - `RoutineDay` - `key`, `label`, `subtitle`, `dayOfWeek` (1 = Monday), `order`;
   has many `RoutineExercise` (`order`, `sets`, `reps` as text such as
-  `"12–15"`, `rir`, `note?`) and `RoutineDayMobility` (WARMUP/COOLDOWN text).
+  `"12–15"`, `rir`, `note?`). Its `RoutineDayMobility` warm-up/cool-down
+  text is replaced in 47a by the checklist file, keyed by `RoutineDay.key`.
 - `WorkoutSession` - `routineDayId?`, `name`, `date`, `status`
   (`IN_PROGRESS | COMPLETED | DISCARDED`, one IN_PROGRESS at a time),
-  `startedAt`, `finishedAt?`, `durationMin?`, warmup/cooldown checks,
+  `startedAt`, `finishedAt?`, `durationMin?`, checked Entrada and Salida item
+  ids (47a; replace the index-based warmup/cooldown checks),
   `cardioDone`, walk metrics `walkInclinePct?`, `walkSpeedKmh?`,
   `walkDistanceKm?`, `walkDurationMin?` (37); has many `SessionExercise` (`exerciseId`, `order`, `target`
   text snapshot, `note?`, `isPR`, `bestWeight?`, `bestReps?`), each with
@@ -309,7 +309,8 @@ mobile viewport. From 45 the web app is named **Kairos** (icons from
 - `/historial` - pick a past date and see that day read-only, with focus
   metrics and the PC activity panel.
 - `/winter-arc` - "Día X de 90", streaks, current week, 90-day grid, % per rule.
-- `/fitness` - Dashboard, Workout, History, Progress.
+- `/fitness` - Dashboard, Workout, History, Progress; Workout shows Entrada
+  first and Salida after the walk (47c).
 - `/login` (30a) and `/ajustes` (30b: notifications, later fitness and
   block-notification settings).
 - Navigation: fixed bottom bar Hoy · Historial · Winter Arc · Fitness · Más
@@ -349,6 +350,9 @@ mobile viewport. From 45 the web app is named **Kairos** (icons from
 - The code makes the "Kairos" preset the default palette (45), but
   `project-plan.md` §4 still says that without a row the Grafito palette is
   used, and `docs/mobile-plan.md` §9 still leaves it open.
+- The usage model asks for additive migrations, but 47a drops
+  `RoutineDayMobility` and the index-based checks (approved in
+  `decisions.md`).
 - `/plantillas` (routine presets for "Generar día", model `RoutinePreset`)
   exists in the code and the NavBar, but neither plan describes it; feature 19
   still says the default blocks are a code constant and that templates do not

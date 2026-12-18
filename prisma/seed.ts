@@ -77,7 +77,6 @@ async function main() {
 
     // The routine is replaced wholesale so removed entries don't linger.
     await prisma.routineExercise.deleteMany({ where: { routineDayId: day.id } });
-    await prisma.routineDayMobility.deleteMany({ where: { routineDayId: day.id } });
     await prisma.routineExercise.createMany({
       data: d.exercises.map((x, i) => ({
         routineDayId: day.id,
@@ -91,22 +90,6 @@ async function main() {
         note: x.note ?? null,
         supersetGroup: x.superset ?? null,
       })),
-    });
-    await prisma.routineDayMobility.createMany({
-      data: [
-        ...d.warmup.map((text, i) => ({
-          routineDayId: day.id,
-          type: "WARMUP" as const,
-          order: i,
-          text,
-        })),
-        ...d.cooldown.map((text, i) => ({
-          routineDayId: day.id,
-          type: "COOLDOWN" as const,
-          order: i,
-          text,
-        })),
-      ],
     });
   }
 
