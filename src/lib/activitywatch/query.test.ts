@@ -98,9 +98,9 @@ describe("buildQuery", () => {
     expect(statements.join("\n")).not.toContain("//");
   });
 
-  it("returns apps, categories and titles for the web", () => {
+  it("returns apps, categories, titles and each app's categories for the web", () => {
     expect(statements[5]).toBe(
-      'RETURN = {"apps": sort_by_duration(merge_events_by_keys(active, ["app"])), "cats": sort_by_duration(merge_events_by_keys(active, ["$category"])), "titles": sort_by_duration(merge_events_by_keys(active, ["app", "title"]))};'
+      'RETURN = {"apps": sort_by_duration(merge_events_by_keys(active, ["app"])), "cats": sort_by_duration(merge_events_by_keys(active, ["$category"])), "titles": sort_by_duration(merge_events_by_keys(active, ["app", "title"])), "appCats": merge_events_by_keys(active, ["app", "$category"])};'
     );
   });
 });

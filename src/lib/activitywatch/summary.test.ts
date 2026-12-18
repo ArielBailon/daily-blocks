@@ -75,6 +75,33 @@ describe("summarizePeriod", () => {
     ]);
   });
 
+  it("gives each app the top-level category it spent most time in", () => {
+    const appCat = (name: string, path: string[], duration: number) => ({
+      timestamp: "2026-11-24T15:00:00Z",
+      duration,
+      data: { app: name, $category: path },
+    });
+    const summary = summarizePeriod(
+      {
+        cats: [cat(["Media"], 3000)],
+        apps: [app("chrome.exe", 2400), app("Code.exe", 600)],
+        appCats: [
+          appCat("chrome.exe", ["Media", "Video"], 900),
+          appCat("chrome.exe", ["Media", "Social Media"], 600),
+          appCat("chrome.exe", ["Work", "Programming"], 1200),
+          appCat("Code.exe", ["Work", "Programming"], 600),
+          appCat("game.exe", [], 60),
+          { duration: 5, data: { app: "bad.exe", $category: "Work" } },
+        ],
+      },
+      3600
+    );
+    expect(summary.appCategory.get("chrome.exe")).toBe("Media");
+    expect(summary.appCategory.get("Code.exe")).toBe("Work");
+    expect(summary.appCategory.get("game.exe")).toBe("Uncategorized");
+    expect(summary.appCategory.has("bad.exe")).toBe(false);
+  });
+
   it("is all idle for an empty or malformed result", () => {
     for (const result of [{ cats: [], apps: [] }, null, { cats: "x" }]) {
       const summary = summarizePeriod(result, 1800);

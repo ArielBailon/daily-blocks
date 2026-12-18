@@ -17,18 +17,23 @@ export function dayRange(
   return { period: periodOf(startMs, finished ? endMs : nowMs), finished };
 }
 
-// The longest `limit` items, plus the rest summed into one entry.
+// The longest `limit` items, plus the rest summed into one entry that still
+// lists them, longest first.
 export function topWithRest<T extends { seconds: number }>(
   items: T[],
   limit: number
-): { top: T[]; rest: { count: number; seconds: number } | null } {
+): { top: T[]; rest: { count: number; seconds: number; items: T[] } | null } {
   const sorted = [...items].sort((a, b) => b.seconds - a.seconds);
   const others = sorted.slice(limit);
   return {
     top: sorted.slice(0, limit),
     rest:
       others.length > 0
-        ? { count: others.length, seconds: others.reduce((sum, i) => sum + i.seconds, 0) }
+        ? {
+            count: others.length,
+            seconds: others.reduce((sum, i) => sum + i.seconds, 0),
+            items: others,
+          }
         : null,
   };
 }

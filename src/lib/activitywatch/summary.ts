@@ -12,6 +12,8 @@ export type PeriodSummary = {
   apps: AppTime[];
   // What was open in each app (site, project…), longest first.
   appDetails: Map<string, DetailTime[]>;
+  // The top-level category ("Work", "Media"…) each app spent most time in.
+  appCategory: Map<string, string>;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -53,6 +55,29 @@ const readAppTitle = (data: Record<string, unknown>) =>
     ? { app: data.app, title: typeof data.title === "string" ? data.title : "" }
     : null;
 
+const readAppCategory = (data: Record<string, unknown>) => {
+  const path = readCategory(data);
+  return typeof data.app === "string" && path
+    ? { app: data.app, top: path[0] ?? "Uncategorized" }
+    : null;
+};
+
+// An app can span categories (a browser on YouTube and GitHub): it takes the
+// top-level one with the most time.
+function mainCategories(times: { key: { app: string; top: string }; seconds: number }[]) {
+  const perApp = new Map<string, Map<string, number>>();
+  for (const { key, seconds } of times) {
+    const tops = perApp.get(key.app) ?? new Map<string, number>();
+    tops.set(key.top, (tops.get(key.top) ?? 0) + seconds);
+    perApp.set(key.app, tops);
+  }
+  const main = new Map<string, string>();
+  for (const [app, tops] of perApp) {
+    main.set(app, [...tops].sort((a, b) => b[1] - a[1])[0][0]);
+  }
+  return main;
+}
+
 // One query result (`{ apps, cats }`) for a period of `periodSeconds`.
 // ActivityWatch does not clip events to the period, so an active total longer
 // than the period is scaled down. Idle is whatever the period has left (AFK,
@@ -86,6 +111,7 @@ export function summarizePeriod(result: unknown, periodSeconds: number): PeriodS
     appDetails: groupTitles(
       titles.map(({ key, seconds }) => ({ ...key, seconds: seconds * scale }))
     ),
+    appCategory: mainCategories(readDurations(data.appCats, readAppCategory)),
   };
 }
 

@@ -32,7 +32,14 @@ describe("topWithRest", () => {
   it("keeps the longest items and sums the rest", () => {
     const { top, rest } = topWithRest(items, 2);
     expect(top.map((i) => i.name)).toEqual(["b", "c"]);
-    expect(rest).toEqual({ count: 2, seconds: 15 });
+    expect(rest).toEqual({
+      count: 2,
+      seconds: 15,
+      items: [
+        { name: "a", seconds: 10 },
+        { name: "d", seconds: 5 },
+      ],
+    });
   });
 
   it("has no rest when everything fits", () => {

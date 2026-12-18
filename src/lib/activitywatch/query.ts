@@ -67,7 +67,7 @@ const CATS = `"cats": sort_by_duration(merge_events_by_keys(active, ["$category"
 export function buildQuery(buckets: AwBuckets, rules: CategorizeRule[]): string[] {
   return [
     ...activeEvents(buckets, rules),
-    `RETURN = {${APPS}, ${CATS}, "titles": sort_by_duration(merge_events_by_keys(active, ["app", "title"]))};`,
+    `RETURN = {${APPS}, ${CATS}, "titles": sort_by_duration(merge_events_by_keys(active, ["app", "title"])), "appCats": merge_events_by_keys(active, ["app", "$category"])};`,
   ];
 }
 

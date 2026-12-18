@@ -20,6 +20,7 @@ const CATEGORY_BG: Record<string, string> = {
   Comms: "bg-status-yellow",
 };
 const OTHER_BG = "bg-foreground/30";
+const categoryBg = (name: string) => CATEGORY_BG[name] ?? OTHER_BG;
 
 // Finished days can no longer change: query them once per tab.
 const finishedDays = new Map<string, PeriodSummary>();
@@ -114,17 +115,19 @@ const percentOf = (seconds: number, total: number) =>
 
 const TOP_DETAILS = 5;
 
-// One app with its bar; opens to what was open in it (sites in a browser,
-// projects in an editor, …).
+// One app with its category's color and its bar; opens to what was open in it
+// (sites in a browser, projects in an editor, …).
 function AppRow({
   app,
   seconds,
   maxSeconds,
+  category,
   details,
 }: {
   app: string;
   seconds: number;
   maxSeconds: number;
+  category: string;
   details: DetailTime[];
 }) {
   const head = (
@@ -139,7 +142,13 @@ function AppRow({
               ▸
             </span>
           )}
+          <span
+            aria-hidden
+            title={category}
+            className={`h-2 w-2 shrink-0 rounded-full ${categoryBg(category)}`}
+          />
           <span className="truncate">{app}</span>
+          <span className="sr-only">({category})</span>
         </span>
         <span className="shrink-0 tabular-nums text-muted-foreground">
           {formatDuration(seconds)}
@@ -217,10 +226,20 @@ export function PcTimePanel({ dateKey }: { dateKey: string }) {
 
   const categories = byTopCategory(summary.categories).map((c) => ({
     ...c,
-    bg: CATEGORY_BG[c.name] ?? OTHER_BG,
+    bg: categoryBg(c.name),
   }));
   const { top: apps, rest } = topWithRest(summary.apps, TOP_APPS);
   const maxApp = apps[0]?.seconds ?? 0;
+  const appRow = (app: { app: string; seconds: number }) => (
+    <AppRow
+      key={app.app}
+      app={app.app}
+      seconds={app.seconds}
+      maxSeconds={maxApp}
+      category={summary.appCategory.get(app.app) ?? "Uncategorized"}
+      details={summary.appDetails.get(app.app) ?? []}
+    />
+  );
 
   return (
     <Card>
@@ -256,22 +275,23 @@ export function PcTimePanel({ dateKey }: { dateKey: string }) {
         <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Top apps
         </h3>
-        <ul className="flex flex-col gap-2.5">
-          {apps.map((app) => (
-            <AppRow
-              key={app.app}
-              app={app.app}
-              seconds={app.seconds}
-              maxSeconds={maxApp}
-              details={summary.appDetails.get(app.app) ?? []}
-            />
-          ))}
-        </ul>
+        <ul className="flex flex-col gap-2.5">{apps.map(appRow)}</ul>
         {rest && (
-          <p className="flex justify-between gap-3 text-sm text-muted-foreground">
-            <span>Otras ({rest.count})</span>
-            <span className="tabular-nums">{formatDuration(rest.seconds)}</span>
-          </p>
+          <details className="group/rest">
+            <summary className="flex cursor-pointer list-none justify-between gap-3 rounded-sm text-sm text-muted-foreground [&::-webkit-details-marker]:hidden">
+              <span className="flex items-center gap-1.5">
+                <span
+                  aria-hidden
+                  className="text-xs transition-transform group-open/rest:rotate-90"
+                >
+                  ▸
+                </span>
+                Otras ({rest.count})
+              </span>
+              <span className="tabular-nums">{formatDuration(rest.seconds)}</span>
+            </summary>
+            <ul className="mt-2.5 flex flex-col gap-2.5">{rest.items.map(appRow)}</ul>
+          </details>
         )}
       </div>
     </Card>
