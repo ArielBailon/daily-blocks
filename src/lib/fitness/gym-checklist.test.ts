@@ -5,12 +5,13 @@ import { checkedIndices, checklistFor, GYM_CHECKLIST, idsAt } from "./gym-checkl
 const titles = (key: string, list: "entrada" | "salida") =>
   checklistFor(key)[list].map((item) => item.title);
 
+const doses = (key: string, list: "entrada" | "salida") =>
+  checklistFor(key)[list].map((item) => [item.title, item.description]);
+
 describe("GYM_CHECKLIST", () => {
-  it("has 2 Entrada and 3 Salida items for each session type", () => {
+  it("covers every session type and opens Entrada with the daily wrist drill", () => {
     expect(Object.keys(GYM_CHECKLIST).sort()).toEqual([...ROUTINE_DAY_KEYS].sort());
     for (const key of ROUTINE_DAY_KEYS) {
-      expect(GYM_CHECKLIST[key].entrada).toHaveLength(2);
-      expect(GYM_CHECKLIST[key].salida).toHaveLength(3);
       expect(GYM_CHECKLIST[key].entrada[0].title).toBe("Muñecas + codos + antebrazos");
     }
   });
@@ -29,39 +30,78 @@ describe("GYM_CHECKLIST", () => {
     }
   });
 
-  it("carries the trial titles", () => {
-    expect(titles("push", "entrada")[1]).toBe(
-      "Hombro: tijeras + rotación interna + rotación externa a 90°"
-    );
-    expect(titles("upper", "entrada")[1]).toBe(
-      "Hombro: tijeras + rotación interna + rotación externa a 90°"
-    );
-    expect(titles("pull", "entrada")[1]).toBe(
-      "Dorsal: estiramiento + retracción escapular + colgarse"
-    );
-    expect(titles("legsA", "entrada")[1]).toBe(
-      "Cadera y cuádriceps: balanceos + sentadilla al aire + puente"
-    );
-    expect(titles("legsB", "entrada")[1]).toBe(
-      "Bisagra: balanceos + buenos días + barra vacía + puente"
-    );
-    expect(titles("push", "salida")).toEqual(["Pectoral", "Hombro posterior", "Tríceps y antebrazos"]);
-    expect(titles("pull", "salida")).toEqual(["Dorsal", "Bíceps y antebrazos", "Trapecio superior"]);
+  it("has one Entrada checkbox per exercise of the day, with its dose", () => {
+    const hombro = [
+      ["Tijeras de brazos", "2×10."],
+      ["Rotación interna", "2×12."],
+      ["Rotación externa a 90° en abducción", "2×12."],
+    ];
+    expect(doses("push", "entrada").slice(1)).toEqual(hombro);
+    expect(doses("upper", "entrada").slice(1)).toEqual(hombro);
+    expect(doses("pull", "entrada").slice(1)).toEqual([
+      ["Estiramiento de dorsal colgado o en polea", "2×20 s."],
+      ["Retracción escapular en polea", "2×12."],
+      ["Colgarse de la barra", "2×15 s."],
+    ]);
+    expect(doses("legsA", "entrada").slice(1)).toEqual([
+      ["Balanceo de piernas", "10 por pierna."],
+      ["Sentadilla al aire", "2×10."],
+      ["Puente de glúteo", "2×10."],
+    ]);
+    expect(doses("legsB", "entrada").slice(1)).toEqual([
+      ["Balanceo de piernas", "10 por pierna."],
+      ["Buenos días con peso corporal", "2×10."],
+      ["Bisagra con barra vacía", "2×8."],
+      ["Puente de glúteo", "2×10."],
+    ]);
+  });
+
+  it("has one Salida checkbox per stretch, 1×30 s por lado, without forearms", () => {
+    expect(titles("push", "salida")).toEqual([
+      "Pectoral en marco de puerta",
+      "Deltoide posterior cruzado",
+      "Tríceps tras nuca suave (sin forzar el codo)",
+    ]);
+    expect(titles("pull", "salida")).toEqual([
+      "Dorsal colgado o en rack",
+      "Bíceps en pared",
+      "Trapecio superior (oreja al hombro)",
+    ]);
     expect(titles("legsA", "salida")).toEqual([
-      "Cuádriceps y flexor de cadera",
-      "Aductores",
-      "Pantorrilla",
+      "Cuádriceps de pie",
+      "Flexor de cadera semiarrodillado",
+      "Aductores en mariposa",
+      "Gemelo en pared",
     ]);
     expect(titles("upper", "salida")).toEqual([
-      "Pectoral y hombro posterior",
-      "Dorsal",
-      "Tríceps y antebrazos",
+      "Pectoral en marco de puerta",
+      "Deltoide posterior cruzado",
+      "Dorsal en rack",
+      "Tríceps tras nuca suave (sin forzar el codo)",
     ]);
     expect(titles("legsB", "salida")).toEqual([
-      "Isquios",
-      "Glúteo y abductores",
-      "Pantorrilla y lumbar",
+      "Isquios supino con banda",
+      "Glúteo en figura 4",
+      "Abductores de pie cruzado",
+      "Gemelo/sóleo en pared, rodilla flexionada",
+      "Lumbar: rodillas al pecho",
     ]);
+    for (const key of ROUTINE_DAY_KEYS) {
+      for (const item of GYM_CHECKLIST[key].salida) {
+        expect(item.description).toBe("1×30 s por lado.");
+        expect(item.title.toLowerCase()).not.toContain("antebrazo");
+      }
+    }
+  });
+
+  it("keeps the ids of the items that did not change, so their checks still count", () => {
+    const ids = (key: keyof typeof GYM_CHECKLIST, list: "entrada" | "salida") =>
+      GYM_CHECKLIST[key][list].map((item) => item.id);
+    expect(ids("push", "entrada")[0]).toBe("munecas-codos-antebrazos");
+    expect(ids("push", "salida")).toEqual(expect.arrayContaining(["pectoral", "hombro-posterior"]));
+    expect(ids("pull", "salida")).toEqual(expect.arrayContaining(["dorsal", "trapecio-superior"]));
+    expect(ids("legsA", "salida")).toContain("aductores");
+    expect(ids("legsB", "salida")).toContain("isquios");
   });
 });
 
@@ -77,12 +117,12 @@ describe("checkedIndices / idsAt", () => {
   const salida = GYM_CHECKLIST.push.salida;
 
   it("maps ids to ascending positions, ignoring unknown ids", () => {
-    expect(checkedIndices(salida, ["triceps-antebrazos", "viejo", "pectoral"])).toEqual([0, 2]);
+    expect(checkedIndices(salida, ["triceps-nuca", "viejo", "pectoral"])).toEqual([0, 2]);
     expect(checkedIndices(salida, [])).toEqual([]);
   });
 
   it("maps positions to ids in list order, ignoring out-of-range and repeated ones", () => {
-    expect(idsAt(salida, [2, 0, 9, 2])).toEqual(["pectoral", "triceps-antebrazos"]);
+    expect(idsAt(salida, [2, 0, 9, 2])).toEqual(["pectoral", "triceps-nuca"]);
     expect(idsAt([], [0])).toEqual([]);
   });
 });

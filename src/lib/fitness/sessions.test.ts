@@ -123,8 +123,8 @@ describe("updateDraft", () => {
   it("saves the Entrada and Salida checks as ids of the session type (47)", async () => {
     expect(await updateDraft(1, { warmupChecked: [1], cooldownChecked: [0, 2, 9] })).toEqual({ ok: true });
     expect(db.updated).toMatchObject({
-      entryChecked: ["hombro"],
-      exitChecked: ["pectoral", "triceps-antebrazos"],
+      entryChecked: ["tijeras-brazos"],
+      exitChecked: ["pectoral", "triceps-nuca"],
     });
   });
 

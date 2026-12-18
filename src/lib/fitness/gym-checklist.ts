@@ -12,87 +12,86 @@ type RoutineDayKey = (typeof ROUTINE_DAY_KEYS)[number];
 
 type SessionChecklist = { entrada: ChecklistItem[]; salida: ChecklistItem[] };
 
-const HOLD = "Estático de 30 s por lado.";
+// One item per exercise: the title names it and the description is the dose.
+// Only "Muñecas + codos + antebrazos" groups several drills, every day.
+const item = (id: string, title: string, description: string): ChecklistItem => ({
+  id,
+  title,
+  description,
+});
 
-const MUNECAS: ChecklistItem = {
-  id: "munecas-codos-antebrazos",
-  title: "Muñecas + codos + antebrazos",
-  description:
-    "Rotación de muñeca 10 por lado y dirección, flexión y extensión suave de codo sin carga 10 reps, estiramiento de flexores y extensores de antebrazo 20 s cada uno.",
-};
+// Salida stretches: 1×30 s por lado each.
+const hold = (id: string, title: string): ChecklistItem => item(id, title, "1×30 s por lado.");
 
-const HOMBRO: ChecklistItem = {
-  id: "hombro",
-  title: "Hombro: tijeras + rotación interna + rotación externa a 90°",
-  description:
-    "Tijeras de brazos 2x10, rotación interna 2x12, rotación externa a 90° en abducción 2x12.",
-};
+const MUNECAS = item(
+  "munecas-codos-antebrazos",
+  "Muñecas + codos + antebrazos",
+  "Rotación de muñeca 10 por lado y dirección, flexión y extensión suave de codo sin carga 10 reps, estiramiento de flexores y extensores de antebrazo 20 s cada uno."
+);
 
-const TRICEPS: ChecklistItem = {
-  id: "triceps-antebrazos",
-  title: "Tríceps y antebrazos",
-  description: `Tríceps suave, brazo arriba, sin forzar el codo. ${HOLD}`,
-};
+const HOMBRO = [
+  item("tijeras-brazos", "Tijeras de brazos", "2×10."),
+  item("rotacion-interna", "Rotación interna", "2×12."),
+  item("rotacion-externa-90", "Rotación externa a 90° en abducción", "2×12."),
+];
 
-const DORSAL: ChecklistItem = { id: "dorsal", title: "Dorsal", description: HOLD };
+const BALANCEO = item("balanceo-piernas", "Balanceo de piernas", "10 por pierna.");
+const PUENTE = item("puente-gluteo", "Puente de glúteo", "2×10.");
 
-const hold = (id: string, title: string): ChecklistItem => ({ id, title, description: HOLD });
+const PECTORAL = hold("pectoral", "Pectoral en marco de puerta");
+const DELTOIDE = hold("hombro-posterior", "Deltoide posterior cruzado");
+const TRICEPS = hold("triceps-nuca", "Tríceps tras nuca suave (sin forzar el codo)");
 
 export const GYM_CHECKLIST: Record<RoutineDayKey, SessionChecklist> = {
   push: {
-    entrada: [MUNECAS, HOMBRO],
-    salida: [hold("pectoral", "Pectoral"), hold("hombro-posterior", "Hombro posterior"), TRICEPS],
+    entrada: [MUNECAS, ...HOMBRO],
+    salida: [PECTORAL, DELTOIDE, TRICEPS],
   },
   pull: {
     entrada: [
       MUNECAS,
-      {
-        id: "dorsal",
-        title: "Dorsal: estiramiento + retracción escapular + colgarse",
-        description:
-          "Estiramiento de dorsal colgado o apoyado en polea 2x20 s, retracción escapular en polea 2x12, colgarse de la barra 2x15 s.",
-      },
+      item("estiramiento-dorsal", "Estiramiento de dorsal colgado o en polea", "2×20 s."),
+      item("retraccion-escapular", "Retracción escapular en polea", "2×12."),
+      item("colgarse-barra", "Colgarse de la barra", "2×15 s."),
     ],
     salida: [
-      DORSAL,
-      hold("biceps-antebrazos", "Bíceps y antebrazos"),
-      hold("trapecio-superior", "Trapecio superior"),
+      hold("dorsal", "Dorsal colgado o en rack"),
+      hold("biceps-pared", "Bíceps en pared"),
+      hold("trapecio-superior", "Trapecio superior (oreja al hombro)"),
     ],
   },
   legsA: {
     entrada: [
       MUNECAS,
-      {
-        id: "cadera-cuadriceps",
-        title: "Cadera y cuádriceps: balanceos + sentadilla al aire + puente",
-        description:
-          "Balanceo de piernas 10 por pierna, sentadilla al aire 2x10, puente de glúteo 2x10.",
-      },
+      BALANCEO,
+      item("sentadilla-aire", "Sentadilla al aire", "2×10."),
+      PUENTE,
     ],
     salida: [
-      hold("cuadriceps-flexor-cadera", "Cuádriceps y flexor de cadera"),
-      hold("aductores", "Aductores"),
-      hold("pantorrilla", "Pantorrilla"),
+      hold("cuadriceps-pie", "Cuádriceps de pie"),
+      hold("flexor-cadera", "Flexor de cadera semiarrodillado"),
+      hold("aductores", "Aductores en mariposa"),
+      hold("gemelo-pared", "Gemelo en pared"),
     ],
   },
   upper: {
-    entrada: [MUNECAS, HOMBRO],
-    salida: [hold("pectoral-hombro-posterior", "Pectoral y hombro posterior"), DORSAL, TRICEPS],
+    entrada: [MUNECAS, ...HOMBRO],
+    salida: [PECTORAL, DELTOIDE, hold("dorsal", "Dorsal en rack"), TRICEPS],
   },
   legsB: {
     entrada: [
       MUNECAS,
-      {
-        id: "bisagra",
-        title: "Bisagra: balanceos + buenos días + barra vacía + puente",
-        description:
-          "Balanceo de piernas 10 por pierna, buenos días con peso corporal 2x10, bisagra de cadera con barra vacía 2x8, puente de glúteo 2x10.",
-      },
+      BALANCEO,
+      item("buenos-dias", "Buenos días con peso corporal", "2×10."),
+      item("bisagra-barra-vacia", "Bisagra con barra vacía", "2×8."),
+      PUENTE,
     ],
     salida: [
-      hold("isquios", "Isquios"),
-      hold("gluteo-abductores", "Glúteo y abductores"),
-      hold("pantorrilla-lumbar", "Pantorrilla y lumbar"),
+      hold("isquios", "Isquios supino con banda"),
+      hold("gluteo-figura-4", "Glúteo en figura 4"),
+      hold("abductores-cruzado", "Abductores de pie cruzado"),
+      hold("gemelo-soleo-pared", "Gemelo/sóleo en pared, rodilla flexionada"),
+      hold("lumbar-rodillas-pecho", "Lumbar: rodillas al pecho"),
     ],
   },
 };
