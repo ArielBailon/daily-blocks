@@ -10,12 +10,14 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Kairos",
   description: "Planificación diaria por bloques de tiempo",
+  // ?v=2: the K replaced the Depth30 D under the same paths, and browsers
+  // cache favicons by URL; a new query makes them fetch the K.
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/icon/192.png", type: "image/png", sizes: "192x192" },
+      { url: "/favicon.ico?v=2", sizes: "any" },
+      { url: "/icon/192.png?v=2", type: "image/png", sizes: "192x192" },
     ],
-    apple: "/apple-icon.png",
+    apple: "/apple-icon.png?v=2",
   },
   appleWebApp: {
     capable: true,
