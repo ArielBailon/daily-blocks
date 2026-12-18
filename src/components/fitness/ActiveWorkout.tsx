@@ -13,7 +13,8 @@ import type { Readiness } from "@/lib/fitness/modifiers";
 import { estimateFinish } from "@/lib/fitness/finish-time";
 import { formatDateLong } from "@/lib/fitness/format";
 import { MUSCLE_GROUPS } from "@/lib/fitness/seed-data";
-import type { SessionDto } from "@/lib/fitness/sessions";
+import { createChecklistSaver, type ChecklistList, type MarkResult } from "@/lib/fitness/checklist-saver";
+import type { ChecklistDto, SessionDto } from "@/lib/fitness/sessions";
 import { WALK_FIELD_KEYS, parseWalkInput, type WalkField } from "@/lib/fitness/walk";
 import { AddExerciseSheet, type CatalogExercise } from "./AddExerciseSheet";
 import { Checklist } from "./Checklist";
@@ -146,11 +147,33 @@ function SessionClock({
 // Shared Esencial controls (38g).
 const SECONDARY_BUTTON = SHARED_SECONDARY;
 
+// Sends one checklist mark (47c, 47b API); never rejects.
+async function sendMark(sessionId: number, body: object): Promise<MarkResult> {
+  try {
+    const res = await fetch(`/api/fitness/sessions/${sessionId}/checklist`, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (res.ok) return { ok: true };
+    const data = await res.json().catch(() => null);
+    const message: string = data?.error ?? "Error al guardar la checklist";
+    return {
+      ok: false,
+      error: res.status === 404 || res.status === 409 ? `${message} Recarga la página.` : message,
+    };
+  } catch {
+    return { ok: false, error: "Sin conexión. No se guardó la marca." };
+  }
+}
+
 export function ActiveWorkout({
   initial,
+  checklist,
   catalog,
 }: {
   initial: SessionDto;
+  checklist: Pick<ChecklistDto, "entrada" | "salida">;
   catalog: CatalogExercise[];
 }) {
   const router = useRouter();
@@ -160,8 +183,13 @@ export function ActiveWorkout({
   useWakeLock();
 
   const [exercises, setExercises] = useState(() => initial.exercises.map(toDraft));
-  const [warmupChecked, setWarmupChecked] = useState(initial.warmupChecked);
-  const [cooldownChecked, setCooldownChecked] = useState(initial.cooldownChecked);
+  // Gym checklist (47c): marked at once, saved by id one after another.
+  const [checks, setChecks] = useState(checklist);
+  const [checkErrors, setCheckErrors] = useState<Record<ChecklistList, string | null>>({
+    entrada: null,
+    salida: null,
+  });
+  const [saver] = useState(() => createChecklistSaver((body) => sendMark(initial.id, body)));
   const [cardioDone, setCardioDone] = useState(initial.cardioDone);
   const [walkText, setWalkText] = useState(() =>
     Object.fromEntries(
@@ -216,14 +244,17 @@ export function ActiveWorkout({
     queue({ exerciseNotes: { [exerciseId]: notes } });
   }
 
-  function changeWarmup(next: number[]) {
-    setWarmupChecked(next);
-    queue({ warmupChecked: next });
-  }
-
-  function changeCooldown(next: number[]) {
-    setCooldownChecked(next);
-    queue({ cooldownChecked: next });
+  // A failed mark puts the item back as it was and shows why.
+  async function toggleCheck(list: ChecklistList, itemId: string, checked: boolean) {
+    const setItem = (value: boolean) =>
+      setChecks((prev) => ({
+        ...prev,
+        [list]: prev[list].map((item) => (item.id === itemId ? { ...item, checked: value } : item)),
+      }));
+    setItem(checked);
+    const result = await saver.mark(list, itemId, checked);
+    if (!result.ok) setItem(!checked);
+    setCheckErrors((prev) => ({ ...prev, [list]: result.ok ? null : result.error }));
   }
 
   function changeCardio(next: boolean) {
@@ -447,10 +478,10 @@ export function ActiveWorkout({
             />
 
             <Checklist
-              title="Calentamiento"
-              items={initial.warmup}
-              checked={warmupChecked}
-              onChange={changeWarmup}
+              title="Entrada"
+              items={checks.entrada}
+              onToggle={(itemId, checked) => toggleCheck("entrada", itemId, checked)}
+              error={checkErrors.entrada}
             />
 
             {exercises.map((exercise) => (
@@ -473,13 +504,6 @@ export function ActiveWorkout({
             >
               + Añadir ejercicio
             </button>
-
-            <Checklist
-              title="Vuelta a la calma"
-              items={initial.cooldown}
-              checked={cooldownChecked}
-              onChange={changeCooldown}
-            />
 
             <section className={SECTION}>
               <h2 className={SECTION_LABEL}>Cardio post-sesión</h2>
@@ -528,6 +552,13 @@ export function ActiveWorkout({
                 })}
               </div>
             </section>
+
+            <Checklist
+              title="Salida"
+              items={checks.salida}
+              onToggle={(itemId, checked) => toggleCheck("salida", itemId, checked)}
+              error={checkErrors.salida}
+            />
 
             <section className={`${SECTION} border-t border-muted pt-4`}>
               {actionError && (

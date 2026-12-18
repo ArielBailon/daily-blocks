@@ -104,4 +104,4 @@ expects content edits, so this is reachable.
 **Suggested fix:** 47c should make the web client mark items by id through the
 47b endpoint, and the Android app should move to it too. Until then, edit the
 lists between sessions only. Changing a title or description is safe.
-**Resolution:**
+**Resolution:** Partial (47c, 2026-12-18): the web marks items by id through `PUT /api/fitness/sessions/[id]/checklist` and no longer sends positions. Stays open until the Android app does the same.

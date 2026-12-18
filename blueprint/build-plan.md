@@ -381,7 +381,7 @@
     - [x] 47b. API de la checklist - `GET` y `PUT
           /api/fitness/sessions/[id]/checklist` (definición + marcado, marcar
           o desmarcar un ítem); contrato en `docs/mobile-api.md`.
-    - [ ] 47c. Bloques en Workout - "Entrada" al inicio y "Salida" después
+    - [x] 47c. Bloques en Workout - "Entrada" al inicio y "Salida" después
           de la caminata; checkbox con título y descripción secundaria,
           contador 2/2 y 3/3, móvil y paleta de la app.
     - [ ] 47d. Historial - el detalle de una sesión muestra si entrada y

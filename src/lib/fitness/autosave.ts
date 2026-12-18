@@ -12,8 +12,6 @@ export type SetPayload = {
 };
 
 export type Changes = {
-  warmupChecked?: number[];
-  cooldownChecked?: number[];
   cardioDone?: boolean;
   // Walk metrics (37): only the changed keys; null clears one.
   walk?: Partial<Walk>;
@@ -26,8 +24,6 @@ export type SaveStatus = "idle" | "saving" | "error";
 
 function toBody(changes: Changes) {
   return {
-    ...(changes.warmupChecked && { warmupChecked: changes.warmupChecked }),
-    ...(changes.cooldownChecked && { cooldownChecked: changes.cooldownChecked }),
     ...(changes.cardioDone !== undefined && { cardioDone: changes.cardioDone }),
     ...(changes.walk && { walk: changes.walk }),
     ...(changes.exercises && {
@@ -46,8 +42,6 @@ function toBody(changes: Changes) {
 }
 
 const isEmpty = (c: Changes) =>
-  !c.warmupChecked &&
-  !c.cooldownChecked &&
   c.cardioDone === undefined &&
   !c.walk &&
   !c.exercises &&
@@ -83,8 +77,6 @@ function withoutSaved(current: Changes, saved: Changes): Changes {
     exerciseNotes: changedEntries(current.exerciseNotes, saved.exerciseNotes),
     walk: changedEntries(current.walk, saved.walk),
   };
-  if (left.warmupChecked === saved.warmupChecked) delete left.warmupChecked;
-  if (left.cooldownChecked === saved.cooldownChecked) delete left.cooldownChecked;
   if (left.cardioDone === saved.cardioDone) delete left.cardioDone;
   return pruneEmpty(left);
 }

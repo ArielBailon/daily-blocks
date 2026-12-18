@@ -1,5 +1,6 @@
 import { ActiveWorkout } from "@/components/fitness/ActiveWorkout";
 import { StartDayButton } from "@/components/fitness/StartDayButton";
+import { loadChecklist } from "@/lib/fitness/sessions";
 import { loadWorkoutView } from "@/lib/fitness/views";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { ScreenTransition } from "@/components/layout/ScreenTransition";
@@ -12,7 +13,11 @@ export default async function WorkoutPage() {
   const { active, catalog, days, todayWeekday } = await loadWorkoutView();
 
   if (active) {
-    return <ActiveWorkout key={active.id} initial={active} catalog={catalog} />;
+    // Gym checklist (47c); empty lists if the session vanished meanwhile.
+    const checklist = (await loadChecklist(active.id)) ?? { entrada: [], salida: [] };
+    return (
+      <ActiveWorkout key={active.id} initial={active} checklist={checklist} catalog={catalog} />
+    );
   }
 
   return (
