@@ -1,7 +1,8 @@
 // Uploads the PC's ActivityWatch usage to Kairos (46b): today and yesterday
 // (America/Guayaquil) and the category rules, each only when it changed since
-// its last successful upload. Totals per app and category only; no window
-// title or URL is requested or sent.
+// its last successful upload. Window titles and site domains are read here to
+// classify the time like the web does, and only totals per app and category are
+// sent: no title, site or URL leaves the PC.
 //
 //   npm run usage:upload               upload what changed
 //   npm run usage:upload -- --dry-run  print the bodies; call nothing on Kairos
@@ -16,7 +17,6 @@ import path from "node:path";
 import { connect, queryPeriods, type AwConnection } from "@/lib/activitywatch/client";
 import { dayRange } from "@/lib/activitywatch/day";
 import { periodSeconds } from "@/lib/activitywatch/period";
-import { buildTotalsQuery } from "@/lib/activitywatch/query";
 import { summarizePeriod } from "@/lib/activitywatch/summary";
 import { resolveToday, toDateKey } from "@/lib/date";
 import {
@@ -85,7 +85,7 @@ async function measure(connection: AwConnection, now: Date): Promise<Measured> {
     if (!range) throw new Error(`El día ${key} todavía no empezó`);
     return range.period;
   });
-  const results = await queryPeriods(connection, periods, buildTotalsQuery);
+  const results = await queryPeriods(connection, periods);
   return {
     days: keys.map((key, i) => ({
       key,

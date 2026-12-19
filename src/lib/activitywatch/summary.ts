@@ -1,4 +1,5 @@
 import { DISTRACTION_ALERT_MINUTES, DISTRACTION_CATEGORIES } from "./config";
+import { classifyWindow, pageTitle, withoutCounter } from "./kairos-rules";
 import { groupTitles, type DetailTime } from "./titles";
 
 export type CategoryTime = { path: string[]; seconds: number; percent: number };
@@ -31,7 +32,7 @@ function readDurations<K>(
   for (const event of events) {
     if (!isRecord(event) || !isRecord(event.data)) continue;
     const seconds = event.duration;
-    if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds <= 0) {
+    if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds < 0) {
       continue;
     }
     const key = readKey(event.data);
@@ -40,78 +41,98 @@ function readDurations<K>(
   return out;
 }
 
-const readCategory = (data: Record<string, unknown>) => {
+const readWindow = (data: Record<string, unknown>) => {
   const path = data.$category;
-  return Array.isArray(path) && path.every((p) => typeof p === "string")
-    ? (path as string[])
+  return typeof data.app === "string" &&
+    Array.isArray(path) &&
+    path.every((p) => typeof p === "string")
+    ? {
+        app: data.app,
+        title: typeof data.title === "string" ? data.title : "",
+        path: path as string[],
+      }
     : null;
 };
 
-const readApp = (data: Record<string, unknown>) =>
-  typeof data.app === "string" ? data.app : null;
-
-const readAppTitle = (data: Record<string, unknown>) =>
-  typeof data.app === "string"
-    ? { app: data.app, title: typeof data.title === "string" ? data.title : "" }
+const readSite = (data: Record<string, unknown>) =>
+  typeof data.title === "string" && typeof data.$domain === "string" && data.$domain !== ""
+    ? { title: pageTitle(data.title), domain: data.$domain }
     : null;
 
-const readAppCategory = (data: Record<string, unknown>) => {
-  const path = readCategory(data);
-  return typeof data.app === "string" && path
-    ? { app: data.app, top: path[0] ?? "Uncategorized" }
-    : null;
-};
-
-// An app can span categories (a browser on YouTube and GitHub): it takes the
-// top-level one with the most time.
-function mainCategories(times: { key: { app: string; top: string }; seconds: number }[]) {
-  const perApp = new Map<string, Map<string, number>>();
-  for (const { key, seconds } of times) {
-    const tops = perApp.get(key.app) ?? new Map<string, number>();
-    tops.set(key.top, (tops.get(key.top) ?? 0) + seconds);
-    perApp.set(key.app, tops);
+// The domain of each page title; a title seen on several takes the longest. A
+// page the watcher saw for an instant (0 s) still tells its domain.
+function domainsByTitle(sites: unknown): Map<string, string> {
+  const longest = new Map<string, { domain: string; seconds: number }>();
+  for (const { key, seconds } of readDurations(sites, readSite)) {
+    if (key.title === "") continue;
+    const known = longest.get(key.title);
+    if (!known || seconds > known.seconds) {
+      longest.set(key.title, { domain: key.domain, seconds });
+    }
   }
-  const main = new Map<string, string>();
-  for (const [app, tops] of perApp) {
-    main.set(app, [...tops].sort((a, b) => b[1] - a[1])[0][0]);
-  }
-  return main;
+  return new Map([...longest].map(([title, { domain }]) => [title, domain]));
 }
 
-// One query result (`{ apps, cats }`) for a period of `periodSeconds`.
+const topOf = (path: string[]) => path[0] ?? "Uncategorized";
+
+const bySeconds = (a: { seconds: number }, b: { seconds: number }) => b.seconds - a.seconds;
+
+// One query result (`{ titles, sites }`) for a period of `periodSeconds`. Each
+// window takes Kairos' category, or ActivityWatch's when Kairos has no rule.
 // ActivityWatch does not clip events to the period, so an active total longer
 // than the period is scaled down. Idle is whatever the period has left (AFK,
 // PC off or ActivityWatch not running); percentages are of the period.
 export function summarizePeriod(result: unknown, periodSeconds: number): PeriodSummary {
   const data = isRecord(result) ? result : {};
-  const cats = readDurations(data.cats, readCategory);
-  const apps = readDurations(data.apps, readApp);
-  const titles = readDurations(data.titles, readAppTitle);
-  const rawActive = cats.reduce((sum, c) => sum + c.seconds, 0);
+  const raw = readDurations(data.titles, readWindow).filter((w) => w.seconds > 0);
+  const rawActive = raw.reduce((sum, w) => sum + w.seconds, 0);
   const scale = rawActive > periodSeconds ? periodSeconds / rawActive : 1;
   const activeSeconds = rawActive * scale;
 
-  const bySeconds = (a: { seconds: number }, b: { seconds: number }) =>
-    b.seconds - a.seconds;
+  const domains = domainsByTitle(data.sites);
+  const windows = raw.map(({ key: { app, title, path }, seconds }) => {
+    const own = classifyWindow({ app, title, domain: domains.get(pageTitle(title)) ?? null });
+    return {
+      app,
+      title: withoutCounter(title),
+      path: own?.path ?? path,
+      site: own?.site ?? null,
+      seconds: seconds * scale,
+    };
+  });
+
+  const categories = new Map<string, { path: string[]; seconds: number }>();
+  const apps = new Map<string, { seconds: number; tops: Map<string, number> }>();
+  for (const { app, path, seconds } of windows) {
+    const key = JSON.stringify(path);
+    const category = categories.get(key) ?? { path, seconds: 0 };
+    category.seconds += seconds;
+    categories.set(key, category);
+
+    const time = apps.get(app) ?? { seconds: 0, tops: new Map<string, number>() };
+    time.seconds += seconds;
+    time.tops.set(topOf(path), (time.tops.get(topOf(path)) ?? 0) + seconds);
+    apps.set(app, time);
+  }
 
   return {
     periodSeconds,
     activeSeconds,
     idleSeconds: Math.max(0, periodSeconds - activeSeconds),
-    categories: cats
-      .map(({ key, seconds }) => ({
-        path: key,
-        seconds: seconds * scale,
-        percent: periodSeconds > 0 ? ((seconds * scale) / periodSeconds) * 100 : 0,
+    categories: [...categories.values()]
+      .map(({ path, seconds }) => ({
+        path,
+        seconds,
+        percent: periodSeconds > 0 ? (seconds / periodSeconds) * 100 : 0,
       }))
       .sort(bySeconds),
-    apps: apps
-      .map(({ key, seconds }) => ({ app: key, seconds: seconds * scale }))
-      .sort(bySeconds),
-    appDetails: groupTitles(
-      titles.map(({ key, seconds }) => ({ ...key, seconds: seconds * scale }))
+    apps: [...apps].map(([app, { seconds }]) => ({ app, seconds })).sort(bySeconds),
+    appDetails: groupTitles(windows.map((w) => ({ ...w, category: topOf(w.path) }))),
+    // An app can span categories (a browser on YouTube and GitHub): it takes
+    // the top-level one with the most time.
+    appCategory: new Map(
+      [...apps].map(([app, { tops }]) => [app, [...tops].sort((a, b) => b[1] - a[1])[0][0]])
     ),
-    appCategory: mainCategories(readDurations(data.appCats, readAppCategory)),
   };
 }
 

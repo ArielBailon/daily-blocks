@@ -22,6 +22,13 @@ const CATEGORY_BG: Record<string, string> = {
 const OTHER_BG = "bg-foreground/30";
 const categoryBg = (name: string) => CATEGORY_BG[name] ?? OTHER_BG;
 
+// Only the visible names: the stored paths keep ActivityWatch's.
+const CATEGORY_LABEL: Record<string, string> = {
+  Media: "Games / Distract",
+  Uncategorized: "Sin categoría",
+};
+const categoryLabel = (name: string) => CATEGORY_LABEL[name] ?? name;
+
 // Finished days can no longer change: query them once per tab.
 const finishedDays = new Map<string, PeriodSummary>();
 
@@ -115,6 +122,35 @@ const percentOf = (seconds: number, total: number) =>
 
 const TOP_DETAILS = 5;
 
+function CategoryDot({ category }: { category: string }) {
+  return (
+    <>
+      <span
+        aria-hidden
+        title={categoryLabel(category)}
+        className={`h-2 w-2 shrink-0 rounded-full ${categoryBg(category)}`}
+      />
+      <span className="sr-only">({categoryLabel(category)})</span>
+    </>
+  );
+}
+
+function DetailRow({ label, category, seconds }: DetailTime) {
+  return (
+    <li className="flex justify-between gap-3">
+      <span className="flex min-w-0 items-center gap-1.5">
+        <CategoryDot category={category} />
+        <span className="truncate" title={label}>
+          {label}
+        </span>
+      </span>
+      <span className="shrink-0 tabular-nums text-muted-foreground">
+        {formatDuration(seconds)}
+      </span>
+    </li>
+  );
+}
+
 // One app with its category's color and its bar; opens to what was open in it
 // (sites in a browser, projects in an editor, …).
 function AppRow({
@@ -142,13 +178,8 @@ function AppRow({
               ▸
             </span>
           )}
-          <span
-            aria-hidden
-            title={category}
-            className={`h-2 w-2 shrink-0 rounded-full ${categoryBg(category)}`}
-          />
+          <CategoryDot category={category} />
           <span className="truncate">{app}</span>
-          <span className="sr-only">({category})</span>
         </span>
         <span className="shrink-0 tabular-nums text-muted-foreground">
           {formatDuration(seconds)}
@@ -166,6 +197,8 @@ function AppRow({
   if (details.length === 0) return <li>{head}</li>;
 
   const { top, rest } = topWithRest(details, TOP_DETAILS);
+  // YouTube can be there twice: as learning and as distraction.
+  const detailRow = (d: DetailTime) => <DetailRow key={`${d.category}:${d.label}`} {...d} />;
   return (
     <li>
       <details className="group">
@@ -173,20 +206,24 @@ function AppRow({
           {head}
         </summary>
         <ul className="mt-2 flex flex-col gap-1 border-l border-muted pl-3 text-xs">
-          {top.map((d) => (
-            <li key={d.label} className="flex justify-between gap-3">
-              <span className="min-w-0 truncate" title={d.label}>
-                {d.label}
-              </span>
-              <span className="shrink-0 tabular-nums text-muted-foreground">
-                {formatDuration(d.seconds)}
-              </span>
-            </li>
-          ))}
+          {top.map(detailRow)}
           {rest && (
-            <li className="flex justify-between gap-3 text-muted-foreground">
-              <span>Otros ({rest.count})</span>
-              <span className="tabular-nums">{formatDuration(rest.seconds)}</span>
+            <li>
+              <details className="group/more">
+                <summary className="flex cursor-pointer list-none justify-between gap-3 rounded-sm text-muted-foreground [&::-webkit-details-marker]:hidden">
+                  <span className="flex items-center gap-1.5">
+                    <span
+                      aria-hidden
+                      className="transition-transform group-open/more:rotate-90"
+                    >
+                      ▸
+                    </span>
+                    Otros ({rest.count})
+                  </span>
+                  <span className="tabular-nums">{formatDuration(rest.seconds)}</span>
+                </summary>
+                <ul className="mt-1 flex flex-col gap-1">{rest.items.map(detailRow)}</ul>
+              </details>
             </li>
           )}
         </ul>
@@ -262,7 +299,7 @@ export function PcTimePanel({ dateKey }: { dateKey: string }) {
           {categories.map((c) => (
             <li key={c.name} className="flex items-center gap-2">
               <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${c.bg}`} />
-              <span className="min-w-0 flex-1 truncate">{c.name}</span>
+              <span className="min-w-0 flex-1 truncate">{categoryLabel(c.name)}</span>
               <span className="shrink-0 tabular-nums text-muted-foreground">
                 {formatDuration(c.seconds)}
               </span>

@@ -3,13 +3,8 @@ export const AW_URL = (
   process.env.NEXT_PUBLIC_AW_URL || "http://localhost:5600"
 ).replace(/\/+$/, "");
 
-// Full category paths: "Video" alone would also match "Work > Video".
-export const DISTRACTION_CATEGORIES: readonly (readonly string[])[] = [
-  ["Media", "Games"],
-  ["Media", "Video"],
-  ["Media", "Social Media"],
-  ["Media", "Music"],
-];
+// Full category paths, with everything under them.
+export const DISTRACTION_CATEGORIES: readonly (readonly string[])[] = [["Media"]];
 
 export const DISTRACTION_ALERT_MINUTES = 5;
 

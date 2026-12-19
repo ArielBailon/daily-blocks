@@ -1224,8 +1224,12 @@ Solo sesión. `date` es `today` o una fecha de hoy − 7 a hoy.
 
 ### `PUT /api/usage/rules`
 
-Sesión o `USAGE_PC_TOKEN`. Reemplaza las reglas de categorías de
-ActivityWatch de la PC, para que el celular clasifique con las mismas.
+Sesión o `USAGE_PC_TOKEN`. Reemplaza las reglas de categorías de la PC, para
+que el celular clasifique con las mismas: las de ActivityWatch y, al final, las
+de apps de Kairos (con la misma profundidad gana la última). Las de sitios y
+videos se aplican solo en la PC. La web muestra `Media` como "Games /
+Distract" y `Uncategorized` como "Sin categoría"; los nombres guardados no
+cambian.
 
 ```json
 { "rules": [{ "path": ["Work", "Programming"], "regex": "GitHub|Stack Overflow", "ignoreCase": true }] }

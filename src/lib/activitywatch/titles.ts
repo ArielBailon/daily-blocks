@@ -1,5 +1,12 @@
-export type TitleTime = { app: string; title: string; seconds: number };
-export type DetailTime = { label: string; seconds: number };
+// `site` names a known site and wins over the title; `category` is top-level.
+export type TitleTime = {
+  app: string;
+  title: string;
+  seconds: number;
+  site: string | null;
+  category: string;
+};
+export type DetailTime = { label: string; category: string; seconds: number };
 
 // Sites and editors put their name last: "Feed | LinkedIn", "setsuko - Twitch",
 // "Inicio / X", "file - daily-blocks - Visual Studio Code".
@@ -34,7 +41,7 @@ export const UNTITLED = "Sin título";
 
 // What was open in each app, grouped by the last part of the window title
 // once the app's own name is dropped: the site in a browser, the project in an
-// editor. Longest first.
+// editor. One site in two categories (YouTube) gives two entries. Longest first.
 export function groupTitles(titles: TitleTime[]): Map<string, DetailTime[]> {
   const byApp = new Map<string, TitleTime[]>();
   for (const t of titles) {
@@ -46,22 +53,22 @@ export function groupTitles(titles: TitleTime[]): Map<string, DetailTime[]> {
   const out = new Map<string, DetailTime[]>();
   for (const [app, list] of byApp) {
     const suffix = appSuffix(list.map((t) => t.title));
-    const totals = new Map<string, number>();
-    for (const { title, seconds } of list) {
+    const totals = new Map<string, DetailTime>();
+    for (const { title, seconds, site, category } of list) {
       let parts = segments(title);
       if (suffix && parts.length > 1 && parts[parts.length - 1] === suffix) {
         parts = parts.slice(0, -1);
       }
       // A window titled only with the app's name says nothing more.
-      const label = parts.length === 0 || parts.join() === suffix ? UNTITLED : parts[parts.length - 1];
-      totals.set(label, (totals.get(label) ?? 0) + seconds);
+      const label =
+        site ??
+        (parts.length === 0 || parts.join() === suffix ? UNTITLED : parts[parts.length - 1]);
+      const key = JSON.stringify([label, category]);
+      const total = totals.get(key);
+      if (total) total.seconds += seconds;
+      else totals.set(key, { label, category, seconds });
     }
-    out.set(
-      app,
-      [...totals]
-        .map(([label, seconds]) => ({ label, seconds }))
-        .sort((a, b) => b.seconds - a.seconds)
-    );
+    out.set(app, [...totals.values()].sort((a, b) => b.seconds - a.seconds));
   }
   return out;
 }

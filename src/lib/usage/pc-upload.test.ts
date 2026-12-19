@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { summarizePeriod } from "@/lib/activitywatch/summary";
+import { APP_RULES } from "@/lib/activitywatch/kairos-rules";
+import { parseUsageRulesBody } from "@/lib/validation/usage";
 import {
   buildDayBody,
   buildRulesBody,
@@ -10,21 +12,25 @@ import {
   shouldUpload,
 } from "./pc-upload";
 
-// A query result as ActivityWatch returns it, with the web query's titles in
-// it to prove they never reach the body.
+// A query result as ActivityWatch returns it, with titles and domains in it to
+// prove they never reach the body.
 const AW_RESULT = {
-  apps: [
-    { duration: 3100.6, data: { app: "chrome.exe" } },
-    { duration: 1200.4, data: { app: "Code.exe" } },
-  ],
-  cats: [
-    { duration: 3100.6, data: { $category: ["Media", "Video"] } },
-    { duration: 1200.4, data: { $category: ["Work", "Programming"] } },
-  ],
   titles: [
-    { duration: 3100.6, data: { app: "chrome.exe", title: "Secreto - YouTube - Google Chrome" } },
+    {
+      duration: 3100.6,
+      data: { app: "chrome.exe", title: "Secreto - YouTube - Google Chrome", $category: ["Media", "Video"] },
+    },
+    {
+      duration: 1200.4,
+      data: { app: "Code.exe", title: "Privado - Visual Studio Code", $category: ["Work", "Programming"] },
+    },
   ],
+  sites: [{ duration: 3100, data: { title: "Secreto - YouTube", $domain: "youtube.com" } }],
 };
+const win = (app: string, path: string[], duration: number) => ({
+  duration,
+  data: { app, title: "", $category: path },
+});
 
 const MEASURED = new Date("2026-12-16T22:41:05.000Z");
 const summary = summarizePeriod(AW_RESULT, 86_400);
@@ -46,9 +52,9 @@ describe("buildDayBody", () => {
     });
   });
 
-  it("never carries a window title", () => {
+  it("never carries a window title, a site or a domain", () => {
     const json = JSON.stringify(buildDayBody(summary, MEASURED));
-    expect(json).not.toContain("Secreto");
+    expect(json).not.toMatch(/Secreto|Privado|YouTube|youtube\.com/);
     expect(json).not.toContain("title");
   });
 
@@ -56,11 +62,7 @@ describe("buildDayBody", () => {
     const body = buildDayBody(
       summarizePeriod(
         {
-          apps: [
-            { duration: 10, data: { app: "" } },
-            { duration: 5, data: { app: "a".repeat(250) } },
-          ],
-          cats: [{ duration: 15, data: { $category: ["Uncategorized"] } }],
+          titles: [win("", ["Uncategorized"], 10), win("a".repeat(250), ["Uncategorized"], 5)],
         },
         86_400
       ),
@@ -74,8 +76,7 @@ describe("buildDayBody", () => {
     const body = buildDayBody(
       summarizePeriod(
         {
-          apps: many.map((n) => ({ duration: n, data: { app: `app${n}` } })),
-          cats: many.map((n) => ({ duration: n, data: { $category: [`C${n}`] } })),
+          titles: many.map((n) => win(`app${n}`, [`C${n}`], n)),
         },
         86_400 * 10
       ),
@@ -91,11 +92,10 @@ describe("buildDayBody", () => {
     const body = buildDayBody(
       summarizePeriod(
         {
-          apps: [],
-          cats: [
-            { duration: 3, data: { $category: Array(11).fill("x") } },
-            { duration: 2, data: { $category: ["b".repeat(101)] } },
-            { duration: 1, data: { $category: ["ok"] } },
+          titles: [
+            win("a", Array(11).fill("x"), 3),
+            win("a", ["b".repeat(101)], 2),
+            win("a", ["ok"], 1),
           ],
         },
         86_400
@@ -107,18 +107,22 @@ describe("buildDayBody", () => {
 });
 
 describe("buildRulesBody", () => {
+  const { rules } = buildRulesBody([
+    [["Work"], { type: "regex", regex: "Docs" }],
+    [["Media", "Music"], { type: "regex", regex: "Spotify", ignore_case: true }],
+  ]);
+
   it("maps categorize rules to the 46a shape", () => {
-    expect(
-      buildRulesBody([
-        [["Work"], { type: "regex", regex: "Docs" }],
-        [["Media", "Music"], { type: "regex", regex: "Spotify", ignore_case: true }],
-      ])
-    ).toEqual({
-      rules: [
-        { path: ["Work"], regex: "Docs", ignoreCase: false },
-        { path: ["Media", "Music"], regex: "Spotify", ignoreCase: true },
-      ],
-    });
+    expect(rules.slice(0, 2)).toEqual([
+      { path: ["Work"], regex: "Docs", ignoreCase: false },
+      { path: ["Media", "Music"], regex: "Spotify", ignoreCase: true },
+    ]);
+  });
+
+  it("adds Kairos' app rules last, within the API's limits", () => {
+    expect(rules).toHaveLength(2 + APP_RULES.length);
+    expect(rules.at(-1)?.path).toEqual(["Work", "Jobs"]);
+    expect(parseUsageRulesBody({ rules }).ok).toBe(true);
   });
 });
 

@@ -76,18 +76,34 @@ volver a desplegar después de cambiarla.
 
 ## Categorías
 
-Se usan las categorías que tengas configuradas en ActivityWatch
-(Settings > Categorization). Si no se pueden leer, se usan las categorías por
-defecto de ActivityWatch. Cuentan como distracción `Media > Games`,
-`Media > Video`, `Media > Social Media` y `Media > Music`, con sus
-subcategorías.
+Cada ventana se clasifica así, y gana lo primero que coincida:
+
+1. **Sitio, en Chrome.** Por el dominio que vio la extensión web de
+   ActivityWatch para ese título de página o, si no lo vio, por el título.
+2. **App.** Juegos, terminales y similares, por el nombre del programa.
+3. **ActivityWatch.** Las categorías que tengas en Settings > Categorization.
+   Si no se pueden leer, se usan las que trae por defecto.
+
+Los pasos 1 y 2 salen de `src/lib/activitywatch/kairos-rules.ts`. Para cambiar
+la categoría de un sitio o una app, edita ese archivo y haz push.
+
+- **Nombres:** el panel muestra `Media` como "Games / Distract" y
+  `Uncategorized` como "Sin categoría". Los nombres guardados no cambian.
+- **YouTube:** cuenta como Work (`Work > Learning`) si el título parece de
+  aprendizaje (cursos, programación, IA); si no, como distracción. Si el título
+  no dice de qué trata el video, cuenta como distracción.
+- **Dominio por título, no por hora:** la extensión solo ve el perfil de Chrome
+  donde está instalada, y mientras usas otro sigue reportando su última
+  pestaña.
+- **Distracción:** todo lo que está en `Media`, con sus subcategorías.
 
 ## Subida del uso a Kairos
 
 Para ver el uso de la PC en el celular, un script en la PC lee ActivityWatch
 cada 3 minutos y sube a Kairos los totales de hoy y de ayer por app y
-categoría, y tus reglas de categorías. No pide títulos de ventana ni URLs a
-ActivityWatch, así que nunca salen de la PC. Cada día y las reglas se suben
+categoría, y las reglas de categorías (las tuyas de ActivityWatch y las de apps
+de Kairos). Lee los títulos de ventana y los dominios dentro de la PC para
+clasificar igual que la web, pero nunca los sube. Cada día y las reglas se suben
 solo si cambiaron desde la última subida con éxito.
 
 ### Configuración

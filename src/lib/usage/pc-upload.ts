@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { CategorizeRule } from "@/lib/activitywatch/categories";
+import { APP_RULES } from "@/lib/activitywatch/kairos-rules";
 import type { PeriodSummary } from "@/lib/activitywatch/summary";
 import type { UsageApp, UsageCategory, UsageRule } from "@/lib/validation/usage";
 
@@ -44,9 +45,11 @@ export function buildDayBody(summary: PeriodSummary, measuredAt: Date): PcDayBod
   };
 }
 
+// ActivityWatch's rules plus Kairos' app rules, for the phone. Kairos' go last:
+// among rules of the same depth the phone takes the later one.
 export function buildRulesBody(rules: CategorizeRule[]): RulesBody {
   return {
-    rules: rules.map(([path, rule]) => ({
+    rules: [...rules, ...APP_RULES].map(([path, rule]) => ({
       path: [...path],
       regex: rule.regex,
       ignoreCase: rule.ignore_case ?? false,

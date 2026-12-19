@@ -8,7 +8,7 @@
 - [46a, 46b] **Cambios.** Los clientes suben solo si el día cambió desde la última subida, con una huella local. El servidor no necesita detectarlo.
 - [46a, 46b] **Token de la PC.** Es la variable de entorno nueva `USAGE_PC_TOKEN`, al estilo de `API_READ_TOKEN`: mínimo 32 caracteres; si no existe, el token queda apagado. Solo abre dos rutas: `PUT /api/usage/days/<fecha>/pc` y `PUT /api/usage/rules`. Cualquier otra ruta o método con ese token responde 401. La sesión (cookie o Bearer) abre todas las rutas de uso.
 - [46a] **Historial.** Sin trabajo de borrado: son 2 filas por día. El GET solo sirve la ventana de 8 días.
-- [46] **Fuera de alcance.** Mostrar el uso del celular en la web. Sumar los dos dispositivos. Detalle por título, sitio o URL. Alertas de uso. Borrar días viejos. Lo del repo Android (25b y 25c se hacen allá).
+- [46] **Fuera de alcance.** Sumar los dos dispositivos. Detalle por título, sitio o URL. Alertas de uso. Borrar días viejos. Lo del repo Android (25b y 25c se hacen allá).
 - [36] cancela la feature 36 por ahora
 - [all] el tema de las mancuernas déjalo en kg, usaremos todo en kg
 - [all] Mancuernas: opción «b»: los números que anoté se tratan como kg y no se convierte el historial.
@@ -38,3 +38,10 @@
 - [47] Indicador semanal arriba del Historial: ítems marcados / ítems totales de las sesiones terminadas de lunes a domingo: «sí».
 - [47] La checklist solo se marca en sesiones en curso, igual que el resto del autoguardado: «sí».
 - [47] Las listas de la prueba reemplazan las actuales: salen "5 min bici/elíptica", las aproximaciones y la respiración 90/90 del final: «sí».
+- [48] Categorías principales: «cosas de steam, riot que estan sin categoría deberian ser games / distract, y cosas como youtube y x tambien van en games / distract, la categoría work esta muy bien solo que toca añadir o mejor dicho saber como identificar que es work si estoy en la web... code y claude work perfecto, warp.exe debe ser work» (2026-12-18).
+- [48] W3Schools es trabajo: «w3schools fue una cosa de trabajo» (2026-12-18).
+- [48] Propuesta de la feature 48 aprobada, con LinkedIn y Get on Board en Work: «Sí» (2026-12-18).
+- [48] YouTube según el título: «youtube no siempre es distract... puedes leer el título e inferirlo [...] porque puede ser video de distract o puede ser video de aprendizaje» (2026-12-18).
+- [46b, 48] El script de la PC puede leer títulos y dominios de ActivityWatch dentro de la PC, para que el celular y la web den los mismos totales; solo se suben totales: «para el 3 sí» (2026-12-18). Reemplaza el «no pide títulos» de la 46b.
+- [46, 49] Uso del celular en la web, antes fuera de alcance, ahora se quiere: «que en la pc pueda ver el uso de mi celular, en mi celular ya coexisten los dos» (2026-12-18).
+- [48, 49] «sí, implementa la 48 y añade la 49 al plan» (2026-12-18).

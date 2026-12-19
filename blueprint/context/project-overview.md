@@ -1,6 +1,6 @@
 # daily-blocks - Project Overview
 
-<!-- blueprint:source-hash 257c3efdcb3ed9ef6ae8de4e6819e7f6fac2e622a60456c4667156436787154d -->
+<!-- blueprint:source-hash 13b757111a62fcab2e0980e23865c33f700099bc5f10d69fc091828b77c804bc -->
 
 > A personal day planner that splits the day into 30-minute blocks, each with
 > a free-text activity, an optional tag and a completion checkbox, keeps an
@@ -185,15 +185,17 @@ removed the Ahora half of 29.
     `USAGE_PC_TOKEN`. 46b `scripts/usage-upload.ts` uploads from
     ActivityWatch every 3 min (`docs/activitywatch.md`).
 47. **Checklist de entrada y salida en el gym** - per session type, an
-    "Entrada" and a "Salida" list of items with stable id, title and
-    description, kept in a repo file and edited without migrating; a 1-week
-    trial. 47a content file and per-session checks by id (migration; drops
-    `RoutineDayMobility`; `SessionDto`/`PATCH` keep their current fields for
-    Android). 47b `GET`/`PUT /api/fitness/sessions/[id]/checklist`, contract
-    in `docs/mobile-api.md`. 47c Workout blocks: Entrada first, Salida after
-    the walk, title plus secondary description, 2/2 and 3/3 counters. 47d
-    History detail shows whether both were completed, plus a weekly
-    "X/Y checks" indicator.
+    "Entrada" and a "Salida" list in a repo file (stable ids). 47a checks by
+    id (`SessionDto`/`PATCH` keep their fields for Android). 47b `GET`/`PUT
+    /api/fitness/sessions/[id]/checklist`. 47c Workout blocks. 47d History
+    detail plus a weekly "X/Y checks" indicator.
+48. **Categorías de uso** - Kairos' own rules in a repo file on top of
+    ActivityWatch's: games, YouTube, X, Twitch… as "Games / Distract"; Code,
+    Claude, Warp, work and study sites and learning videos (by title) as Work.
+    Per-site colors; the PC upload uses them.
+49. **Uso del celular en la web** - "PC" and "Celular" tabs in the panel;
+    Celular reads `GET /api/usage/days/[date]` every minute, without
+    ActivityWatch.
 
 ## Data model
 

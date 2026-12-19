@@ -386,3 +386,15 @@
           contador 2/2 y 3/3, móvil y paleta de la app.
     - [x] 47d. Historial - el detalle de una sesión muestra si entrada y
           salida se completaron; indicador semanal "X/Y checks esta semana".
+- [x] 48. Categorías de uso - reglas propias de Kairos, en un archivo del repo,
+      sobre las de ActivityWatch: juegos, YouTube, X, Twitch y similares en
+      "Games / Distract"; Code, Claude y sus artefactos, Warp y los sitios de
+      trabajo y estudio en Work; los videos de aprendizaje de YouTube, en Work
+      según su título. En el panel cada sitio lleva su color y "Otros" se
+      abre. La subida desde la PC usa las mismas reglas y sigue mandando solo
+      totales.
+- [ ] 49. Uso del celular en la web - el panel de Hoy e Historial pasa a tener
+      pestañas "PC" y "Celular". Celular muestra total, desbloqueos,
+      "actualizado hace N min", categorías y apps desde
+      `GET /api/usage/days/[date]` (hoy y los 7 días anteriores), se actualiza
+      cada minuto y funciona aunque ActivityWatch esté apagado.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { categorizeRules, DEFAULT_CATEGORIES, type CategorizeRule } from "./categories";
-import { buildQuery, buildTotalsQuery, findBuckets } from "./query";
+import { categorizeRules, DEFAULT_CATEGORIES } from "./categories";
+import { buildQuery, findBuckets } from "./query";
 
 describe("categorizeRules", () => {
   it("keeps regex classes with their ignore_case flag", () => {
@@ -98,28 +98,21 @@ describe("buildQuery", () => {
     expect(statements.join("\n")).not.toContain("//");
   });
 
-  it("returns apps, categories, titles and each app's categories for the web", () => {
+  it("returns the time per app, title and category", () => {
     expect(statements[5]).toBe(
-      'RETURN = {"apps": sort_by_duration(merge_events_by_keys(active, ["app"])), "cats": sort_by_duration(merge_events_by_keys(active, ["$category"])), "titles": sort_by_duration(merge_events_by_keys(active, ["app", "title"])), "appCats": merge_events_by_keys(active, ["app", "$category"])};'
+      'RETURN = {"titles": sort_by_duration(merge_events_by_keys(active, ["app", "title", "$category"]))};'
     );
   });
-});
 
-describe("buildTotalsQuery", () => {
-  const buckets = { window: "aw-watcher-window_AbsPC", afk: "aw-watcher-afk_AbsPC", web: null };
-  const rules: CategorizeRule[] = [[["Media", "Video"], { type: "regex", regex: "YouTube" }]];
-  const totals = buildTotalsQuery(buckets, rules);
-
-  it("computes the same active time as the web's query", () => {
-    expect(totals.slice(0, -1)).toEqual(buildQuery(buckets, rules).slice(0, -1));
-  });
-
-  it("returns only apps and categories, never titles", () => {
-    const ret = totals[totals.length - 1];
-    expect(ret).toBe(
-      'RETURN = {"apps": sort_by_duration(merge_events_by_keys(active, ["app"])), "cats": sort_by_duration(merge_events_by_keys(active, ["$category"]))};'
+  it("adds the domain of each page title when there is a web bucket", () => {
+    const withWeb = buildQuery(
+      { window: "w", afk: "a", web: "aw-watcher-web-chrome_AbsPC" },
+      [[["Work"], { type: "regex", regex: "Docs" }]]
     );
-    expect(totals.join("\n")).not.toContain("titles");
-    expect(totals.join("\n")).not.toContain('"title"');
+    expect(withWeb[5]).toBe(
+      'web = split_url_events(query_bucket("aw-watcher-web-chrome_AbsPC"));'
+    );
+    expect(withWeb[6]).toContain('"sites": merge_events_by_keys(web, ["title", "$domain"])');
+    expect(withWeb.join("\n")).not.toContain('"url"');
   });
 });

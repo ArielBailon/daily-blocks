@@ -45,18 +45,16 @@ export async function ping(): Promise<void> {
   await getJson("/api/0/info");
 }
 
-// One raw result per period, in the same order. The upload script (46b)
-// passes buildTotalsQuery so no title is requested.
+// One raw result per period, in the same order.
 export async function queryPeriods(
   connection: AwConnection,
-  periods: string[],
-  build: typeof buildQuery = buildQuery
+  periods: string[]
 ): Promise<unknown[]> {
   const results = await getJson("/api/0/query/", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      query: build(connection.buckets, connection.rules),
+      query: buildQuery(connection.buckets, connection.rules),
       timeperiods: periods,
     }),
   });
