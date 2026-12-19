@@ -8,7 +8,7 @@ import { listPresets } from "@/lib/presets";
 import { getActiveSession } from "@/lib/focus/service";
 import { FocusProvider } from "@/components/focus/FocusProvider";
 import { FocusBar } from "@/components/focus/FocusBar";
-import { PcTimePanel } from "@/components/activitywatch/PcTimePanel";
+import { UsagePanel } from "@/components/usage/UsagePanel";
 import { DistractionAlert } from "@/components/activitywatch/DistractionAlert";
 import { formatDateLong } from "@/lib/fitness/format";
 import { ScreenTransition } from "@/components/layout/ScreenTransition";
@@ -84,7 +84,7 @@ export default async function HoyPage({
 
           <div className="flex flex-col gap-6 md:flex-row-reverse md:items-start">
             <div className="flex flex-col gap-6 md:w-72 md:shrink-0 md:empty:hidden">
-              <PcTimePanel dateKey={dateKey} />
+              {!isFuture && <UsagePanel dateKey={dateKey} todayKey={day.today} />}
             </div>
             <div className="min-w-0 flex-1">
               {blocks.length === 0 ? (

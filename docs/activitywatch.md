@@ -10,6 +10,10 @@ Desde la feature 46 se guardan en la base de datos los totales diarios por app
 y categoría (ver "Tiempo de uso" en `docs/mobile-api.md`); los títulos de
 ventana y las URLs siguen sin salir de la PC.
 
+El panel "Tiempo de uso" tiene dos pestañas: "PC" lee ActivityWatch y "Celular"
+muestra lo que subió la app Android (hoy y los 7 días anteriores), también con
+ActivityWatch apagado.
+
 Por ahora es solo para escritorio: en pantallas angostas (el celular) no se
 muestra nada ni se hace ninguna consulta.
 

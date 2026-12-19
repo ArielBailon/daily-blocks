@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { parseDateKey, toDateKey, zonedTimeToUtc } from "@/lib/date";
+import { USAGE_WINDOW_DAYS } from "@/lib/usage/phone";
 
 // Usage time (46a). The client sends the calendar day it measured (an
 // exception to "the server decides today"), accepted only from today - 7 to
 // today by the server's clock.
 
-export const USAGE_WINDOW_DAYS = 7;
 export const MAX_DAY_SECONDS = 86_400;
 const MEASURED_AT_SKEW_MS = 5 * 60_000;
 const DAY_MS = 86_400_000;

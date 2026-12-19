@@ -393,7 +393,7 @@
       según su título. En el panel cada sitio lleva su color y "Otros" se
       abre. La subida desde la PC usa las mismas reglas y sigue mandando solo
       totales.
-- [ ] 49. Uso del celular en la web - el panel de Hoy e Historial pasa a tener
+- [x] 49. Uso del celular en la web - el panel de Hoy e Historial pasa a tener
       pestañas "PC" y "Celular". Celular muestra total, desbloqueos,
       "actualizado hace N min", categorías y apps desde
       `GET /api/usage/days/[date]` (hoy y los 7 días anteriores), se actualiza

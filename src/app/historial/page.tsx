@@ -6,7 +6,7 @@ import { BLOCK_TAG_LABELS } from "@/lib/block-tags";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { HistoryDatePicker } from "@/components/historial/HistoryDatePicker";
 import { FocusCard } from "@/components/historial/FocusCard";
-import { PcTimePanel } from "@/components/activitywatch/PcTimePanel";
+import { UsagePanel } from "@/components/usage/UsagePanel";
 import { loadFocusSessionsByDay } from "@/lib/focus/load";
 import { summarizeFocus } from "@/lib/focus/metrics";
 import { ScreenTransition } from "@/components/layout/ScreenTransition";
@@ -88,7 +88,7 @@ export default async function HistorialPage({
               ) : (
                 <div className="flex flex-col gap-6 md:flex-row-reverse md:items-start">
                   <div className="flex flex-col gap-6 md:w-72 md:shrink-0 md:empty:hidden">
-                    <PcTimePanel dateKey={toDateKey(date)} />
+                    <UsagePanel dateKey={toDateKey(date)} todayKey={toDateKey(today)} />
                     {focus && <FocusCard summary={focus} />}
                   </div>
 
