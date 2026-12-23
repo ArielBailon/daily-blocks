@@ -33,23 +33,6 @@ user it may stay fast for a long time.
 `loadProgressionStatus`. Leave the rest until a measurement shows it is slow.
 **Resolution:**
 
-### F-17 [P3] open - Request validators and the autosave logic have no tests
-
-**File:** src/lib/validation/day.ts:1
-**Found:** 2026-12-17 by /audit (scope: full; lens: tests)
-**Why it matters:** The standards put validators in the test scope, but
-`validation/day.ts` and `validation/preset.ts` have no test file. The autosave
-merge, retry and exit logic in `useSessionAutosave.ts` and the `updateDraft`
-transaction are also untested, which is where F-08 and F-12 were found. The 874
-existing tests pass, with none skipped or focused.
-**Suggested fix:** Add small tests for the two validators, and cover the autosave
-and `updateDraft` behavior as part of the F-08 and F-12 repairs.
-**Resolution:** Partly covered 2026-12-17: the autosave logic now has
-`src/lib/fitness/autosave.test.ts`. Still missing: `validation/day.ts`,
-`validation/preset.ts` and `updateDraft`.
-Note 2026-12-23: `updateDraft` is now covered in `sessions.test.ts`. Still missing: `validation/day.ts` and
-`validation/preset.ts`.
-
 ### F-19 [P3] unverified - A save that never answers holds the whole queue
 
 **File:** src/components/fitness/useSessionAutosave.ts:19
@@ -91,3 +74,19 @@ history by hand.
 `returning` session.
 **Resolution:** Note 2026-12-17 (F-21): `routine-status.ts` and `session-summary.ts` now also
 carry the mark from the database, with no test either.
+
+### F-26 [P3] open - Some rejected bodies answer in English
+
+**File:** src/lib/validation/day.ts:14
+**Found:** 2026-12-23 by /audit (scope: current; lens: quality)
+**Why it matters:** `docs/mobile-api.md:82` says the messages are in Spanish and
+can be shown as they are. Fields without their own message use Zod's English
+text: `presetId: 0` answers "Too small: expected number to be >0". The same
+happens with `confirmRemoval`, `copyFromId` (`preset.ts:32`), the exercise ids
+of `sessionUpdateInput` (`fitness.ts`) and any body that is not an object. The
+request is still rejected, and the web only sends valid values there, so only a
+bug in a client would show it.
+**Suggested fix:** Set Zod's built-in Spanish locale once
+(`z.config(z.locales.es())`) where every validator loads it. The messages
+written by hand keep priority. Add one test with a `presetId` of 0.
+**Resolution:**
