@@ -91,6 +91,13 @@ explicit-only `autopilot` and `continuous`.
 - Never create or edit `blueprint/.state/run.json` directly. Tracked skills
   record dashboard activity through the managed helper.
 
+## API docs
+
+`/docs` shows the OpenAPI document built in `src/lib/openapi/`. A new or changed
+endpoint is documented there in the same commit; `src/lib/openapi/pending.ts`
+lists the ones not documented yet, and `npm test` fails for any other route.
+Endpoints used by Android also stay in `docs/mobile-api.md`.
+
 ## Commands
 
 - Dev server: `npm run dev` (http://localhost:3000)

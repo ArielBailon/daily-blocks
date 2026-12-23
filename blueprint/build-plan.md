@@ -398,3 +398,13 @@
       "actualizado hace N min", categorías y apps desde
       `GET /api/usage/days/[date]` (hoy y los 7 días anteriores), se actualiza
       cada minuto y funciona aunque ActivityWatch esté apagado.
+- [ ] 50. Documentación de la API - página interactiva en `/docs`, como la de
+      FastAPI, detrás del login: OpenAPI 3.1 generado con `zod-openapi` desde
+      los esquemas Zod y mostrado con Scalar.
+    - [x] 50a. Base y API de lectura de Fitness - `/docs`,
+          `/api/openapi.json`, los 7 endpoints de `/api/v1/fitness/*` y un
+          test que falla si una ruta no está documentada ni en la lista de
+          pendientes.
+    - [ ] 50b. Resto de la API - auth, días, plantillas, foco, entreno,
+          ajustes, uso y push, por grupos, hasta vaciar la lista de
+          pendientes.

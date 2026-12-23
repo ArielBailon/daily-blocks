@@ -1,6 +1,6 @@
 # daily-blocks - Project Overview
 
-<!-- blueprint:source-hash 13b757111a62fcab2e0980e23865c33f700099bc5f10d69fc091828b77c804bc -->
+<!-- blueprint:source-hash 762b91c61ab64bb2deb9a7fc68500c4d7c9d7b601aee0f4df1d65570a38ccf0c -->
 
 > A personal day planner that splits the day into 30-minute blocks, each with
 > a free-text activity, an optional tag and a completion checkbox, keeps an
@@ -45,9 +45,8 @@ view and the gym.
 
 ## Features
 
-Features 1-46 are built (no 36 or 39); 47 (gym warm-up and cool-down
-checklist, 47a-47d) is planned. 30-35 are the Workout Engine master
-plan. 1-10 were the original template-based checklist;
+Features 1-49 are built (no 36 or 39); 50 (API docs) is planned. 30-35 are
+the Workout Engine master plan. 1-10 were the original template-based checklist;
 11-16 moved the app to the block planner and retired the template model. The
 headline is **"Hoy" as block planning (13)**. 17 made the app installable.
 18-21 add the **Winter Arc**: a 90-day challenge measured only from block tags
@@ -196,6 +195,10 @@ removed the Ahora half of 29.
 49. **Uso del celular en la web** - "PC" and "Celular" tabs in the panel;
     Celular reads `GET /api/usage/days/[date]` every minute, without
     ActivityWatch.
+50. **Documentación de la API** - interactive `/docs` behind the login:
+    OpenAPI 3.1 from the Zod schemas (`zod-openapi`), shown with Scalar. 50a
+    base, `/api/openapi.json`, `/api/v1/fitness/*` and a route coverage test.
+    50b the rest of the API.
 
 ## Data model
 
@@ -237,12 +240,12 @@ removed the Ahora half of 29.
   are hidden from "Añadir ejercicio").
 - `RoutineDay` - `key`, `label`, `subtitle`, `dayOfWeek` (1 = Monday), `order`;
   has many `RoutineExercise` (`order`, `sets`, `reps` as text such as
-  `"12–15"`, `rir`, `note?`). Its `RoutineDayMobility` warm-up/cool-down
-  text is replaced in 47a by the checklist file, keyed by `RoutineDay.key`.
+  `"12–15"`, `rir`, `note?`). Warm-up and
+  cool-down come from the checklist file, keyed by `RoutineDay.key` (47a).
 - `WorkoutSession` - `routineDayId?`, `name`, `date`, `status`
   (`IN_PROGRESS | COMPLETED | DISCARDED`, one IN_PROGRESS at a time),
   `startedAt`, `finishedAt?`, `durationMin?`, checked Entrada and Salida item
-  ids (47a; replace the index-based warmup/cooldown checks),
+  ids (47a),
   `cardioDone`, walk metrics `walkInclinePct?`, `walkSpeedKmh?`,
   `walkDistanceKm?`, `walkDurationMin?` (37); has many `SessionExercise` (`exerciseId`, `order`, `target`
   text snapshot, `note?`, `isPR`, `bestWeight?`, `bestReps?`), each with
@@ -289,7 +292,6 @@ removed the Ahora half of 29.
 - **`web-push` with VAPID** (30b) - standard Web Push, no Firebase SDK.
 - **Upstash QStash** (30c) - deferred messages (`Upstash-Not-Before`), free
   tier 1,000/day, behind the replaceable `PushScheduler` interface.
-- **Password hash** (30a) - bcrypt or argon2, decided in the 30a spec.
 
 ## Monetization
 
@@ -352,9 +354,6 @@ mobile viewport. From 45 the web app is named **Kairos** (icons from
 - The code makes the "Kairos" preset the default palette (45), but
   `project-plan.md` §4 still says that without a row the Grafito palette is
   used, and `docs/mobile-plan.md` §9 still leaves it open.
-- The usage model asks for additive migrations, but 47a drops
-  `RoutineDayMobility` and the index-based checks (approved in
-  `decisions.md`).
 - `/plantillas` (routine presets for "Generar día", model `RoutinePreset`)
   exists in the code and the NavBar, but neither plan describes it; feature 19
   still says the default blocks are a code constant and that templates do not

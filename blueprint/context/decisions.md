@@ -45,3 +45,4 @@
 - [46b, 48] El script de la PC puede leer títulos y dominios de ActivityWatch dentro de la PC, para que el celular y la web den los mismos totales; solo se suben totales: «para el 3 sí» (2026-12-18). Reemplaza el «no pide títulos» de la 46b.
 - [46, 49] Uso del celular en la web, antes fuera de alcance, ahora se quiere: «que en la pc pueda ver el uso de mi celular, en mi celular ya coexisten los dos» (2026-12-18).
 - [48, 49] «sí, implementa la 48 y añade la 49 al plan» (2026-12-18).
+- [50] Documentación de la API con `zod-openapi` y Scalar en `/docs`, por fases: «Ok, hazlo. Colócalo como una nueva feature.» (2026-12-22).
