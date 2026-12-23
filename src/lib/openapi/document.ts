@@ -21,6 +21,9 @@ import { settingsPaths } from "./fitness-settings";
 import { workoutPaths } from "./fitness-workout";
 import { focusPaths } from "./focus";
 import { presetPaths } from "./presets";
+import { pushPaths } from "./push";
+import { appSettingsPaths } from "./settings";
+import { usagePaths } from "./usage";
 
 const BAD_REQUEST = { "400": "Parámetros inválidos" };
 
@@ -68,7 +71,7 @@ const definition: ZodOpenApiObject = {
       "",
       "Los endpoints que empiezan con **Cambia datos reales** guardan lo que envíes, también desde esta página.",
       "",
-      "Todavía faltan apariencia, ajustes de notificaciones, uso y push. Las reglas para la app Android (versión mínima, compatibilidad, modo offline) están en `docs/mobile-api.md`.",
+      "Las reglas para la app Android (versión mínima, compatibilidad, modo offline) están en `docs/mobile-api.md`.",
     ].join("\n"),
   },
   servers: [{ url: "/" }],
@@ -83,6 +86,9 @@ const definition: ZodOpenApiObject = {
     "Fitness: historial y progreso",
     "Fitness: peso, meta y descarga",
     "Fitness: ajustes",
+    "Ajustes",
+    "Tiempo de uso",
+    "Notificaciones push",
     "Fitness (lectura)",
   ].map((name) => ({ name })),
   components: {
@@ -103,6 +109,11 @@ const definition: ZodOpenApiObject = {
         scheme: "bearer",
         description: "`API_READ_TOKEN`: solo lectura, en los endpoints que lo indican.",
       },
+      usageToken: {
+        type: "http",
+        scheme: "bearer",
+        description: "`USAGE_PC_TOKEN`: solo para que la PC suba su uso y sus reglas.",
+      },
     },
   },
   paths: {
@@ -115,6 +126,9 @@ const definition: ZodOpenApiObject = {
     ...historyPaths,
     ...bodyPaths,
     ...settingsPaths,
+    ...appSettingsPaths,
+    ...usagePaths,
+    ...pushPaths,
     // Its GET and POST belong to different groups.
     "/api/fitness/sessions": {
       ...historyPaths["/api/fitness/sessions"],

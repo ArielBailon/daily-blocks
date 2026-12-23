@@ -73,16 +73,24 @@ describe("openApiDocument", () => {
     expect(responses("/api/v1/fitness/progression")).toEqual(["200", "400", "401", "404", "500"]);
   });
 
-  // The table in src/lib/auth/gate.ts: login is public, API_READ_TOKEN opens
+  // The table in src/lib/auth/gate.ts: login and deliver are public, API_READ_TOKEN opens
   // only the read API, and a session opens everything.
   it("says what opens each endpoint", () => {
     const READ = [...V1, "/api/days", "/api/arc/stats"];
+    // QStash signs its calls to deliver; the PC token only uploads usage.
+    const PUBLIC = ["/api/auth/login", "/api/push/deliver"];
+    const PC = ["put /api/usage/rules", "put /api/usage/days/{date}/{device}"];
     for (const { method, path, op } of operations()) {
       const schemes = op.security!.map((s) => Object.keys(s)[0]);
       const expected =
-        path === "/api/auth/login"
+        PUBLIC.includes(path)
           ? []
-          : ["session", "sessionToken", ...(READ.includes(path) ? ["readToken"] : [])];
+          : [
+              "session",
+              "sessionToken",
+              ...(READ.includes(path) ? ["readToken"] : []),
+              ...(PC.includes(`${method} ${path}`) ? ["usageToken"] : []),
+            ];
       expect(schemes, `${method} ${path}`).toEqual(expected);
       if (expected.length > 0) expect(op.responses, path).toHaveProperty("401");
     }

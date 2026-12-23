@@ -9,6 +9,14 @@ export const instant = (description: string) =>
 export const errorBody = z
   .object({ error: z.string().meta({ description: "Mensaje en español." }) })
   .meta({ id: "Error" });
+export const fieldErrorBody = z
+  .object({
+    error: z.string().meta({ description: "Mensaje en español." }),
+    field: z.string().nullable().optional().meta({
+      description: "El campo rechazado. `null` o ausente si el error no es de un campo.",
+    }),
+  })
+  .meta({ id: "FieldError" });
 const unauthorizedBody = z
   .object({ error: z.literal("No autorizado"), code: z.literal("UNAUTHORIZED") })
   .meta({ id: "Unauthorized" });
@@ -24,11 +32,13 @@ export const jsonBody = (schema: z.ZodType, example: unknown, required = true) =
 });
 
 // Who opens an endpoint, as decided by src/lib/auth/gate.ts.
-const SECURITY: Record<"public" | "session" | "read", Record<string, string[]>[]> = {
+const SECURITY: Record<"public" | "session" | "read" | "usage", Record<string, string[]>[]> = {
   public: [],
   session: [{ session: [] }, { sessionToken: [] }],
   // Also API_READ_TOKEN.
   read: [{ session: [] }, { sessionToken: [] }, { readToken: [] }],
+  // Also USAGE_PC_TOKEN.
+  usage: [{ session: [] }, { sessionToken: [] }, { usageToken: [] }],
 };
 
 export const WRITE_WARNING = "**Cambia datos reales.**";

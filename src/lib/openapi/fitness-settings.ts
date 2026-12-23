@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { fitnessSettingsInput } from "@/lib/validation/fitness";
-import { json, jsonBody, operation } from "./common";
+import { fieldErrorBody, json, jsonBody, operation } from "./common";
 
 const tag = "Fitness: ajustes";
 
@@ -45,15 +45,7 @@ export const settingsPaths: ZodOpenApiPathsObject = {
       requestBody: jsonBody(fitnessSettingsInput, { restIsolationSec: 90 }),
       responses: {
         "200": json("Todos los ajustes", settingsResponse),
-        "400": json(
-          "Cuerpo inválido o sin cambios",
-          z.object({
-            error: z.string(),
-            field: z.string().nullable().optional().meta({
-              description: "El campo rechazado. No viene si el cuerpo no es JSON.",
-            }),
-          }),
-        ),
+        "400": json("Cuerpo inválido o sin cambios", fieldErrorBody),
         "500": "Error inesperado",
       },
     }),
