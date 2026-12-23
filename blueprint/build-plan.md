@@ -410,3 +410,59 @@
     - [x] 50c. Fitness - los 22 endpoints de `/api/fitness/*`.
     - [x] 50d. Ajustes, uso y push - 13 endpoints; la lista de pendientes
           queda vacía.
+
+> **Reestructuración de Kairos (51–54), pedida el 2026-12-23.** Ningún push a
+> origin hasta que las cuatro estén terminadas y el usuario lo apruebe: cada
+> feature se cierra con merge local a `master`.
+> El entorno local usa la misma base de datos que producción: las migraciones
+> de 54 solo añaden tablas y cada una se aplica con un sí del usuario.
+
+- [ ] 51. Kairos como único nombre - "daily-blocks" y "Depth30" desaparecen del
+      código, los documentos vivos, GitHub y la carpeta local. El repo pasa a
+      llamarse `kairos-web`, la pareja de `kairos-android`.
+    - [ ] 51a. Nombre dentro del repo - `package.json` y su lock, README,
+          AGENTS.md, CLAUDE.md, `project-overview.md`, DESIGN.md, PRODUCT.md,
+          `docs/`, la caché de `sw.js`, la clave de `localStorage` del preset
+          de foco Personalizado (vuelve una vez a 25/5), el link a la guía de
+          ActivityWatch, comentarios y tests. No cambian: `blueprint/history/`
+          y las citas de `decisions.md` (son registro), la regla que reconoce
+          "Depth30" en títulos viejos de ActivityWatch, ni la cookie
+          `db_session` (renombrarla cierra la sesión de la web).
+    - [ ] 51b. GitHub y carpeta local - renombrar el repo en GitHub (el link
+          viejo redirige), su descripción y su web
+          (`https://kairos.arielbailon.dev`), la URL de `origin` y la carpeta
+          local. Con la carpeta cambian la ruta de la tarea de Windows "Subida
+          de uso" y la carpeta de memoria de Claude Code. Comprobar que Vercel
+          sigue conectado al repo y que la subida de uso funciona. La carpeta
+          se renombra con el editor y las sesiones cerrados.
+- [ ] 52. Quitar Historial de la web - salen `/historial`, su pestaña y los
+      componentes que solo usa esa página. Se conservan `GET /api/days`,
+      `GET /api/days/[date]`, las métricas de foco que sirven y todos los
+      datos; Android los sigue usando. Los días pasados se siguen cerrando
+      solos al abrir Hoy. El Historial de entrenos dentro de Fitness no cambia.
+- [ ] 53. Quitar Winter Arc por completo - salen `/winter-arc`, su pestaña, sus
+      componentes, `src/lib/arc/`, `GET /api/arc/stats` con su permiso para
+      `API_READ_TOKEN`, sus tests, su parte de `/docs` y `docs/mobile-api.md`,
+      y las métricas de foco y los colores que solo usaba esa vista. No tiene
+      tablas propias, así que no hay migración ni se borran datos. Las
+      etiquetas de bloque (Deep, Gym, Walk, Job Hunting, Pantallas) se quedan:
+      las usan Hoy, el foco y los avisos. Android tiene una pestaña Winter Arc
+      que lee ese endpoint: se quita en `kairos-android` y se instala esa
+      versión antes del push de este repo.
+- [ ] 54. Biblioteca - sección nueva en la barra inferior, que queda en Hoy ·
+      Fitness · Biblioteca · Más. Base de conocimiento con tres pestañas
+      arriba, como Fitness: Libros, Entertainment y Resources. Cada una es una
+      lista con CRUD completo: fila para añadir al final, edición en la misma
+      fila con guardado automático y eliminar con confirmación. Filas y líneas
+      de `DESIGN.md` (mundo A), cómoda en el celular. Cada lista tiene su
+      tabla (migración aditiva) y sus endpoints, documentados en `/docs`.
+    - [ ] 54a. Sección y Libros - `/biblioteca` con sus pestañas y la primera
+          lista: título, autor, leído (checkbox) y rating (entero de 0 a 10,
+          puede quedar vacío). Solo el título es obligatorio.
+    - [ ] 54b. Entertainment - título, tipo (Serie, Película, Anime, Manga,
+          Otro), vista (checkbox), rating (como en Libros) y opinión (texto
+          libre). Título y tipo son obligatorios.
+    - [ ] 54c. Resources - link y tipo (Estudio, Guía, Artículo, Otro), los dos
+          obligatorios. Pensada para guardar rápido: pegar el link, elegir
+          tipo y listo. Solo acepta links `http` y `https`, y se abren en una
+          pestaña nueva.
