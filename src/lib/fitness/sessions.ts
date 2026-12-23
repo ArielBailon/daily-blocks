@@ -241,12 +241,14 @@ const returnSessionOf = (n: number | null): 1 | 2 | 3 | null =>
   n === 1 || n === 2 || n === 3 ? n : null;
 
 async function toDto(row: SessionRow): Promise<SessionDto> {
-  const deloadWeeks = (await prisma.deloadWeek.findMany({ select: { startDate: true } })).map((w) => ({
-    startDate: toDateKey(w.startDate),
-  }));
-  const [previous, history, settings, elbowPain, allExercises, paceSecPerSet] = await Promise.all([
+  // Only the history needs the deload weeks first; the other reads start with them.
+  const weeks = prisma.deloadWeek
+    .findMany({ select: { startDate: true } })
+    .then((rows) => rows.map((w) => ({ startDate: toDateKey(w.startDate) })));
+  const [deloadWeeks, previous, history, settings, elbowPain, allExercises, paceSecPerSet] = await Promise.all([
+    weeks,
     Promise.all(row.exercises.map((e) => loadPrevious(row.id, e.exerciseId))),
-    Promise.all(row.exercises.map((e) => loadHistory(row.id, e.exerciseId, deloadWeeks))),
+    weeks.then((w) => Promise.all(row.exercises.map((e) => loadHistory(row.id, e.exerciseId, w)))),
     getFitnessSettings(),
     loadElbowPain(row.id),
     // Substitute candidates (34a): the whole catalog is small, one query.

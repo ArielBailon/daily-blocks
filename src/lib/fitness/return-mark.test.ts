@@ -8,22 +8,45 @@ const db = vi.hoisted(() => ({
   // Completed entries of the exercise, newest first.
   entries: [] as unknown[],
   slots: [] as unknown[],
+  // Mondays of the deload weeks; the query answers once `weeksReady` resolves.
+  weeks: [] as Date[],
+  weeksReady: Promise.resolve(),
+  // The other reads, in the order they start, and the filter of the last history read.
+  reads: [] as string[],
+  historyWhere: null as unknown,
 }));
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
-    fitnessSettings: { findUnique: async () => null },
-    deloadWeek: { findMany: async () => [] },
-    exercise: { findMany: async () => [] },
-    routineExercise: { findMany: async () => db.slots },
-    sessionExercise: { findMany: async () => db.entries, findFirst: async () => null },
-    workoutSession: {
-      findUnique: async () => db.session,
-      findFirst: async () => null,
-      findMany: async () => [],
+vi.mock("@/lib/prisma", () => {
+  const read = <T>(name: string, result: T) => {
+    db.reads.push(name);
+    return result;
+  };
+  return {
+    prisma: {
+      fitnessSettings: { findUnique: async () => read("settings", null) },
+      deloadWeek: {
+        findMany: async () => {
+          await db.weeksReady;
+          return db.weeks.map((startDate) => ({ startDate }));
+        },
+      },
+      exercise: { findMany: async () => read("catalog", []) },
+      routineExercise: { findMany: async () => db.slots },
+      sessionExercise: {
+        findMany: async ({ where }: { where: unknown }) => {
+          db.historyWhere = where;
+          return read("history", db.entries);
+        },
+        findFirst: async () => read("previous", null),
+      },
+      workoutSession: {
+        findUnique: async () => db.session,
+        findFirst: async () => read("elbow", null),
+        findMany: async () => read("pace", []),
+      },
     },
-  },
-}));
+  };
+});
 
 import { loadRoutineStatus } from "./routine-status";
 import { loadSessionSummary } from "./session-summary";
@@ -54,9 +77,9 @@ const setRows = (weightKg: number, reps: number[]) =>
     restSecActual: null,
   }));
 
-const entry = (returnSession: number | null, weightKg: number, reps: number[]) => ({
+const entry = (returnSession: number | null, weightKg: number, reps: number[], date = "2026-12-01") => ({
   exerciseId: 100,
-  session: { date: new Date("2026-12-01T00:00:00Z"), returnSession },
+  session: { date: new Date(`${date}T00:00:00Z`), returnSession },
   sets: setRows(weightKg, reps),
 });
 
@@ -104,6 +127,10 @@ beforeEach(() => {
   db.session = null;
   db.entries = [];
   db.slots = [];
+  db.weeks = [];
+  db.weeksReady = Promise.resolve();
+  db.reads = [];
+  db.historyWhere = null;
 });
 
 describe("the return mark reaches the engine", () => {
@@ -125,5 +152,58 @@ describe("the return mark reaches the engine", () => {
     const result = await loadSessionSummary(1);
     expect(result?.kind === "ok" && result.summary.next[0].status).toBe(status);
     expect((await loadRoutineStatus())[0].suggestion.status).toBe(status);
+  });
+});
+
+describe("deload weeks and the history", () => {
+  const monday = new Date("2026-11-30T00:00:00Z");
+  const holdWeeks = () => {
+    let release = () => {};
+    db.weeksReady = new Promise((resolve) => (release = resolve));
+    return () => release();
+  };
+
+  it("the open session only makes the history wait for the weeks", async () => {
+    db.session = session("IN_PROGRESS", null);
+    const release = holdWeeks();
+    const loading = loadSessionDto(1);
+    await vi.waitFor(() =>
+      expect([...db.reads].sort()).toEqual(["catalog", "elbow", "pace", "previous", "settings"])
+    );
+    release();
+    await loading;
+    expect(db.reads).toContain("history");
+  });
+
+  it("the summary reads the history without waiting for the weeks", async () => {
+    db.session = session("COMPLETED", null);
+    const release = holdWeeks();
+    const loading = loadSessionSummary(1);
+    await vi.waitFor(() => expect(db.reads).toContain("history"));
+    release();
+    await loading;
+  });
+
+  it("the open session leaves out the sessions of a deload week, Monday to Sunday", async () => {
+    db.session = session("IN_PROGRESS", null);
+    db.weeks = [monday];
+    await loadSessionDto(1);
+    expect(db.historyWhere).toMatchObject({
+      session: { NOT: [{ date: { gte: monday, lte: new Date("2026-12-06T00:00:00Z") } }] },
+    });
+  });
+
+  it("the summary sets the next target from before the deload week", async () => {
+    db.session = session("COMPLETED", null);
+    db.weeks = [monday];
+    db.entries = [
+      entry(null, 40, [8, 8, 8], "2026-12-01"),
+      entry(null, 60, [10, 9, 8], "2026-11-24"),
+      entry(null, 60, [9, 9, 8], "2026-11-17"),
+    ];
+    const result = await loadSessionSummary(1);
+    expect(result?.kind === "ok" && result.summary.next[0].reason).toBe(
+      "Suma una rep por serie con 60 kg (hasta 12)."
+    );
   });
 });

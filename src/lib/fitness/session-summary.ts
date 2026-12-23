@@ -82,22 +82,23 @@ export async function loadSessionSummary(
   // One query for all exercises: their 5 newest completed entries up to this
   // session, without the ones in a deload week.
   const exerciseIds = [...new Set(row.exercises.map((e) => e.exerciseId))];
-  const deloadWeeks = (await prisma.deloadWeek.findMany({ select: { startDate: true } })).map((w) => ({
-    startDate: toDateKey(w.startDate),
-  }));
-  const entries = await prisma.sessionExercise.findMany({
-    where: {
-      exerciseId: { in: exerciseIds },
-      session: { status: "COMPLETED", startedAt: { lte: row.startedAt } },
-      sets: { some: { completed: true, reps: { gt: 0 } } },
-    },
-    orderBy: [{ session: { date: "desc" } }, { session: { startedAt: "desc" } }],
-    select: {
-      exerciseId: true,
-      session: { select: { date: true, returnSession: true } },
-      sets: { where: { completed: true, reps: { gt: 0 } }, orderBy: { setNumber: "asc" } },
-    },
-  });
+  const [weeks, entries] = await Promise.all([
+    prisma.deloadWeek.findMany({ select: { startDate: true } }),
+    prisma.sessionExercise.findMany({
+      where: {
+        exerciseId: { in: exerciseIds },
+        session: { status: "COMPLETED", startedAt: { lte: row.startedAt } },
+        sets: { some: { completed: true, reps: { gt: 0 } } },
+      },
+      orderBy: [{ session: { date: "desc" } }, { session: { startedAt: "desc" } }],
+      select: {
+        exerciseId: true,
+        session: { select: { date: true, returnSession: true } },
+        sets: { where: { completed: true, reps: { gt: 0 } }, orderBy: { setNumber: "asc" } },
+      },
+    }),
+  ]);
+  const deloadWeeks = weeks.map((w) => ({ startDate: toDateKey(w.startDate) }));
   const historyByExercise = new Map<
     number,
     { sets: { weightKg: number | null; reps: number | null; completed: boolean; rir: number | null }[]; returning?: boolean }[]

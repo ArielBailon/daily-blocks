@@ -31,7 +31,8 @@ This grows with the training history. There is no profiling evidence, and for on
 user it may stay fast for a long time.
 **Suggested fix:** Reuse the already loaded routine status in
 `loadProgressionStatus`. Leave the rest until a measurement shows it is slow.
-**Resolution:**
+**Resolution:** Note 2026-12-23 (F-20): measured from this PC with 9 exercises, one history query for all of them opened
+a workout in 736 ms instead of 1,044 ms. It reads the whole history of those exercises. The other points are not measured.
 
 ### F-19 [P3] unverified - A save that never answers holds the whole queue
 
@@ -46,18 +47,4 @@ on a phone.
 **Suggested fix:** If it shows up at the gym, pass
 `signal: AbortSignal.timeout(...)` to that `fetch`, so a hung save fails and is
 retried. Do not add it before that.
-**Resolution:**
-
-### F-20 [P3] open - Opening a workout or a summary waits for one more query in series
-
-**File:** src/lib/fitness/sessions.ts:242
-**Found:** 2026-12-17 by /audit (scope: current; lens: performance)
-**Why it matters:** The F-09 repair loads the deload weeks before the parallel
-reads of `toDto`, where the old lookup ran in parallel, and adds the same wait to
-`session-summary.ts`. Measured from this PC against the real database: about
-100 ms of the 1,060 ms that opening a workout takes. From the deployed server it
-should be less, but that was not measured. The query and its mapping are also
-repeated in `routine-status.ts`, `deload-state.ts` and `api-v1.ts`.
-**Suggested fix:** Start the query together with the others and chain only the
-history reads on it. Share one loader if those lines are touched anyway.
 **Resolution:**
