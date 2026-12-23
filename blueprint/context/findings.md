@@ -61,15 +61,3 @@ repeated in `routine-status.ts`, `deload-state.ts` and `api-v1.ts`.
 **Suggested fix:** Start the query together with the others and chain only the
 history reads on it. Share one loader if those lines are touched anyway.
 **Resolution:**
-
-### F-27 [P3] open - No test notices if the return mark is not saved
-
-**File:** src/lib/fitness/sessions.ts:484
-**Found:** 2026-12-23 by /audit (scope: current; lens: tests)
-**Why it matters:** The mark is written in two places: `createSession` stores the automatic return after a break, and
-`updateDraft` (line 577) stores the manual one. Removing either write leaves all 1109 tests passing; for
-`createSession` lint only warns about an unused variable. Without the write, the session starts at full weight after a
-break and later sessions do not know it was a return. Both writes work today.
-**Suggested fix:** In `sessions.test.ts`, add one `createSession` case after a long break that checks the stored
-`returnSession`, and one `updateDraft` case that sends `returnSession: 1` and then `null`.
-**Resolution:**

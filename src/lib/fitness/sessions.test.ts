@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // A database with one session (id 1) and one slot (id 10) of exercise 100. It
 // records the calls in order and whether the transaction was kept or undone.
@@ -13,6 +13,9 @@ const db = vi.hoisted(() => ({
   outcome: null as "committed" | "rolled back" | null,
   // The data of the last workoutSession.update.
   updated: null as unknown,
+  // The newest completed session, and the data of the last workoutSession.create.
+  lastDone: null as { date: Date; returnSession: number | null } | null,
+  created: null as unknown,
 }));
 
 vi.mock("@/lib/prisma", () => {
@@ -67,7 +70,18 @@ vi.mock("@/lib/prisma", () => {
   return {
     prisma: {
       fitnessSettings: { findUnique: async () => null },
-      workoutSession: { findUnique: async () => call("session.read", session()) },
+      routineDay: { findUnique: async () => ({ id: 1, label: "Push", exercises: [] }) },
+      deloadWeek: { findFirst: async () => null },
+      workoutSession: {
+        findUnique: async () => call("session.read", session()),
+        // createSession asks for the open session, the newest completed one and the newest walk.
+        findFirst: async ({ where }: { where: { status: string; cardioDone?: boolean } }) =>
+          where.status === "COMPLETED" && !where.cardioDone ? db.lastDone : null,
+        create: async ({ data }: { data: unknown }) => {
+          db.created = data;
+          return { id: 2 };
+        },
+      },
       $transaction: async (run: (client: typeof tx) => Promise<unknown>) => {
         try {
           const result = await run(tx);
@@ -82,7 +96,7 @@ vi.mock("@/lib/prisma", () => {
   };
 });
 
-import { applyRestOp, finishSession, loadChecklist, setChecklistItem, updateDraft } from "./sessions";
+import { applyRestOp, createSession, finishSession, loadChecklist, setChecklistItem, updateDraft } from "./sessions";
 
 const sets = [{ weightKg: 50, reps: 10, completed: true, rir: null }];
 const note = { exerciseNotes: [{ exerciseId: 100, notes: "Asiento 4" }] };
@@ -98,6 +112,8 @@ beforeEach(() => {
     calls: [],
     outcome: null,
     updated: null,
+    lastDone: null,
+    created: null,
   });
 });
 
@@ -140,6 +156,37 @@ describe("updateDraft", () => {
     db.failOn = "sets.create";
     await expect(updateDraft(1, { exercises: [{ id: 10, sets }] })).rejects.toThrow("connection lost");
     expect(db.outcome).toBe("rolled back");
+  });
+});
+
+describe("saving the return mark (33)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2026-12-11T17:00:00Z"), toFake: ["Date"] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ["1 after a 10-day break", "2026-12-01", null, 1],
+    ["2 the day after return session 1", "2026-12-10", 1, 2],
+    ["null without a break", "2026-12-10", null, null],
+  ])("createSession stores %s", async (_name, date, returnSession, stored) => {
+    db.lastDone = { date: new Date(`${date}T00:00:00Z`), returnSession };
+    expect(await createSession("push")).toEqual({ ok: true, id: 2 });
+    expect(db.created).toMatchObject({ returnSession: stored });
+  });
+
+  it("updateDraft stores the manual return and its removal", async () => {
+    expect(await updateDraft(1, { returnSession: 1 })).toEqual({ ok: true });
+    expect(db.updated).toEqual({ returnSession: 1 });
+    expect(await updateDraft(1, { returnSession: null })).toEqual({ ok: true });
+    expect(db.updated).toEqual({ returnSession: null });
+  });
+
+  it("updateDraft leaves the mark alone when the request does not bring it", async () => {
+    await updateDraft(1, { cardioDone: true });
+    expect(db.updated).toEqual({ cardioDone: true });
   });
 });
 
