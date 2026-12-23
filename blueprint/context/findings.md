@@ -47,6 +47,8 @@ and `updateDraft` behavior as part of the F-08 and F-12 repairs.
 **Resolution:** Partly covered 2026-12-17: the autosave logic now has
 `src/lib/fitness/autosave.test.ts`. Still missing: `validation/day.ts`,
 `validation/preset.ts` and `updateDraft`.
+Note 2026-12-23: `updateDraft` is now covered in `sessions.test.ts`. Still missing: `validation/day.ts` and
+`validation/preset.ts`.
 
 ### F-19 [P3] unverified - A save that never answers holds the whole queue
 
@@ -89,19 +91,3 @@ history by hand.
 `returning` session.
 **Resolution:** Note 2026-12-17 (F-21): `routine-status.ts` and `session-summary.ts` now also
 carry the mark from the database, with no test either.
-
-### F-24 [P3] fixed - Editing the checklist order during a session can mark the wrong item
-
-**File:** src/lib/fitness/sessions.ts:516
-**Found:** 2026-12-17 by /audit (scope: current; lens: quality)
-**Why it matters:** The web client and the Android app still send positions
-(`warmupChecked`/`cooldownChecked`), and the client keeps the list it loaded
-when the session opened. If `gym-checklist.ts` is pushed with items reordered,
-inserted or removed while a session is in progress, the next autosave maps the
-old positions onto the new list and stores the wrong ids. Positions past the end
-are ignored, so nothing crashes; the check just lands on another item. The trial
-expects content edits, so this is reachable.
-**Suggested fix:** 47c should make the web client mark items by id through the
-47b endpoint, and the Android app should move to it too. Until then, edit the
-lists between sessions only. Changing a title or description is safe.
-**Resolution:** Partial (47c, 2026-12-18): the web marks items by id through `PUT /api/fitness/sessions/[id]/checklist` and no longer sends positions. Stays open until the Android app does the same. Fixed 2026-12-19: Android marks by id since its feature 26, and `PATCH` no longer accepts positions.
