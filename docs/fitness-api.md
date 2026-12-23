@@ -4,6 +4,8 @@ API de solo lectura con el historial de entrenamiento y peso, pensada para
 consultar el progreso desde otra herramienta (por ejemplo, un agente que
 analice los datos).
 
+- Referencia interactiva: `/docs` (pide la sesión de la app), generada desde
+  `src/lib/openapi/`. Su documento OpenAPI 3.1 está en `/api/openapi.json`.
 - Prefijo: `/api/v1/fitness`
 - Solo `GET`.
 - Autenticación: cabecera `Authorization: Bearer <API_READ_TOKEN>` (variable de

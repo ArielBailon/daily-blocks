@@ -79,7 +79,7 @@ describe("seed data", () => {
     const push = ROUTINE.find((d) => d.key === "push")!;
     expect(push.exercises.map(({ slug, sets, reps, rir }) => [slug, sets, reps, rir])).toEqual([
       ["press-inclinado-barra", 3, "8", 2],
-      ["press-pecho-maquina-palancas", 3, "8–10", 2],
+      ["fondos-sentado-maquina", 3, "10", 2],
       ["aperturas-maquina", 3, "8", 1],
       ["press-militar-barra-pie", 3, "6–8", 2],
       ["elevaciones-laterales-maquina", 4, "12", 1],
@@ -94,11 +94,21 @@ describe("seed data", () => {
       speed: "PROTECTED",
       substitutes: ["landmine-press-una-mano"],
     });
-    expect(EXERCISE_PARAMS["press-pecho-maquina-palancas"]).toEqual({
-      category: "COMPOUND_MAIN",
+    expect(parseRepRange("10")).toEqual({ repMin: 10, repMax: 12 });
+    expect(bySlug.get("fondos-sentado-maquina")?.muscles).toEqual({ pecho: 1, triceps: 0.5 });
+    expect(EXERCISE_PARAMS["fondos-sentado-maquina"]).toEqual({
+      category: "COMPOUND_SECONDARY",
       equipment: "MACHINE",
+      speed: "PROTECTED",
       substitutes: ["press-plano-mancuernas"],
     });
+  });
+
+  it("plans 4 sets of standing calf raises on both leg days", () => {
+    for (const key of ["legsA", "legsB"]) {
+      const day = ROUTINE.find((d) => d.key === key)!;
+      expect(day.exercises.find((x) => x.slug === "elevacion-talones-de-pie")?.sets, key).toBe(4);
+    }
   });
 
   it("keeps the replaced Push exercises in the catalog as retired", () => {

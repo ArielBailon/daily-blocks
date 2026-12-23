@@ -1,15 +1,10 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { jsonError } from "@/lib/fitness/http";
 import { readQStashConfig, verifyQStashSignature } from "@/lib/notifications/qstash";
 import { pushScheduler } from "@/lib/notifications/scheduler-config";
+import { deliveryBody } from "@/lib/validation/push";
 
 export const dynamic = "force-dynamic";
-
-const deliveryBody = z.object({
-  key: z.string().min(1).max(100),
-  version: z.number().int().positive(),
-});
 
 // Called by QStash at the scheduled time. Public in the proxy; trust comes from
 // the Upstash-Signature over the exact raw body and this endpoint's URL.

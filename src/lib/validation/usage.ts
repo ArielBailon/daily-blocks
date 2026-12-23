@@ -57,7 +57,7 @@ const categoryPath = z
   .min(1, "Categoría inválida")
   .max(10, "Categoría inválida");
 
-const usageDayBody = z.object(
+export const usageDayBody = z.object(
   {
     measuredAt: z.iso.datetime({ offset: true, error: "measuredAt inválido" }),
     totalSeconds: seconds,
@@ -150,7 +150,7 @@ export type UsageRule = { path: string[]; regex: string; ignoreCase: boolean };
 const RULES_COUNT_ERROR = "Debe haber de 1 a 300 reglas";
 
 // The server never compiles the regexes: whoever uses them skips invalid ones.
-const usageRulesBody = z.object(
+export const usageRulesBody = z.object(
   {
     rules: z
       .array(

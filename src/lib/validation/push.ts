@@ -22,6 +22,12 @@ export const subscribeInput = z.object({
 
 export const unsubscribeInput = z.object({ endpoint });
 
+// The message QStash sends back to /api/push/deliver (30c).
+export const deliveryBody = z.object({
+  key: z.string().min(1).max(100),
+  version: z.number().int().positive(),
+});
+
 // Block-notification settings (35b).
 export const notificationSettingsFields = {
   blockLeadMin: z
