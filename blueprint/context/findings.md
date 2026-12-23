@@ -74,19 +74,3 @@ history by hand.
 `returning` session.
 **Resolution:** Note 2026-12-17 (F-21): `routine-status.ts` and `session-summary.ts` now also
 carry the mark from the database, with no test either.
-
-### F-26 [P3] open - Some rejected bodies answer in English
-
-**File:** src/lib/validation/day.ts:14
-**Found:** 2026-12-23 by /audit (scope: current; lens: quality)
-**Why it matters:** `docs/mobile-api.md:82` says the messages are in Spanish and
-can be shown as they are. Fields without their own message use Zod's English
-text: `presetId: 0` answers "Too small: expected number to be >0". The same
-happens with `confirmRemoval`, `copyFromId` (`preset.ts:32`), the exercise ids
-of `sessionUpdateInput` (`fitness.ts`) and any body that is not an object. The
-request is still rejected, and the web only sends valid values there, so only a
-bug in a client would show it.
-**Suggested fix:** Set Zod's built-in Spanish locale once
-(`z.config(z.locales.es())`) where every validator loads it. The messages
-written by hand keep priority. Add one test with a `presetId` of 0.
-**Resolution:**
