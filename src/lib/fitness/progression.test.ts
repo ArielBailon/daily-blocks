@@ -316,6 +316,18 @@ describe("progressionInputs", () => {
     ]);
   });
 
+  it("keeps the return mark, only on the sessions that have it", () => {
+    const sets = [{ weightKg: 60, reps: 8, completed: true, rir: null }];
+    const out = progressionInputs({
+      session: exercise,
+      exercise,
+      loadStep: 2.5,
+      plannedSets: 1,
+      history: [{ returning: true, sets }, { returning: false, sets }, { sets }],
+    });
+    expect(out.history.map((h) => h.returning)).toEqual([true, undefined, undefined]);
+  });
+
   it("falls back per field to the exercise defaults", () => {
     const out = progressionInputs({
       session: { repMin: null, repMax: 15, targetRir: null },
