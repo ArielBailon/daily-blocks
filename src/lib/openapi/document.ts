@@ -2,6 +2,10 @@ import { z } from "zod";
 import { createDocument, type ZodOpenApiObject, type ZodOpenApiOperationObject } from "zod-openapi";
 import { SESSION_COOKIE } from "@/lib/auth/session";
 import { v1ProgressionQuery, v1RangeQuery, v1WeekQuery } from "@/lib/validation/fitness";
+import { arcPaths } from "./arc";
+import { authPaths } from "./auth";
+import { json, operation } from "./common";
+import { dayPaths } from "./days";
 import {
   bodyWeightResponse,
   progressionResponse,
@@ -11,41 +15,27 @@ import {
   summaryResponse,
   volumeResponse,
 } from "./fitness-v1";
+import { focusPaths } from "./focus";
+import { presetPaths } from "./presets";
 
-const errorBody = z
-  .object({ error: z.string().meta({ description: "Mensaje en español." }) })
-  .meta({ id: "Error" });
-const unauthorizedBody = z
-  .object({ error: z.literal("No autorizado"), code: z.literal("UNAUTHORIZED") })
-  .meta({ id: "Unauthorized" });
-
-const json = (description: string, schema: z.ZodType) => ({
-  description,
-  content: { "application/json": { schema } },
-});
-
-const BAD_REQUEST = { "400": json("Parámetros inválidos", errorBody) };
+const BAD_REQUEST = { "400": "Parámetros inválidos" };
 
 function fitnessGet(
   summary: string,
   response: z.ZodType,
   extra: Pick<ZodOpenApiOperationObject, "description" | "requestParams"> & {
-    errors?: ZodOpenApiOperationObject["responses"];
+    errors?: Partial<Record<"400" | "404", string>>;
   } = {},
 ): { get: ZodOpenApiOperationObject } {
-  const { errors, ...operation } = extra;
+  const { errors, ...rest } = extra;
   return {
-    get: {
-      tags: ["Fitness (lectura)"],
+    get: operation({
+      tag: "Fitness (lectura)",
+      access: "read",
       summary,
-      ...operation,
-      responses: {
-        "200": json("OK", response),
-        ...errors,
-        "401": json("Sin sesión ni token válido", unauthorizedBody),
-        "500": json("Error inesperado", errorBody),
-      },
-    },
+      ...rest,
+      responses: { "200": json("OK", response), ...errors, "500": "Error inesperado" },
+    }),
   };
 }
 
@@ -72,11 +62,16 @@ const definition: ZodOpenApiObject = {
       "Fechas de calendario en `YYYY-MM-DD` (America/Guayaquil), instantes en ISO 8601 UTC y pesos en kg.",
       "La semana va de lunes a domingo. Los valores sin datos son `null`.",
       "",
-      "Por ahora solo cubre la API de lectura de Fitness. El resto está en `docs/mobile-api.md`.",
+      "Los endpoints que empiezan con **Cambia datos reales** guardan lo que envíes, también desde esta página.",
+      "",
+      "Todavía faltan `/api/fitness/*`, ajustes, uso y push. Las reglas para la app Android (versión mínima, compatibilidad, modo offline) están en `docs/mobile-api.md`.",
     ].join("\n"),
   },
   servers: [{ url: "/" }],
-  security: [{ session: [] }, { bearer: [] }],
+  security: [{ session: [] }, { sessionToken: [] }],
+  tags: ["Auth", "Días", "Plantillas", "Foco", "Winter Arc", "Fitness (lectura)"].map((name) => ({
+    name,
+  })),
   components: {
     securitySchemes: {
       session: {
@@ -85,14 +80,24 @@ const definition: ZodOpenApiObject = {
         name: SESSION_COOKIE,
         description: "Sesión del navegador, creada en `/login`. Se envía sola desde esta página.",
       },
-      bearer: {
+      sessionToken: {
         type: "http",
         scheme: "bearer",
-        description: "Token de sesión (`client: \"native\"`) o `API_READ_TOKEN`.",
+        description: "Token de `POST /api/auth/login` con `client: \"native\"`.",
+      },
+      readToken: {
+        type: "http",
+        scheme: "bearer",
+        description: "`API_READ_TOKEN`: solo lectura, en los endpoints que lo indican.",
       },
     },
   },
   paths: {
+    ...authPaths,
+    ...dayPaths,
+    ...presetPaths,
+    ...focusPaths,
+    ...arcPaths,
     "/api/v1/fitness/summary": fitnessGet("Resumen", summaryResponse, {
       description: "Estado actual del peso y del entrenamiento.",
     }),
@@ -129,7 +134,7 @@ const definition: ZodOpenApiObject = {
           }),
         }),
       },
-      errors: { ...BAD_REQUEST, "404": json("Ejercicio no encontrado", errorBody) },
+      errors: { ...BAD_REQUEST, "404": "Ejercicio no encontrado" },
     }),
     "/api/v1/fitness/routine": fitnessGet("Rutina", routineResponse, {
       description: "Rutina vigente con sus puntos de referencia de volumen.",
@@ -147,7 +152,10 @@ const definition: ZodOpenApiObject = {
 
 export const openApiDocument = createDocument(definition, {
   // Zod closes response objects, but the API may add fields at any time.
-  override: ({ jsonSchema }) => {
-    if (jsonSchema.additionalProperties === false) delete jsonSchema.additionalProperties;
+  // Request schemas keep it: there it means extra fields are rejected.
+  override: ({ jsonSchema, io }) => {
+    if (io === "output" && jsonSchema.additionalProperties === false) {
+      delete jsonSchema.additionalProperties;
+    }
   },
 });

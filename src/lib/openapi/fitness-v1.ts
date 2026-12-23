@@ -1,15 +1,12 @@
 import { z } from "zod";
 import "zod-openapi";
 import { MUSCLE_GROUPS, type MuscleKey } from "@/lib/fitness/seed-data";
+import { date, instant } from "./common";
 
 // Response schemas of /api/v1/fitness/*, for documentation only: nothing is
 // validated with them at runtime. fitness-v1.test.ts ties each one to the
 // return type of its loader, so a change on one side alone breaks the build.
 
-const date = (description: string) =>
-  z.string().meta({ description, format: "date", example: "2026-10-30" });
-const instant = (description: string) =>
-  z.string().meta({ description, format: "date-time", example: "2026-10-30T18:23:58.822Z" });
 const slug = z.string().meta({ description: "Slug del ejercicio.", example: "press-inclinado-barra" });
 const weightKg = z.number().meta({ description: "Peso en kg. `0` es peso corporal.", example: 60 });
 

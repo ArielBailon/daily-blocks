@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import type {
@@ -12,9 +11,9 @@ import type {
 } from "@/lib/fitness/api-v1";
 import type { BodyWeightDto } from "@/lib/fitness/body";
 import * as schemas from "./fitness-v1";
+import { docExample, type Same } from "./test-helpers";
 
 type Loaded<T extends (...args: never[]) => Promise<unknown>> = NonNullable<Awaited<ReturnType<T>>>;
-type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 
 // Without weigh-ins both fields are null, which the inferred type misses
 // because `latest[0]` is typed as always present.
@@ -60,22 +59,16 @@ const SCHEMAS: Record<keyof typeof SAME_AS_LOADER, z.ZodType> = {
   "progression-status": schemas.progressionStatusResponse,
 };
 
-const doc = readFileSync("docs/fitness-api.md", "utf8").replaceAll("\r\n", "\n");
-
-// First ```json block after the endpoint's `GET ...` line.
-function docExample(endpoint: string): unknown {
-  const start = doc.search(new RegExp(`^\`GET /api/v1/fitness/${endpoint}[?\`]`, "m"));
-  if (start < 0) throw new Error(`${endpoint} is not in docs/fitness-api.md`);
-  return JSON.parse(doc.slice(start).match(/```json\n([\s\S]*?)```/)![1]);
-}
-
 describe("fitness v1 response schemas", () => {
   it("covers every schema in the compile-time check", () => {
     expect(Object.keys(SAME_AS_LOADER)).toEqual(Object.keys(SCHEMAS));
   });
 
   it.each(Object.entries(SCHEMAS))("matches the documented example of %s", (endpoint, schema) => {
-    const example = docExample(endpoint);
+    const example = docExample(
+      "docs/fitness-api.md",
+      new RegExp(`^\`GET /api/v1/fitness/${endpoint}[?\`]`, "m"),
+    );
     // Unknown keys are stripped by parse, so equality also rejects extra fields.
     expect(schema.parse(example)).toEqual(example);
   });

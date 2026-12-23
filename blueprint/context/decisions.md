@@ -46,3 +46,5 @@
 - [46, 49] Uso del celular en la web, antes fuera de alcance, ahora se quiere: «que en la pc pueda ver el uso de mi celular, en mi celular ya coexisten los dos» (2026-12-18).
 - [48, 49] «sí, implementa la 48 y añade la 49 al plan» (2026-12-18).
 - [50] Documentación de la API con `zod-openapi` y Scalar en `/docs`, por fases: «Ok, hazlo. Colócalo como una nueva feature.» (2026-12-22).
+- [50b, 50c, 50d] División del resto de la API: «En 3 partes»: 50b auth, días, plantillas, foco y Winter Arc (15); 50c Fitness completo (22); 50d ajustes, uso y push (13) (2026-12-22).
+- [50b, 50c, 50d] Probar escrituras desde `/docs`: «Sí, con aviso»: se pueden probar todos, como en FastAPI, y cada endpoint que escribe avisa en su descripción que cambia datos reales (2026-12-22).

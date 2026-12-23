@@ -405,6 +405,8 @@
           `/api/openapi.json`, los 7 endpoints de `/api/v1/fitness/*` y un
           test que falla si una ruta no está documentada ni en la lista de
           pendientes.
-    - [ ] 50b. Resto de la API - auth, días, plantillas, foco, entreno,
-          ajustes, uso y push, por grupos, hasta vaciar la lista de
-          pendientes.
+    - [x] 50b. Auth, días, plantillas, foco y Winter Arc - 15 endpoints en
+          `/docs`; los que escriben avisan que cambian datos reales.
+    - [ ] 50c. Fitness - los 22 endpoints de `/api/fitness/*`.
+    - [ ] 50d. Ajustes, uso y push - 13 endpoints; la lista de pendientes
+          queda vacía.

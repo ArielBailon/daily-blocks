@@ -1,6 +1,6 @@
 # daily-blocks - Project Overview
 
-<!-- blueprint:source-hash 762b91c61ab64bb2deb9a7fc68500c4d7c9d7b601aee0f4df1d65570a38ccf0c -->
+<!-- blueprint:source-hash f23eaea233e1f6a36f6bfe6eccf90b3548956f74c7cc8c084bf574313ba12b19 -->
 
 > A personal day planner that splits the day into 30-minute blocks, each with
 > a free-text activity, an optional tag and a completion checkbox, keeps an
@@ -197,8 +197,8 @@ removed the Ahora half of 29.
     ActivityWatch.
 50. **Documentación de la API** - interactive `/docs` behind the login:
     OpenAPI 3.1 from the Zod schemas (`zod-openapi`), shown with Scalar. 50a
-    base, `/api/openapi.json`, `/api/v1/fitness/*` and a route coverage test.
-    50b the rest of the API.
+    base, `/api/v1/fitness/*`, coverage test (built). 50b auth, days, presets,
+    focus, arc. 50c Fitness. 50d settings, usage, push.
 
 ## Data model
 

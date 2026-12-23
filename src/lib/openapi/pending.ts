@@ -1,16 +1,8 @@
-// Endpoints not yet in the OpenAPI document. Feature 50b empties this list;
+// Endpoints not yet in the OpenAPI document. Features 50c and 50d empty this list;
 // a new endpoint goes in the document, not here.
 export const PENDING: string[] = [
   "GET /api/appearance",
   "PUT /api/appearance",
-  "GET /api/arc/stats",
-  "POST /api/auth/login",
-  "POST /api/auth/logout",
-  "PATCH /api/days/[date]/blocks/[id]",
-  "DELETE /api/days/[date]/blocks",
-  "POST /api/days/[date]/generate",
-  "GET /api/days/[date]",
-  "GET /api/days",
   "GET /api/fitness/bodyweight",
   "PUT /api/fitness/bodyweight",
   "GET /api/fitness/dashboard",
@@ -33,15 +25,8 @@ export const PENDING: string[] = [
   "GET /api/fitness/settings",
   "PUT /api/fitness/settings",
   "GET /api/fitness/workout",
-  "GET /api/focus/active",
-  "PATCH /api/focus/sessions/[id]",
-  "POST /api/focus/sessions",
   "GET /api/notifications/settings",
   "PUT /api/notifications/settings",
-  "PATCH /api/presets/[id]",
-  "DELETE /api/presets/[id]",
-  "GET /api/presets",
-  "POST /api/presets",
   "POST /api/push/deliver",
   "POST /api/push/subscribe",
   "DELETE /api/push/subscribe",
