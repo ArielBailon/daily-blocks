@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   fromServer,
   prefillSets,
@@ -334,20 +335,27 @@ export function ActiveWorkout({
     if (session.returnSession !== undefined) setReturnSession(session.returnSession);
     if (session.readiness !== undefined) setReadiness(session.readiness);
     const fresh = new Map((session.exercises ?? []).map((e) => [e.id, e]));
+    const changed: Record<number, ReturnType<typeof toPayload>[]> = {};
     // Functional update: edits typed while the request was in flight are kept.
-    // queue() only merges into the pending save, so a repeated call is harmless.
-    setExercises((prev) =>
-      prev.map((e) => {
-        const f = fresh.get(e.id);
-        if (!f) return e;
-        const sets = reprefillSets(e.sets, e.suggestion.sets, f.suggestion.sets);
-        // A locked card only shows them: the server may have another exercise there.
-        if (!isLocked(e) && sets.some((s, i) => s !== e.sets[i])) {
-          queue({ exercises: { [e.id]: sets.map(toPayload) } });
-        }
-        return { ...e, suggestion: f.suggestion, sets };
-      })
+    // Rendered now, so that no edit fits between it and queue(): the older sets
+    // would replace that edit in the pending save.
+    flushSync(() =>
+      setExercises((prev) =>
+        prev.map((e) => {
+          const f = fresh.get(e.id);
+          // A late answer may describe the exercise that a substitution replaced.
+          if (!f || f.exerciseId !== e.exerciseId) return e;
+          const sets = reprefillSets(e.sets, e.suggestion.sets, f.suggestion.sets);
+          const differs = sets.some((s, i) => s.weight !== e.sets[i].weight || s.reps !== e.sets[i].reps);
+          // A locked card only shows them: the server may have another exercise there.
+          if (!isLocked(e) && differs) {
+            changed[e.id] = sets.map(toPayload);
+          }
+          return { ...e, suggestion: f.suggestion, sets };
+        })
+      )
     );
+    if (Object.keys(changed).length > 0) queue({ exercises: changed });
     return true;
   }
 

@@ -19,19 +19,6 @@ timeout was not reproduced.
 **Suggested fix:** Pass the same 15 s transaction options here.
 **Resolution:**
 
-### F-39 [P3] open - An edit made just as a day state answer arrives can be overwritten without warning
-
-**File:** src/components/fitness/ActiveWorkout.tsx:321
-**Found:** 2026-12-23 by /audit independent (scope: current; lens: quality)
-**Why it matters:** It was like this before this branch: the base commit behaves the same. `applyDayState` calls `queue` inside the
-`setExercises` updater, which React can run after a newer edit was queued. The old sets then replace the newer ones in the queue. The
-screen keeps the new value, the server gets the old one, and no error shows: 98 kg on the screen, empty on the server. Reproduced with
-the real screen and hook by placing the edit between the answer and its render; 2 of 351 random runs on a bad network ended like this
-(one was traced to this cause, the other has the same symptom). The window is a few milliseconds and any later edit of that card
-saves it, so it is rare.
-**Suggested fix:** Queue those sets outside the updater, from the state React committed, so that a newer edit is never replaced.
-**Resolution:**
-
 ### F-40 [P3] open - The "could not substitute" message can stay on a card for the rest of the workout
 
 **File:** src/components/fitness/ExerciseCard.tsx:544
@@ -43,15 +30,18 @@ screen: after the rejection, a set was logged and saved, and the message stayed 
 **Suggested fix:** Clear `replacement` when a set of that card changes, or show the message only while no set is done.
 **Resolution:**
 
-### F-41 [P3] open - A late day state answer gives a substituted card the weights of the old exercise
+### F-42 [P3] open - A day state saved while a substitution or an addition waits does not reach that card
 
-**File:** src/components/fitness/ActiveWorkout.tsx:341
-**Found:** 2026-12-23 by /audit independent (scope: current; lens: quality)
-**Why it matters:** It was like this before this branch: the base commit behaves the same. `applyDayState` matches cards by slot and
-does not check that the answer talks about the same exercise. If you save the day state, substitute an exercise before the answer
-arrives, and the substitution answers first, the older answer still describes the old exercise. The new card then takes its
-suggestion and weights, and they are saved: "Ej 6-4", without history, showed 40 kg x 8 from the exercise it replaced, on the screen
-and on the server. The sets are not marked as done, so you can still see and correct them. It needs the two answers out of order.
-**Suggested fix:** Skip a card when the `exerciseId` of the answer is not the one on the card. The day state is out of scope in this
-spec, so it can be done later.
+**File:** src/components/fitness/ActiveWorkout.tsx:328
+**Found:** 2026-12-23 by /audit (scope: current; lens: quality)
+**Why it matters:** It was like this before this branch: the base commit gives the same results. It is the opposite order of F-41 and
+the spec leaves it out of scope. Reproduced with the real screen and route on a throwaway database, holding the first answer until
+after the day state:
+- **Substitution or added exercise.** The new card shows 50 kg x 9 without the adjustment of today, while the server suggests
+  40 kg x 8 and the other cards show it. Those weights are saved with the first set logged on that card.
+- **Rejected substitution.** The unlocked card shows the new weights, but the server keeps the old ones until a set of that card is
+  edited, because a locked card does not queue its sets.
+Reloading before logging a set shows the right suggestion in the first case. It needs the day state to be saved during that wait.
+**Suggested fix:** Do not let them overlap: disable the day state buttons while a substitution or an addition waits, and those two
+while the day state is being saved.
 **Resolution:**
