@@ -177,12 +177,12 @@ export function ActiveWorkout({
   catalog: CatalogExercise[];
 }) {
   const router = useRouter();
-  const autosave = useSessionAutosave(initial.id);
+  const [exercises, setExercises] = useState(() => initial.exercises.map(toDraft));
+  const autosave = useSessionAutosave(initial.id, exercises);
   const { queue, flush, structural, dropExercise } = autosave;
   // This screen only exists while the session is IN_PROGRESS: keep it lit.
   useWakeLock();
 
-  const [exercises, setExercises] = useState(() => initial.exercises.map(toDraft));
   // Gym checklist (47c): marked at once, saved by id one after another.
   const [checks, setChecks] = useState(checklist);
   const [checkErrors, setCheckErrors] = useState<Record<ChecklistList, string | null>>({
@@ -202,6 +202,9 @@ export function ActiveWorkout({
   const [actionError, setActionError] = useState<string | null>(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [working, setWorking] = useState(false);
+  // Removals waiting for the server: the session must not close before them.
+  const [removals, setRemovals] = useState(0);
+  const closeDisabled = working || removals > 0;
   // Day state (33b) and the elbow question shown before finishing.
   const [returnSession, setReturnSession] = useState(initial.returnSession);
   const [readiness, setReadiness] = useState(initial.readiness);
@@ -270,10 +273,13 @@ export function ActiveWorkout({
     if (parsed.ok) queue({ walk: { [field]: parsed.value } });
   }
 
-  async function removeExercise(exerciseId: number) {
-    setExercises((prev) => prev.filter((e) => e.id !== exerciseId));
-    dropExercise(exerciseId);
-    await structural({ removeExercise: { id: exerciseId } });
+  // The card leaves the screen only when the server confirms it.
+  async function removeExercise(exerciseId: number): Promise<boolean> {
+    setRemovals((n) => n + 1);
+    const removed = await autosave.removeExercise(exerciseId);
+    setRemovals((n) => n - 1);
+    if (removed) setExercises((prev) => prev.filter((e) => e.id !== exerciseId));
+    return removed;
   }
 
   async function addExercise(exerciseId: number) {
@@ -572,7 +578,7 @@ export function ActiveWorkout({
                   <div className="flex gap-2">
                     <button
                       type="button"
-                      disabled={working}
+                      disabled={closeDisabled}
                       onClick={discard}
                       className="min-h-11 rounded-md bg-status-red px-4 text-sm font-semibold text-accent-foreground disabled:opacity-50"
                     >
@@ -597,7 +603,7 @@ export function ActiveWorkout({
                       <button
                         key={n}
                         type="button"
-                        disabled={working}
+                        disabled={closeDisabled}
                         onClick={() => finish(n)}
                         className="min-h-11 rounded-md border border-muted tabular-nums transition-colors hover:border-accent disabled:opacity-50"
                       >
@@ -608,7 +614,7 @@ export function ActiveWorkout({
                   <div className="flex gap-2">
                     <button
                       type="button"
-                      disabled={working}
+                      disabled={closeDisabled}
                       onClick={() => finish(null)}
                       className={SECONDARY_BUTTON}
                     >
@@ -628,7 +634,7 @@ export function ActiveWorkout({
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <button
                     type="button"
-                    disabled={working}
+                    disabled={closeDisabled}
                     onClick={() => finish()}
                     className={`${PRIMARY_BUTTON} flex-1`}
                   >
@@ -636,7 +642,7 @@ export function ActiveWorkout({
                   </button>
                   <button
                     type="button"
-                    disabled={working}
+                    disabled={closeDisabled}
                     onClick={() => setConfirmDiscard(true)}
                     className={`${SECONDARY_BUTTON} min-h-12`}
                   >

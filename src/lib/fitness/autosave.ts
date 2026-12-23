@@ -7,7 +7,7 @@ const SAVE_DELAY_MS = 600;
 // A save without an answer fails after this, so it does not hold the ones behind
 // it. Longer than the server's transaction can last (2 s to start plus 15 s, see
 // TX_OPTIONS in sessions.ts): an abandoned save must not land after a newer one.
-const SAVE_TIMEOUT_MS = 20_000;
+export const SAVE_TIMEOUT_MS = 20_000;
 
 export type SetPayload = {
   weightKg: number | null;
@@ -23,6 +23,9 @@ export type Changes = {
   // Fixed notes by exerciseId (31c); null clears them.
   exerciseNotes?: Record<number, string | null>;
 };
+
+// A card on screen: its slot in the session and the exercise it shows.
+export type Card = { id: number; exerciseId: number };
 
 export type SaveStatus = "idle" | "saving" | "error";
 
@@ -103,6 +106,12 @@ export function createAutosave(
   let exitSent: Changes | null = null;
   // A copy went out during the current save, so its values may have landed last.
   let copied = false;
+  let cards: Card[] = [];
+  // Cards the server confirmed as removed: no save carries their sets again.
+  const removedIds = new Set<number>();
+  // Cards whose removal waits for the server: their changes wait in the queue.
+  const removingIds = new Set<number>();
+  let removalsStarted = 0;
 
   const request = (changes: Changes, keepalive: boolean) =>
     send(toBody(changes), keepalive, AbortSignal.timeout(SAVE_TIMEOUT_MS));
@@ -110,14 +119,18 @@ export function createAutosave(
   async function run(keepalive: boolean): Promise<boolean> {
     while (true) {
       while (exitCopy) await exitCopy;
-      if (isEmpty(unsaved)) {
+      const sent = sendable();
+      if (isEmpty(sent)) {
         onStatus("idle");
         return true;
       }
-      const sent = unsaved;
+      const removalsBefore = removalsStarted;
       copied = false;
       onStatus("saving");
       if (!(await request(sent, keepalive))) {
+        // It may have been rejected for a card whose removal began meanwhile:
+        // repeat it without that card.
+        if (removalsStarted !== removalsBefore) continue;
         onStatus("error");
         return false;
       }
@@ -137,17 +150,47 @@ export function createAutosave(
     return runner;
   }
 
-  // An attempt asked during a running save joins it, so if that save fails it
-  // needs another one.
+  // An attempt asked during a running save joins it, so it needs another one: that
+  // save may fail, or end without what was just released by a failed removal.
   function attempt() {
     const joined = runner !== null;
-    void flush().then((ok) => {
-      if (joined && !ok) void flush();
+    void flush().then(() => {
+      if (joined) void flush();
     });
   }
 
+  function dropExercise(id: number) {
+    const exercises = { ...unsaved.exercises };
+    delete exercises[id];
+    unsaved = pruneEmpty({ ...unsaved, exercises });
+  }
+
+  // `unsaved` without the sets of those cards, nor the notes of exercises that
+  // only they show: the server rejects a whole save that has either.
+  function withoutCards(ids: Set<number>): Changes {
+    if (ids.size === 0) return unsaved;
+    const kept = new Set(cards.filter((c) => !ids.has(c.id)).map((c) => c.exerciseId));
+    return pruneEmpty({
+      ...unsaved,
+      exercises: Object.fromEntries(
+        Object.entries(unsaved.exercises ?? {}).filter(([id]) => !ids.has(Number(id)))
+      ),
+      exerciseNotes: Object.fromEntries(
+        Object.entries(unsaved.exerciseNotes ?? {}).filter(([id]) => kept.has(Number(id)))
+      ),
+    });
+  }
+
+  // What a save can carry now: a card may be gone before its removal answers.
+  const sendable = () => withoutCards(new Set([...removedIds, ...removingIds]));
+
   return {
     flush: () => flush(),
+
+    // The cards on screen now, removed ones included until they leave it.
+    setCards(next: Card[]) {
+      cards = next;
+    },
 
     queue(change: Changes) {
       unsaved = merge(unsaved, change);
@@ -155,10 +198,26 @@ export function createAutosave(
       timer = setTimeout(attempt, SAVE_DELAY_MS);
     },
 
-    dropExercise(id: number) {
-      const exercises = { ...unsaved.exercises };
-      delete exercises[id];
-      unsaved = pruneEmpty({ ...unsaved, exercises });
+    dropExercise,
+
+    // `request` resolves to whether the server removed it, as this does. It must not
+    // wait for the queue: a save with sets of a removed exercise is rejected whole.
+    // Until the server confirms, its changes wait in the queue and no save carries
+    // them, so a failure loses nothing.
+    async removeExercise(id: number, request: () => Promise<boolean>): Promise<boolean> {
+      removingIds.add(id);
+      removalsStarted++;
+      const removed = await request();
+      removingIds.delete(id);
+      exitSent = null; // An exit save may have left it out: the next one sends it.
+      if (removed) {
+        removedIds.add(id);
+        // Now, not only in sendable(): the exercise may be added again.
+        unsaved = withoutCards(removedIds);
+      }
+      // Not with an empty queue after a failure: it would clear the shown error.
+      if (removed || !isEmpty(unsaved)) attempt();
+      return removed;
     },
 
     // Last chance to save: the request leaves at once and may outlive the page.
@@ -170,8 +229,10 @@ export function createAutosave(
         void flush(true);
         return;
       }
+      const changes = sendable();
+      if (isEmpty(changes)) return;
       copied = true;
-      const copy = Promise.all([exitCopy, request(unsaved, true)]).then(() => {
+      const copy = Promise.all([exitCopy, request(changes, true)]).then(() => {
         if (exitCopy === copy) exitCopy = null;
       });
       exitCopy = copy;

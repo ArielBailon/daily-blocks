@@ -216,7 +216,8 @@ export function ExerciseCard({
   // A set went from not completed to completed (starts the rest timer).
   onSetDone: (setNumber: number) => void;
   onNotesChange: (notes: string) => void;
-  onRemove: () => void;
+  // Resolves to whether it was removed.
+  onRemove: () => Promise<boolean>;
   // Opens the substitute sheet (34a).
   onBusyMachine: () => void;
   // Bar and plate sizes from /ajustes (34b).
@@ -224,6 +225,8 @@ export function ExerciseCard({
 }) {
   const [hint, setHint] = useState<{ index: number; text: string } | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [removeFailed, setRemoveFailed] = useState(false);
   // The set the user touched last; null = first set without ✓.
   const [picked, setPicked] = useState<number | null>(null);
   const { sets, previous, loadStep } = exercise;
@@ -250,8 +253,19 @@ export function ExerciseCard({
     onSetsChange(removeLastSet(sets));
   }
 
+  async function remove() {
+    setRemoving(true);
+    setRemoveFailed(false);
+    if (await onRemove()) return;
+    setRemoving(false);
+    setRemoveFailed(true);
+  }
+
   return (
-    <section className="flex flex-col gap-3 border-t border-muted pt-4">
+    <section
+      inert={removing}
+      className={`flex flex-col gap-3 border-t border-muted pt-4 ${removing ? "opacity-50" : ""}`}
+    >
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="text-[15px] font-semibold leading-snug">{exercise.name}</h2>
@@ -487,14 +501,17 @@ export function ExerciseCard({
             <span className="flex items-center gap-2 text-sm">
               <button
                 type="button"
-                onClick={onRemove}
+                onClick={remove}
                 className="min-h-11 rounded-md bg-status-red px-4 text-sm font-semibold text-accent-foreground"
               >
                 Quitar
               </button>
               <button
                 type="button"
-                onClick={() => setConfirmRemove(false)}
+                onClick={() => {
+                  setConfirmRemove(false);
+                  setRemoveFailed(false);
+                }}
                 className={SECONDARY_BUTTON}
               >
                 Cancelar
@@ -511,6 +528,11 @@ export function ExerciseCard({
           )}
         </div>
       </div>
+      {removeFailed && (
+        <p role="alert" className="text-sm text-status-red">
+          No se pudo quitar el ejercicio. Reintenta.
+        </p>
+      )}
     </section>
   );
 }

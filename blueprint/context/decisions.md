@@ -51,3 +51,5 @@
 - [51, 54] Nombre del repo, nombre de la sección, tipos de Entertainment (Serie, Película, Anime, Manga, Otro) y de Resources (Estudio, Guía, Artículo, Otro), y rating entero de 0 a 10: «kairos-web, Biblioteca, esos tipos y rating en enteros, confirmado» (2026-12-23).
 - [51, 52, 53, 54] Sin push hasta terminar: «no haremos ningun push a origin hasta que termine todo este development» (2026-12-23).
 - [53] La app Android no puede quedar inhabilitada: «no quiero que mi version mobile quede inhabilitada» (2026-12-23).
+- [31c] Nota fija sin guardar al quitar su ejercicio de la sesión: «descarta la nota sin guardar» (2026-12-23).
+- [51, 52, 53, 54] Excepción a no hacer push hasta terminar: el arreglo de «Quitar ejercicio» (F-29 a F-37) se publica al cerrarlo: «haz push al cerrarlo» (2026-12-23).

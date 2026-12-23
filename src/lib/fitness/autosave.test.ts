@@ -317,6 +317,214 @@ describe("createAutosave", () => {
     expect(server.requests[1].body.exercises?.map((e) => e.id)).toEqual([102]);
   });
 
+  // A removal whose answer the test gives.
+  function remove(autosave: ReturnType<typeof createAutosave>, id: number) {
+    let answer!: (ok: boolean) => void;
+    const removal = autosave.removeExercise(id, () => new Promise((r) => (answer = r)));
+    return { removal, answer: (ok: boolean) => answer(ok) };
+  }
+
+  it("does not send sets queued during a removal once it is confirmed", async () => {
+    const { server, autosave } = setup();
+    const { removal, answer } = remove(autosave, 101);
+    autosave.queue({ exercises: { 101: sets(1) } });
+    answer(true);
+    expect(await removal).toBe(true);
+    autosave.queue({ exercises: { 102: sets(1) } });
+    await vi.advanceTimersByTimeAsync(600);
+    expect(server.requests.flatMap((r) => r.body.exercises ?? []).map((e) => e.id)).toEqual([102]);
+  });
+
+  it("ignores sets queued after the removal is confirmed", async () => {
+    const { server, autosave } = setup();
+    const { removal, answer } = remove(autosave, 101);
+    answer(true);
+    await removal;
+    autosave.queue({ exercises: { 101: sets(1), 102: sets(1) } });
+    await vi.advanceTimersByTimeAsync(600);
+    expect(Object.keys(server.exercises)).toEqual(["102"]);
+  });
+
+  it("holds the sets of an exercise being removed, and sends the newest if it fails", async () => {
+    const { server, autosave } = setup();
+    autosave.queue({ exercises: { 101: sets(1, 40), 102: sets(1, 20) } });
+    const { removal, answer } = remove(autosave, 101);
+    autosave.queue({ exercises: { 101: sets(1, 36) } });
+    // What an add or a day state change waits for.
+    expect(await autosave.flush()).toBe(true);
+    expect(Object.keys(server.exercises)).toEqual(["102"]);
+    answer(false);
+    await removal;
+    await settle();
+    expect(server.exercises[101][0].weightKg).toBe(36);
+  });
+
+  it("repeats a running save rejected for an exercise whose removal began after it", async () => {
+    const { server, autosave } = setup();
+    server.hold = true;
+    autosave.queue({ exercises: { 101: sets(1), 102: sets(1) } });
+    const saved = autosave.flush();
+    const { removal, answer } = remove(autosave, 101);
+    server.hold = false;
+    server.requests[0].settle(false);
+    expect(await saved).toBe(true);
+    expect(Object.keys(server.exercises)).toEqual(["102"]);
+    answer(true);
+    await removal;
+    await settle();
+    expect(server.requests).toHaveLength(2);
+  });
+
+  it("repeats a save rejected after the removal is confirmed, without the exercise", async () => {
+    const { server, autosave, statuses } = setup();
+    server.hold = true;
+    autosave.queue({ exercises: { 101: sets(1), 102: sets(1) } });
+    await vi.advanceTimersByTimeAsync(600);
+    const { removal, answer } = remove(autosave, 101);
+    answer(true);
+    await removal;
+    server.hold = false;
+    server.requests[0].settle(false);
+    await settle();
+    expect(server.requests).toHaveLength(2);
+    expect(Object.keys(server.exercises)).toEqual(["102"]);
+    expect(statuses.at(-1)).toBe("idle");
+  });
+
+  it("still saves the newest sets when the removal fails", async () => {
+    const { server, autosave } = setup();
+    autosave.queue({ exercises: { 101: sets(1, 40), 102: sets(1, 20) } });
+    const first = remove(autosave, 101);
+    const second = remove(autosave, 102);
+    autosave.queue({ exercises: { 101: sets(1, 45) } });
+    first.answer(false);
+    second.answer(false);
+    expect(await first.removal).toBe(false);
+    expect(await second.removal).toBe(false);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(server.exercises[101][0].weightKg).toBe(45);
+    expect(server.exercises[102][0].weightKg).toBe(20);
+  });
+
+  // Exercise 7 is on cards 101 and 103.
+  const cards = [
+    { id: 101, exerciseId: 7 },
+    { id: 102, exerciseId: 8 },
+    { id: 103, exerciseId: 7 },
+  ];
+
+  it("discards the unsaved note of a removed exercise", async () => {
+    const { server, autosave } = setup();
+    autosave.setCards(cards.slice(0, 2));
+    server.online = false;
+    autosave.queue({ exerciseNotes: { 7: "asiento 3", 8: "banco 2" } });
+    await autosave.flush();
+    server.online = true;
+    const { removal, answer } = remove(autosave, 101);
+    answer(true);
+    await removal;
+    await settle();
+    expect(server.requests.at(-1)?.body.exerciseNotes).toEqual([{ exerciseId: 8, notes: "banco 2" }]);
+    expect(await autosave.flush()).toBe(true);
+  });
+
+  it("keeps the unsaved note when the removal fails", async () => {
+    const { server, autosave } = setup();
+    autosave.setCards(cards.slice(0, 2));
+    autosave.queue({ exerciseNotes: { 7: "asiento 3" } });
+    const { removal, answer } = remove(autosave, 101);
+    answer(false);
+    await removal;
+    autosave.saveOnExit();
+    expect(server.notes).toEqual({ 7: "asiento 3" });
+  });
+
+  it("keeps the note while another card has the exercise, until that one is removed too", async () => {
+    const { server, autosave } = setup();
+    autosave.setCards(cards);
+    server.online = false;
+    autosave.queue({ exerciseNotes: { 7: "asiento 3" } });
+    const first = remove(autosave, 101);
+    first.answer(true);
+    await first.removal;
+    await settle();
+    expect(server.requests.at(-1)?.body.exerciseNotes).toEqual([{ exerciseId: 7, notes: "asiento 3" }]);
+    // The cards on screen may not have been updated yet.
+    const second = remove(autosave, 103);
+    server.requests = [];
+    expect(await autosave.flush()).toBe(true);
+    expect(server.requests).toHaveLength(0);
+    second.answer(true);
+    await second.removal;
+    const sent = server.requests.length;
+    expect(await autosave.flush()).toBe(true);
+    expect(server.requests).toHaveLength(sent);
+  });
+
+  it("saves the new notes of a removed exercise that is added again, not the discarded one", async () => {
+    const { server, autosave } = setup();
+    autosave.setCards(cards.slice(0, 2));
+    autosave.queue({ exerciseNotes: { 7: "asiento 3" } });
+    const { removal, answer } = remove(autosave, 101);
+    answer(true);
+    await removal;
+    autosave.setCards(cards.slice(1));
+    expect(await autosave.flush()).toBe(true);
+    expect(server.notes).toEqual({});
+    autosave.queue({ exerciseNotes: { 7: "asiento 5" } });
+    await vi.advanceTimersByTimeAsync(600);
+    expect(server.notes).toEqual({ 7: "asiento 5" });
+  });
+
+  it("leaves an exercise being removed out of the exit save", async () => {
+    const { server, autosave } = setup();
+    autosave.setCards(cards.slice(0, 2));
+    autosave.queue({
+      exercises: { 101: sets(1), 102: sets(2) },
+      exerciseNotes: { 7: "asiento 3", 8: "banco 2" },
+    });
+    const { removal, answer } = remove(autosave, 101);
+    autosave.saveOnExit();
+    expect(server.requests).toHaveLength(1);
+    expect(server.requests[0].keepalive).toBe(true);
+    expect(Object.keys(server.exercises)).toEqual(["102"]);
+    expect(server.notes).toEqual({ 8: "banco 2" });
+
+    // The removal failed: nothing was lost.
+    answer(false);
+    await removal;
+    await settle();
+    expect(server.exercises[101]).toHaveLength(1);
+    expect(server.notes[7]).toBe("asiento 3");
+  });
+
+  it("sends an exercise being removed on exit only once its removal failed", async () => {
+    const { server, autosave } = setup();
+    autosave.setCards(cards.slice(0, 2));
+    server.hold = true;
+    autosave.queue({ cardioDone: true });
+    void autosave.flush();
+    const { removal, answer } = remove(autosave, 101);
+    autosave.queue({ exercises: { 101: sets(1), 102: sets(1) } });
+    autosave.saveOnExit();
+    expect(server.requests[1].body.exercises?.map((e) => e.id)).toEqual([102]);
+    // The first save still runs, so only another exit copy can carry it.
+    answer(false);
+    await removal;
+    autosave.saveOnExit();
+    expect(server.requests[2].body.exercises?.map((e) => e.id)).toEqual([101, 102]);
+  });
+
+  it("keeps the shown error when a removal fails with nothing to save", async () => {
+    const { server, autosave, statuses } = setup();
+    const { removal, answer } = remove(autosave, 101);
+    answer(false);
+    await removal;
+    await settle();
+    expect(server.requests).toHaveLength(0);
+    expect(statuses).toEqual([]);
+  });
+
   it("keeps notes and walk values after a failure, newer ones first", async () => {
     const { server, autosave } = setup();
     server.hold = true;

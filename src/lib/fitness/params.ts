@@ -114,6 +114,12 @@ export function sessionParamsFromRoutine(slot: RoutineSlot): SessionParams {
 }
 
 // What an exercise added mid-session copies: its own defaults, no superset.
+// Field by field: callers pass a row, and its id must not become the slot's.
 export function sessionParamsFromExercise(exercise: ExerciseDefaults): SessionParams {
-  return { ...exercise, supersetGroup: null };
+  return {
+    repMin: exercise.repMin,
+    repMax: exercise.repMax,
+    targetRir: exercise.targetRir,
+    supersetGroup: null,
+  };
 }

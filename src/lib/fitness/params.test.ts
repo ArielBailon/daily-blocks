@@ -93,4 +93,9 @@ describe("session snapshot", () => {
       supersetGroup: null,
     });
   });
+
+  it("does not copy the id of the exercise, which would become the id of the slot", () => {
+    const row = { id: 40, repMin: 8, repMax: 10, targetRir: 2 };
+    expect(sessionParamsFromExercise(row)).not.toHaveProperty("id");
+  });
 });

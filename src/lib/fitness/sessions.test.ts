@@ -16,6 +16,8 @@ const db = vi.hoisted(() => ({
   // The newest completed session, and the data of the last workoutSession.create.
   lastDone: null as { date: Date; returnSession: number | null } | null,
   created: null as unknown,
+  // The data of the last sessionExercise.create.
+  createdSlot: null as unknown,
 }));
 
 vi.mock("@/lib/prisma", () => {
@@ -53,6 +55,11 @@ vi.mock("@/lib/prisma", () => {
     },
     sessionExercise: {
       findMany: async () => call("slots.read", [{ exerciseId: 100 }]),
+      aggregate: async () => call("slots.order", { _max: { order: 1 } }),
+      create: async ({ data }: { data: unknown }) => {
+        db.createdSlot = data;
+        return call("slot.create", {});
+      },
       findFirst: async ({ where }: ById) =>
         call(
           "slot.read",
@@ -150,6 +157,12 @@ describe("updateDraft", () => {
     expect(await updateDraft(1, { ...note, cardioDone: true, exercises: [{ id: 10, sets }] })).toEqual({ ok: true });
     expect(db.calls).toContain("sets.create");
     expect(db.outcome).toBe("committed");
+  });
+
+  it("lets the database give an added exercise its slot id", async () => {
+    expect(await updateDraft(1, { addExercise: { exerciseId: 101 } })).toEqual({ ok: true });
+    expect(db.createdSlot).toMatchObject({ sessionId: 1, exerciseId: 101, order: 2 });
+    expect(db.createdSlot).not.toHaveProperty("id");
   });
 
   it("does not turn a database error into a rejection", async () => {
