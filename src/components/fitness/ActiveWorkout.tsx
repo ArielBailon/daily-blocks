@@ -230,7 +230,11 @@ export function ActiveWorkout({
   // Removals and substitutions waiting for the server: the session must not close
   // before them.
   const [removals, setRemovals] = useState(0);
-  const closeDisabled = working || removals > 0 || exercises.some((e) => e.replacement?.sending);
+  const substituting = exercises.some((e) => e.replacement?.sending);
+  const closeDisabled = working || removals > 0 || substituting;
+  // The day state changes every suggestion, so it never overlaps a substitution or an
+  // addition: the last answer to arrive could bring the older suggestions.
+  const [savingDay, setSavingDay] = useState(false);
   // Day state (33b) and the elbow question shown before finishing.
   const [returnSession, setReturnSession] = useState(initial.returnSession);
   const [readiness, setReadiness] = useState(initial.readiness);
@@ -330,7 +334,9 @@ export function ActiveWorkout({
     readiness?: Readiness;
     returnSession?: 1 | null;
   }): Promise<boolean> {
-    const session = await structural(body);
+    setSavingDay(true);
+    const session = await structural(body, true);
+    setSavingDay(false);
     if (!session) return false;
     if (session.returnSession !== undefined) setReturnSession(session.returnSession);
     if (session.readiness !== undefined) setReadiness(session.readiness);
@@ -521,6 +527,7 @@ export function ActiveWorkout({
               readiness={readiness}
               returnSession={returnSession}
               canAskReadiness={doneSets === 0}
+              disabled={adding || substituting}
               onSaveReadiness={(value) => applyDayState({ readiness: value })}
               onReturn={(value) => applyDayState({ returnSession: value })}
             />
@@ -547,7 +554,7 @@ export function ActiveWorkout({
                 {exercise.replacement?.failure === "unknown" && (
                   <UnknownReplacement
                     name={exerciseName(exercise.replacement.exerciseId)}
-                    busy={exercise.replacement.sending}
+                    busy={exercise.replacement.sending || savingDay}
                     onRetry={() => replaceExercise(exercise.id, exercise.replacement!.exerciseId, true)}
                   />
                 )}
@@ -721,14 +728,14 @@ export function ActiveWorkout({
       <AddExerciseSheet
         open={sheetOpen}
         catalog={catalog}
-        busy={adding}
+        busy={adding || savingDay}
         onPick={addExercise}
         onClose={() => setSheetOpen(false)}
       />
       <SubstituteSheet
         title={replacingSlot ? `Sustituir ${replacingSlot.name}` : null}
         options={substituteOptions}
-        busy={replacingSlot?.replacement?.sending ?? false}
+        busy={savingDay || (replacingSlot?.replacement?.sending ?? false)}
         error={
           replacingSlot?.replacement?.failure === "not-done"
             ? "No se pudo sustituir el ejercicio. Reintenta."

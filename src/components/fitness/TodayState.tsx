@@ -26,6 +26,7 @@ export function TodayState({
   readiness,
   returnSession,
   canAskReadiness,
+  disabled,
   onSaveReadiness,
   onReturn,
 }: {
@@ -33,6 +34,8 @@ export function TodayState({
   returnSession: 1 | 2 | 3 | null;
   // False once a set is completed: the check belongs to the start of the session.
   canAskReadiness: boolean;
+  // Nothing can be saved for now; the form can still be filled in.
+  disabled: boolean;
   onSaveReadiness: (value: Readiness) => Promise<boolean>;
   onReturn: (value: 1 | null) => Promise<boolean>;
 }) {
@@ -98,7 +101,7 @@ export function TodayState({
           <div className="flex gap-2">
             <button
               type="button"
-              disabled={!complete || busy}
+              disabled={!complete || busy || disabled}
               onClick={save}
               className={PRIMARY_BUTTON}
             >
@@ -135,14 +138,14 @@ export function TodayState({
         {returnSession !== null ? (
           <>
             <span className="font-semibold">Retorno {returnSession}/3</span>
-            <button type="button" disabled={busy} onClick={() => run(() => onReturn(null))} className={SECONDARY}>
+            <button type="button" disabled={busy || disabled} onClick={() => run(() => onReturn(null))} className={SECONDARY}>
               Quitar
             </button>
           </>
         ) : (
           <>
             <span className="text-muted-foreground">¿Vuelves de un parón?</span>
-            <button type="button" disabled={busy} onClick={() => run(() => onReturn(1))} className={SECONDARY}>
+            <button type="button" disabled={busy || disabled} onClick={() => run(() => onReturn(1))} className={SECONDARY}>
               Activar retorno
             </button>
           </>

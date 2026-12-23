@@ -541,7 +541,8 @@ export function ExerciseCard({
           No se pudo quitar el ejercicio. Reintenta.
         </p>
       )}
-      {exercise.replacement?.failure === "not-done" && (
+      {/* Only while "Máquina ocupada" is there to retry. */}
+      {done === 0 && exercise.replacement?.failure === "not-done" && (
         <p role="alert" className="text-sm text-status-red">
           No se pudo sustituir el ejercicio. Reintenta.
         </p>

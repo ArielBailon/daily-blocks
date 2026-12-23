@@ -19,29 +19,36 @@ timeout was not reproduced.
 **Suggested fix:** Pass the same 15 s transaction options here.
 **Resolution:**
 
-### F-40 [P3] open - The "could not substitute" message can stay on a card for the rest of the workout
+### F-43 [P3] open - With the same exercise twice, a note can block saves until the next edit
 
-**File:** src/components/fitness/ExerciseCard.tsx:544
-**Found:** 2026-12-23 by /audit independent (scope: current; lens: quality)
-**Why it matters:** This branch introduces it: before, the message only existed inside the sheet. If you close the sheet during the
-wait and the server rejects the change, or if "Reintentar" is rejected, the card shows "No se pudo sustituir el ejercicio.
-Reintenta.". Only opening "Máquina ocupada" again clears it, and that button disappears once a set is done. Reproduced with the real
-screen: after the rejection, a set was logged and saved, and the message stayed with nothing left to retry. No data is affected.
-**Suggested fix:** Clear `replacement` when a set of that card changes, or show the message only while no set is done.
+**File:** src/components/fitness/useSessionAutosave.ts:117
+**Found:** 2026-12-23 by /audit (scope: current; lens: quality)
+**Why it matters:** It was like this before this branch: the base commit gives the same results. The session has the same exercise on
+two cards. While one copy is being substituted, you edit the note of the other copy and remove it. The waiting card still shows the
+old exercise, so its note stays in the queue, but the server no longer has it and rejects every save with "Ejercicio inválido para
+esta sesión". When the substitution answers, `replaceExercise` retries before the new card is on the screen, so that save is rejected
+too. Reproduced with the real screen and route on a throwaway database, on a good network. Nothing is lost: the next edit, finishing
+the session or coming back to the app saves everything.
+**Suggested fix:** Retry after the cards on the screen are updated.
 **Resolution:**
 
-### F-42 [P3] open - A day state saved while a substitution or an addition waits does not reach that card
+### F-44 [P3] open - A note edited while its exercise is being added or substituted in shows the old text on the new card
 
-**File:** src/components/fitness/ActiveWorkout.tsx:328
+**File:** src/components/fitness/ActiveWorkout.tsx:326
 **Found:** 2026-12-23 by /audit (scope: current; lens: quality)
-**Why it matters:** It was like this before this branch: the base commit gives the same results. It is the opposite order of F-41 and
-the spec leaves it out of scope. Reproduced with the real screen and route on a throwaway database, holding the first answer until
-after the day state:
-- **Substitution or added exercise.** The new card shows 50 kg x 9 without the adjustment of today, while the server suggests
-  40 kg x 8 and the other cards show it. Those weights are saved with the first set logged on that card.
-- **Rejected substitution.** The unlocked card shows the new weights, but the server keeps the old ones until a set of that card is
-  edited, because a locked card does not queue its sets.
-Reloading before logging a set shows the right suggestion in the first case. It needs the day state to be saved during that wait.
-**Suggested fix:** Do not let them overlap: disable the day state buttons while a substitution or an addition waits, and those two
-while the day state is being saved.
+**Why it matters:** It was like this before this branch: the base commit gives the same results. You add an exercise that is already
+in the session, or substitute another one for it, and edit its note before the answer arrives. The new card takes the note of the
+answer, which is older: one card shows the new text, the other the old one, and the server has the new one. Editing the old text
+later replaces the new note. Reloading shows the right one. Reproduced with the real screen and route on a throwaway database.
+**Suggested fix:** When the new card enters the screen, take the note of another card with the same exercise if there is one.
+**Resolution:**
+
+### F-45 [P3] open - A comment in applyDayState describes a case that can no longer happen
+
+**File:** src/components/fitness/ActiveWorkout.tsx:352
+**Found:** 2026-12-23 by /audit (scope: current; lens: quality)
+**Why it matters:** This branch introduces it. The comment says that a late answer may describe the exercise that a substitution
+replaced, but a substitution can no longer start while the day state is being saved. The check is still needed for the opposite case:
+a locked card whose substitution did reach the server. A wrong reason can make someone delete a check that is needed.
+**Suggested fix:** Say in the comment that the server may already have the substitute of a locked card.
 **Resolution:**

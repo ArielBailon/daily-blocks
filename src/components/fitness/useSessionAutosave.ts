@@ -71,11 +71,12 @@ export function useSessionAutosave(sessionId: number, cards: Card[]) {
   useEffect(() => autosave.setCards(cards), [autosave, cards]);
 
   // Structural changes need the new ids back, so they wait for pending edits first.
+  // `repeatable`: sending it twice is harmless, so it can have a time limit.
   const structural = useCallback(
-    async (body: object): Promise<SaveResponse | null> => {
+    async (body: object, repeatable = false): Promise<SaveResponse | null> => {
       if (!(await flush())) return null;
       setStatus("saving");
-      const result = await send(body);
+      const result = await send(body, false, repeatable ? AbortSignal.timeout(SAVE_TIMEOUT_MS) : undefined);
       const saved = typeof result !== "string";
       setStatus(saved ? "idle" : "error");
       return saved ? result : null;
