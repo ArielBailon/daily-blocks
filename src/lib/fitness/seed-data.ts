@@ -61,6 +61,13 @@ export type ExerciseSeed = {
 export const EXERCISES: ExerciseSeed[] = [
   { slug: "press-inclinado-barra", name: "Press inclinado con barra", muscles: { pecho: 1, deltFront: 0.5, triceps: 0.5 } },
   {
+    slug: "fondos-sentado-maquina",
+    name: "Fondos sentado en máquina, torso inclinado adelante",
+    muscles: { pecho: 1, triceps: 0.5 },
+    notes: "Carga actual: 40 kg",
+  },
+  // Former Lun · Push slot, replaced by the seated dips; still offered as an alternative.
+  {
     slug: "press-pecho-maquina-palancas",
     name: "Press de pecho horizontal en máquina de palancas",
     muscles: { pecho: 1, deltFront: 0.5, triceps: 0.5 },
@@ -155,6 +162,12 @@ export type ExerciseParamsSeed = {
 export const EXERCISE_PARAMS: Record<string, ExerciseParamsSeed> = {
   // Routine
   "press-inclinado-barra": { category: "COMPOUND_MAIN", equipment: "BARBELL" },
+  "fondos-sentado-maquina": {
+    category: "COMPOUND_SECONDARY",
+    equipment: "MACHINE",
+    speed: "PROTECTED",
+    substitutes: ["press-plano-mancuernas"],
+  },
   "press-pecho-maquina-palancas": {
     category: "COMPOUND_MAIN",
     equipment: "MACHINE",
@@ -264,7 +277,7 @@ export const ROUTINE: RoutineDaySeed[] = [
     dayOfWeek: 1,
     exercises: [
       { slug: "press-inclinado-barra", sets: 3, reps: "8", rir: 2 },
-      { slug: "press-pecho-maquina-palancas", sets: 3, reps: "8–10", rir: 2, note: "Alternativa: press plano con mancuernas, agarre semineutro, 3×8–10" },
+      { slug: "fondos-sentado-maquina", sets: 3, reps: "10", rir: 2, note: "Si el dolor de codo pasa de 2/10 o empeora al día siguiente, cambiar a press plano con mancuernas; no bajar muy profundo" },
       { slug: "aperturas-maquina", sets: 3, reps: "8", rir: 1 },
       { slug: "press-militar-barra-pie", sets: 3, reps: "6–8", rir: 2, note: "Alternativa: landmine press de pie a una mano, 3×10, RIR 2" },
       { slug: "elevaciones-laterales-maquina", sets: 4, reps: "12", rir: 1 },
@@ -307,7 +320,7 @@ export const ROUTINE: RoutineDaySeed[] = [
       { slug: "extension-cuadriceps", sets: 4, reps: "12", rir: 1 },
       { slug: "curl-femoral-sentado", sets: 3, reps: "12", rir: 1 },
       { slug: "aduccion-cadera-maquina", sets: 4, reps: "10", rir: 1 },
-      { slug: "elevacion-talones-de-pie", sets: 6, reps: "12", rir: 1, note: "Pausa de 1 s abajo, en estiramiento" },
+      { slug: "elevacion-talones-de-pie", sets: 4, reps: "12", rir: 1, note: "Pausa de 1 s abajo, en estiramiento" },
       { slug: "elevaciones-laterales-maquina", sets: 4, reps: "12", rir: 1 },
       { slug: "hiperextensiones-banco-45", sets: 3, reps: "8", rir: 2 },
       { slug: "elevaciones-piernas-l", sets: 3, reps: "8–12", rir: 1 },
@@ -342,7 +355,7 @@ export const ROUTINE: RoutineDaySeed[] = [
       { slug: "prensa-pies-altos-separados", sets: 4, reps: "10–12", rir: 2 },
       { slug: "extension-cuadriceps", sets: 3, reps: "12–15", rir: 1 },
       { slug: "abduccion-cadera-maquina", sets: 4, reps: "12", rir: 1 },
-      { slug: "elevacion-talones-de-pie", sets: 6, reps: "12–15", rir: 1, note: "Pausa de 1 s abajo, en estiramiento" },
+      { slug: "elevacion-talones-de-pie", sets: 4, reps: "12–15", rir: 1, note: "Pausa de 1 s abajo, en estiramiento" },
       { slug: "elevaciones-laterales-maquina", sets: 4, reps: "12", rir: 1 },
       { slug: "elevaciones-piernas-l", sets: 3, reps: "8–12", rir: 1 },
     ],
