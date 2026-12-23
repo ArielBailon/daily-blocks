@@ -21,6 +21,7 @@ import type { PreviousSet } from "@/lib/fitness/sessions";
 import { NOTES_MAX } from "@/lib/validation/fitness";
 import { CheckMark } from "@/components/layout/CheckMark";
 import { SECONDARY_BUTTON } from "@/components/layout/sections";
+import type { SaveFailure } from "./useSessionAutosave";
 
 const GRID = "grid grid-cols-[1.75rem_1fr_4.5rem_4rem_2.75rem] items-center gap-2";
 // Set-table fields (38g): 44 px, centered, 4 px corners (DESIGN Inputs).
@@ -59,7 +60,13 @@ export type DraftExercise = {
   // equipment BARBELL: show the plate calculator (34b).
   barbell: boolean;
   sets: DraftSet[];
+  // Substitution not confirmed by the server. While it is sent or its result is
+  // unknown, the card may be another exercise there: it cannot be edited.
+  replacement: { exerciseId: number; sending: boolean; failure: SaveFailure | null } | null;
 };
+
+export const isLocked = ({ replacement }: DraftExercise) =>
+  replacement !== null && (replacement.sending || replacement.failure === "unknown");
 
 // 3 is stored for "3+".
 const RIR_CHIPS = [
@@ -232,6 +239,7 @@ export function ExerciseCard({
   const { sets, previous, loadStep } = exercise;
   const done = sets.filter((s) => s.completed).length;
   const current = currentSetIndex(sets, picked);
+  const locked = removing || isLocked(exercise);
 
   function update(index: number, patch: Partial<DraftSet>) {
     setHint(null);
@@ -263,8 +271,8 @@ export function ExerciseCard({
 
   return (
     <section
-      inert={removing}
-      className={`flex flex-col gap-3 border-t border-muted pt-4 ${removing ? "opacity-50" : ""}`}
+      inert={locked}
+      className={`flex flex-col gap-3 border-t border-muted pt-4 ${locked ? "opacity-50" : ""}`}
     >
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
@@ -531,6 +539,11 @@ export function ExerciseCard({
       {removeFailed && (
         <p role="alert" className="text-sm text-status-red">
           No se pudo quitar el ejercicio. Reintenta.
+        </p>
+      )}
+      {exercise.replacement?.failure === "not-done" && (
+        <p role="alert" className="text-sm text-status-red">
+          No se pudo sustituir el ejercicio. Reintenta.
         </p>
       )}
     </section>

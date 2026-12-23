@@ -6,6 +6,10 @@ import type { SessionDto } from "@/lib/fitness/sessions";
 
 type SaveResponse = Partial<Pick<SessionDto, "exercises" | "returnSession" | "readiness">>;
 
+// "not-done": the server does not have the change. "unknown": it may have it.
+export type SaveFailure = "not-done" | "unknown";
+const NOT_DONE_STATUS = [400, 404, 409];
+
 // Saves for one workout session. The queue lives as long as the screen, which
 // remounts per session.
 export function useSessionAutosave(sessionId: number, cards: Card[]) {
@@ -20,7 +24,7 @@ export function useSessionAutosave(sessionId: number, cards: Card[]) {
       signal?: AbortSignal,
       // The caller shows the failure itself: only what a retry cannot fix goes here.
       ownError = false
-    ): Promise<SaveResponse | null> => {
+    ): Promise<SaveResponse | SaveFailure> => {
       try {
         const res = await fetch(url, {
           method: "PATCH",
@@ -30,7 +34,7 @@ export function useSessionAutosave(sessionId: number, cards: Card[]) {
           signal,
         });
         if (!res.ok) {
-          if (ownError && res.status >= 500) return null;
+          if (ownError && res.status >= 500) return "unknown";
           const data = await res.json().catch(() => null);
           const message: string = data?.error ?? "Error al guardar la sesión";
           setError(
@@ -38,7 +42,7 @@ export function useSessionAutosave(sessionId: number, cards: Card[]) {
               ? `${message} Recarga la página.`
               : message
           );
-          return null;
+          return NOT_DONE_STATUS.includes(res.status) ? "not-done" : "unknown";
         }
         // An answer cut halfway is a lost connection too.
         const data = await res.json();
@@ -46,7 +50,7 @@ export function useSessionAutosave(sessionId: number, cards: Card[]) {
         return data;
       } catch {
         if (!ownError) setError("Sin conexión. Los cambios se guardarán al reintentar.");
-        return null;
+        return "unknown";
       }
     },
     [url]
@@ -54,7 +58,7 @@ export function useSessionAutosave(sessionId: number, cards: Card[]) {
 
   const [autosave] = useState(() =>
     createAutosave(
-      async (body, keepalive, signal) => (await send(body, keepalive, signal)) !== null,
+      async (body, keepalive, signal) => typeof (await send(body, keepalive, signal)) !== "string",
       (next) => {
         setStatus(next);
         // Everything is saved, even if the copy sent on exit failed.
@@ -72,8 +76,9 @@ export function useSessionAutosave(sessionId: number, cards: Card[]) {
       if (!(await flush())) return null;
       setStatus("saving");
       const result = await send(body);
-      setStatus(result ? "idle" : "error");
-      return result;
+      const saved = typeof result !== "string";
+      setStatus(saved ? "idle" : "error");
+      return saved ? result : null;
     },
     [flush, send]
   );
@@ -85,9 +90,33 @@ export function useSessionAutosave(sessionId: number, cards: Card[]) {
       autosave.removeExercise(
         id,
         async () =>
-          (await send({ removeExercise: { id } }, false, AbortSignal.timeout(SAVE_TIMEOUT_MS), true)) !== null
+          typeof (await send({ removeExercise: { id } }, false, AbortSignal.timeout(SAVE_TIMEOUT_MS), true)) !==
+          "string"
       ),
     [autosave, send]
+  );
+
+  // The first attempt drops the card's unsaved sets and waits for the other edits: a
+  // note of the old exercise is rejected once it is gone. A repeat goes straight out:
+  // nothing of that card was queued since, and a failing save must not hold it. Both
+  // have a time limit, because repeating a substitution is harmless.
+  const replaceExercise = useCallback(
+    async (id: number, exerciseId: number, repeat: boolean): Promise<SaveResponse | SaveFailure> => {
+      if (!repeat) {
+        dropExercise(id);
+        if (!(await flush()) || !navigator.onLine) return "not-done";
+      }
+      const result = await send(
+        { replaceExercise: { id, exerciseId } },
+        false,
+        AbortSignal.timeout(SAVE_TIMEOUT_MS),
+        true
+      );
+      // It cleared the shown error, so what is still unsaved is sent now.
+      if (typeof result !== "string") autosave.retry();
+      return result;
+    },
+    [autosave, dropExercise, flush, send]
   );
 
   // Save on tab close or when the app goes to the background, and send what is
@@ -107,5 +136,5 @@ export function useSessionAutosave(sessionId: number, cards: Card[]) {
     };
   }, [autosave]);
 
-  return { status, error, queue, flush, structural, dropExercise, removeExercise };
+  return { status, error, queue, flush, structural, replaceExercise, removeExercise };
 }

@@ -145,6 +145,13 @@ describe("updateDraft", () => {
     expect(db.outcome).toBe("rolled back");
   });
 
+  it.each([false, true])("accepts a replacement that is already done and writes nothing (sets done: %s)", async (done) => {
+    db.slotCompleted = done;
+    expect(await updateDraft(1, { replaceExercise: { id: 10, exerciseId: 100 } })).toEqual({ ok: true });
+    expect(db.calls.filter((c) => /\.(create|update|delete)$/.test(c))).toEqual([]);
+    expect(db.outcome).toBe("committed");
+  });
+
   it("rejects an unknown or closed session", async () => {
     db.status = null;
     expect(await updateDraft(1, note)).toEqual({ ok: false, reason: "not-found" });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   fromServer,
   prefillSets,
@@ -18,7 +18,7 @@ import type { ChecklistDto, SessionDto } from "@/lib/fitness/sessions";
 import { WALK_FIELD_KEYS, parseWalkInput, type WalkField } from "@/lib/fitness/walk";
 import { AddExerciseSheet, type CatalogExercise } from "./AddExerciseSheet";
 import { Checklist } from "./Checklist";
-import { ExerciseCard, type DraftExercise } from "./ExerciseCard";
+import { ExerciseCard, isLocked, type DraftExercise } from "./ExerciseCard";
 import { RestTimerBar } from "./RestTimerBar";
 import { SubstituteSheet } from "./SubstituteSheet";
 import { TodayState } from "./TodayState";
@@ -69,6 +69,7 @@ function toDraft(e: SessionDto["exercises"][number]): DraftExercise {
     substitutes: e.substitutes,
     // Empty sets start with the suggested weight and reps (32b).
     sets: prefillSets(e.sets.map(fromServer), e.suggestion.sets),
+    replacement: null,
   };
 }
 
@@ -147,6 +148,29 @@ function SessionClock({
 // Shared Esencial controls (38g).
 const SECONDARY_BUTTON = SHARED_SECONDARY;
 
+// The answer to a substitution was lost: the card stays locked until a repeat of the
+// same request says which exercise the server has.
+function UnknownReplacement({
+  name,
+  busy,
+  onRetry,
+}: {
+  name: string;
+  busy: boolean;
+  onRetry: () => void;
+}) {
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <p role="alert" className="text-sm text-status-red">
+        No se sabe si se sustituyó por {name}. Reintenta.
+      </p>
+      <button type="button" disabled={busy} onClick={onRetry} className={SECONDARY_BUTTON}>
+        Reintentar
+      </button>
+    </div>
+  );
+}
+
 // Sends one checklist mark (47c, 47b API); never rejects.
 async function sendMark(sessionId: number, body: object): Promise<MarkResult> {
   try {
@@ -179,7 +203,7 @@ export function ActiveWorkout({
   const router = useRouter();
   const [exercises, setExercises] = useState(() => initial.exercises.map(toDraft));
   const autosave = useSessionAutosave(initial.id, exercises);
-  const { queue, flush, structural, dropExercise } = autosave;
+  const { queue, flush, structural } = autosave;
   // This screen only exists while the session is IN_PROGRESS: keep it lit.
   useWakeLock();
 
@@ -202,18 +226,18 @@ export function ActiveWorkout({
   const [actionError, setActionError] = useState<string | null>(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [working, setWorking] = useState(false);
-  // Removals waiting for the server: the session must not close before them.
+  // Removals and substitutions waiting for the server: the session must not close
+  // before them.
   const [removals, setRemovals] = useState(0);
-  const closeDisabled = working || removals > 0;
+  const closeDisabled = working || removals > 0 || exercises.some((e) => e.replacement?.sending);
   // Day state (33b) and the elbow question shown before finishing.
   const [returnSession, setReturnSession] = useState(initial.returnSession);
   const [readiness, setReadiness] = useState(initial.readiness);
   const [askingElbow, setAskingElbow] = useState(false);
   // Busy machine (34a): the slot whose substitute sheet is open.
   const [replacing, setReplacing] = useState<number | null>(null);
-  const [replaceBusy, setReplaceBusy] = useState(false);
-  const [replaceError, setReplaceError] = useState<string | null>(null);
   const names = useMemo(() => new Map(catalog.map((c) => [c.id, c.name])), [catalog]);
+  const exerciseName = (id: number) => names.get(id) ?? `Ejercicio ${id}`;
 
   const restExercises = useMemo(
     () =>
@@ -317,7 +341,8 @@ export function ActiveWorkout({
         const f = fresh.get(e.id);
         if (!f) return e;
         const sets = reprefillSets(e.sets, e.suggestion.sets, f.suggestion.sets);
-        if (sets.some((s, i) => s !== e.sets[i])) {
+        // A locked card only shows them: the server may have another exercise there.
+        if (!isLocked(e) && sets.some((s, i) => s !== e.sets[i])) {
           queue({ exercises: { [e.id]: sets.map(toPayload) } });
         }
         return { ...e, suggestion: f.suggestion, sets };
@@ -334,38 +359,47 @@ export function ActiveWorkout({
         ...(replacingSlot.replacedFrom
           ? [{ id: replacingSlot.replacedFrom.id, label: `${replacingSlot.replacedFrom.name} (original)` }]
           : []),
-        ...replacingSlot.substitutes.map((id) => ({ id, label: names.get(id) ?? `Ejercicio ${id}` })),
+        ...replacingSlot.substitutes.map((id) => ({ id, label: exerciseName(id) })),
       ]
     : [];
 
+  function setReplacement(slotId: number, replacement: DraftExercise["replacement"]) {
+    setExercises((prev) => prev.map((e) => (e.id === slotId ? { ...e, replacement } : e)));
+  }
+
   function openReplace(slotId: number) {
-    setReplaceError(null);
+    setReplacement(slotId, null);
     setReplacing(slotId);
   }
 
-  // The slot comes back with its new exercise and empty sets; every slot's
-  // candidates change because the session's exercises changed.
-  async function replaceExercise(exerciseId: number) {
-    if (replacing === null) return;
-    const slotId = replacing;
-    setReplaceBusy(true);
-    setReplaceError(null);
-    dropExercise(slotId);
-    const session = await structural({ replaceExercise: { id: slotId, exerciseId } });
-    setReplaceBusy(false);
-    if (!session?.exercises) {
-      setReplaceError("No se pudo sustituir el ejercicio. Reintenta.");
-      return;
-    }
-    const fresh = new Map(session.exercises.map((e) => [e.id, e]));
-    setExercises((prev) =>
-      prev.map((e) => {
-        const f = fresh.get(e.id);
-        if (!f) return e;
-        return e.id === slotId ? toDraft(f) : { ...e, substitutes: f.substitutes };
-      })
-    );
+  // Closing it does not unlock a card whose substitution is still unconfirmed.
+  function closeReplace() {
+    if (replacingSlot && !isLocked(replacingSlot)) setReplacement(replacingSlot.id, null);
     setReplacing(null);
+  }
+
+  // The slot comes back with its new exercise and empty sets; every slot's
+  // candidates change because the session's exercises changed. `repeat`: an earlier
+  // attempt may have reached the server, so only its answer unlocks the card.
+  async function replaceExercise(slotId: number, exerciseId: number, repeat: boolean) {
+    setReplacement(slotId, { exerciseId, sending: true, failure: repeat ? "unknown" : null });
+    const result = await autosave.replaceExercise(slotId, exerciseId, repeat);
+    const fresh = new Map(
+      (typeof result === "string" ? [] : (result?.exercises ?? [])).map((e) => [e.id, e])
+    );
+    const failure = result === "not-done" ? "not-done" : fresh.has(slotId) ? null : "unknown";
+    if (failure) setReplacement(slotId, { exerciseId, sending: false, failure });
+    else {
+      setExercises((prev) =>
+        prev.map((e) => {
+          const f = fresh.get(e.id);
+          if (!f) return e;
+          return e.id === slotId ? toDraft(f) : { ...e, substitutes: f.substitutes };
+        })
+      );
+    }
+    // Another card's sheet may be open by now.
+    if (failure !== "not-done") setReplacing((open) => (open === slotId ? null : open));
   }
 
   async function finish(elbowPain?: number | null) {
@@ -491,16 +525,25 @@ export function ActiveWorkout({
             />
 
             {exercises.map((exercise) => (
-              <ExerciseCard
-                key={exercise.id}
-                exercise={exercise}
-                onSetsChange={(sets) => changeSets(exercise.id, sets)}
-                onSetDone={(setNumber) => rest.done(exercise.id, setNumber)}
-                onNotesChange={(notes) => changeNotes(exercise.exerciseId, notes)}
-                onRemove={() => removeExercise(exercise.id)}
-                onBusyMachine={() => openReplace(exercise.id)}
-                plates={initial.plates}
-              />
+              <Fragment key={exercise.id}>
+                <ExerciseCard
+                  exercise={exercise}
+                  onSetsChange={(sets) => changeSets(exercise.id, sets)}
+                  onSetDone={(setNumber) => rest.done(exercise.id, setNumber)}
+                  onNotesChange={(notes) => changeNotes(exercise.exerciseId, notes)}
+                  onRemove={() => removeExercise(exercise.id)}
+                  onBusyMachine={() => openReplace(exercise.id)}
+                  plates={initial.plates}
+                />
+                {/* Outside the card, which is inert. */}
+                {exercise.replacement?.failure === "unknown" && (
+                  <UnknownReplacement
+                    name={exerciseName(exercise.replacement.exerciseId)}
+                    busy={exercise.replacement.sending}
+                    onRetry={() => replaceExercise(exercise.id, exercise.replacement!.exerciseId, true)}
+                  />
+                )}
+              </Fragment>
             ))}
 
             <button
@@ -677,10 +720,16 @@ export function ActiveWorkout({
       <SubstituteSheet
         title={replacingSlot ? `Sustituir ${replacingSlot.name}` : null}
         options={substituteOptions}
-        busy={replaceBusy}
-        error={replaceError}
-        onPick={replaceExercise}
-        onClose={() => setReplacing(null)}
+        busy={replacingSlot?.replacement?.sending ?? false}
+        error={
+          replacingSlot?.replacement?.failure === "not-done"
+            ? "No se pudo sustituir el ejercicio. Reintenta."
+            : null
+        }
+        onPick={(exerciseId) => {
+          if (replacing !== null) replaceExercise(replacing, exerciseId, false);
+        }}
+        onClose={closeReplace}
       />
     </>
   );

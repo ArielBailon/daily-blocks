@@ -318,7 +318,7 @@ es obligatorio. Solo para sesiones `IN_PROGRESS`.
 | `exerciseNotes` | `[{ exerciseId, notes }]` | Notas fijas del ejercicio (no de la sesión); máx. 500 caracteres; `""` o `null` borran |
 | `addExercise` | `{ exerciseId }` | **Necesita red** |
 | `removeExercise` | `{ id }` | id del slot; lo borra con sus series |
-| `replaceExercise` | `{ id, exerciseId }` | Máquina ocupada. **Necesita red** |
+| `replaceExercise` | `{ id, exerciseId }` | Máquina ocupada. **Necesita red**. Repetir la misma sustitución es seguro: si el slot ya tiene ese ejercicio, responde `200` y no toca sus series |
 | `readiness` | `{ sleep, energy, pain }` o `null` | 1–5 cada uno |
 | `returnSession` | `1` o `null` | Retorno manual |
 
@@ -347,7 +347,7 @@ Respuesta `200`:
 |---|---|
 | 400 | Mensaje de validación (por ejemplo `Cada ejercicio necesita al menos una serie`, `La hora debe ser una fecha ISO 8601`, `No hay cambios que guardar`), `Ejercicio inválido para esta sesión` |
 | 404 | `Sesión no encontrada` |
-| 409 | `Esta sesión ya no está en curso.`, `Este ejercicio ya tiene series hechas` (sustituir un slot con series hechas) |
+| 409 | `Esta sesión ya no está en curso.`, `Este ejercicio ya tiene series hechas` (sustituir un slot con series hechas por otro ejercicio) |
 | 500 | `Error al guardar la sesión` |
 
 Un `PATCH` rechazado no guarda nada, aunque parte del cuerpo fuera válida.

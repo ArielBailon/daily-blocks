@@ -19,24 +19,6 @@ timeout was not reproduced.
 **Suggested fix:** Pass the same 15 s transaction options here.
 **Resolution:**
 
-### F-38 [P2] open - After a lost answer to a substitution, sets go to the other exercise and a note blocks every save
-
-**File:** src/components/fitness/ActiveWorkout.tsx:354
-**Found:** 2026-12-23 by /audit independent (scope: current; lens: quality)
-**Why it matters:** It was like this before this branch: the base commit behaves the same. If "Máquina ocupada" reaches the server but
-its answer is lost, the server already has the new exercise and the card still shows the old one, with "No se pudo sustituir el
-ejercicio. Reintenta.". Reproduced with the real screen, hook, route and a throwaway in-memory Postgres:
-- **Wrong exercise.** Close the sheet, log a set and finish: the screen says "Press inclinado con barra" and the set and its best
-  mark are saved in "Press de pecho en máquina", with no error.
-- **Blocked saves.** Edit the fixed note of that card: every save fails with "Ejercicio inválido para esta sesión", so later sets of
-  other exercises are not saved. "Quitar" on that card clears it (on the base commit it did not). A reload loses them.
-- **Retry.** Picking the same substitute again answers 400, because the server rejects replacing an exercise with itself.
-P2 because it needs an answer lost after the server saved the change. The spec leaves other limits of substituting out of scope, but
-not this one.
-**Suggested fix:** When a substitution fails without an answer, read the session again (the `GET` route exists) and refresh that
-card. Also accept a substitution whose exercise is already in the slot as done, so that a retry works.
-**Resolution:**
-
 ### F-39 [P3] open - An edit made just as a day state answer arrives can be overwritten without warning
 
 **File:** src/components/fitness/ActiveWorkout.tsx:321
@@ -48,4 +30,28 @@ the real screen and hook by placing the edit between the answer and its render; 
 (one was traced to this cause, the other has the same symptom). The window is a few milliseconds and any later edit of that card
 saves it, so it is rare.
 **Suggested fix:** Queue those sets outside the updater, from the state React committed, so that a newer edit is never replaced.
+**Resolution:**
+
+### F-40 [P3] open - The "could not substitute" message can stay on a card for the rest of the workout
+
+**File:** src/components/fitness/ExerciseCard.tsx:544
+**Found:** 2026-12-23 by /audit independent (scope: current; lens: quality)
+**Why it matters:** This branch introduces it: before, the message only existed inside the sheet. If you close the sheet during the
+wait and the server rejects the change, or if "Reintentar" is rejected, the card shows "No se pudo sustituir el ejercicio.
+Reintenta.". Only opening "Máquina ocupada" again clears it, and that button disappears once a set is done. Reproduced with the real
+screen: after the rejection, a set was logged and saved, and the message stayed with nothing left to retry. No data is affected.
+**Suggested fix:** Clear `replacement` when a set of that card changes, or show the message only while no set is done.
+**Resolution:**
+
+### F-41 [P3] open - A late day state answer gives a substituted card the weights of the old exercise
+
+**File:** src/components/fitness/ActiveWorkout.tsx:341
+**Found:** 2026-12-23 by /audit independent (scope: current; lens: quality)
+**Why it matters:** It was like this before this branch: the base commit behaves the same. `applyDayState` matches cards by slot and
+does not check that the answer talks about the same exercise. If you save the day state, substitute an exercise before the answer
+arrives, and the substitution answers first, the older answer still describes the old exercise. The new card then takes its
+suggestion and weights, and they are saved: "Ej 6-4", without history, showed 40 kg x 8 from the exercise it replaced, on the screen
+and on the server. The sets are not marked as done, so you can still see and correct them. It needs the two answers out of order.
+**Suggested fix:** Skip a card when the `exerciseId` of the answer is not the one on the card. The day state is out of scope in this
+spec, so it can be done later.
 **Resolution:**

@@ -222,6 +222,7 @@ export const workoutPaths: ZodOpenApiPathsObject = {
         "- `exerciseNotes` cambia las notas fijas del ejercicio, no solo las de esta sesión.",
         "- `walk`: `null` borra un campo. `inclinePct` 0-30 en pasos de 0.5, `speedKmh` 0.5-20 en pasos de 0.1, `distanceKm` 0-50 en pasos de 0.01, `durationMin` 1-180 entero.",
         "- `removeExercise` borra el slot con sus series.",
+        "- `replaceExercise` se puede repetir sin riesgo: si el slot ya tiene ese ejercicio, responde bien y no toca sus series.",
         `- ${OFFLINE}`,
       ].join("\n"),
       requestParams: idParam,

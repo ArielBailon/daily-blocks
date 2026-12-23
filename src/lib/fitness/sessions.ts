@@ -648,28 +648,31 @@ export async function updateDraft(
         },
       });
       if (!slot) throw new UpdateRejected("invalid");
-      if (slot.sets.some((s) => s.completed)) throw new UpdateRejected("started");
-      const target = await tx.exercise.findFirst({
-        where: { id: exerciseId, active: true },
-        select: { id: true },
-      });
-      if (!target || target.id === slot.exerciseId) throw new UpdateRejected("invalid");
-      await tx.setLog.deleteMany({ where: { sessionExerciseId: slotId } });
-      await tx.sessionExercise.update({
-        where: { id: slotId },
-        data: {
-          exerciseId: target.id,
-          replacedFromExerciseId: nextReplacedFrom(slot.exerciseId, slot.replacedFromExerciseId, target.id),
-          isPR: false,
-          bestWeight: null,
-          bestReps: null,
-          sets: {
-            create: Array.from({ length: Math.max(1, slot.sets.length) }, (_, i) => ({
-              setNumber: i + 1,
-            })),
+      // Already there: the request is a repeat whose first answer was lost.
+      if (slot.exerciseId !== exerciseId) {
+        if (slot.sets.some((s) => s.completed)) throw new UpdateRejected("started");
+        const target = await tx.exercise.findFirst({
+          where: { id: exerciseId, active: true },
+          select: { id: true },
+        });
+        if (!target) throw new UpdateRejected("invalid");
+        await tx.setLog.deleteMany({ where: { sessionExerciseId: slotId } });
+        await tx.sessionExercise.update({
+          where: { id: slotId },
+          data: {
+            exerciseId: target.id,
+            replacedFromExerciseId: nextReplacedFrom(slot.exerciseId, slot.replacedFromExerciseId, target.id),
+            isPR: false,
+            bestWeight: null,
+            bestReps: null,
+            sets: {
+              create: Array.from({ length: Math.max(1, slot.sets.length) }, (_, i) => ({
+                setNumber: i + 1,
+              })),
+            },
           },
-        },
-      });
+        });
+      }
     }
 
     for (const entry of input.exercises ?? []) {
