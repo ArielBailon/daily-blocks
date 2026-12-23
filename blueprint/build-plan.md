@@ -407,6 +407,6 @@
           pendientes.
     - [x] 50b. Auth, días, plantillas, foco y Winter Arc - 15 endpoints en
           `/docs`; los que escriben avisan que cambian datos reales.
-    - [ ] 50c. Fitness - los 22 endpoints de `/api/fitness/*`.
+    - [x] 50c. Fitness - los 22 endpoints de `/api/fitness/*`.
     - [ ] 50d. Ajustes, uso y push - 13 endpoints; la lista de pendientes
           queda vacía.

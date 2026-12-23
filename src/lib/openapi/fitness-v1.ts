@@ -7,10 +7,10 @@ import { date, instant } from "./common";
 // validated with them at runtime. fitness-v1.test.ts ties each one to the
 // return type of its loader, so a change on one side alone breaks the build.
 
-const slug = z.string().meta({ description: "Slug del ejercicio.", example: "press-inclinado-barra" });
-const weightKg = z.number().meta({ description: "Peso en kg. `0` es peso corporal.", example: 60 });
+export const slug = z.string().meta({ description: "Slug del ejercicio.", example: "press-inclinado-barra" });
+export const weightKg = z.number().meta({ description: "Peso en kg. `0` es peso corporal.", example: 60 });
 
-const muscleKey = z.enum(MUSCLE_GROUPS.map((m) => m.key) as [MuscleKey, ...MuscleKey[]]);
+export const muscleKey = z.enum(MUSCLE_GROUPS.map((m) => m.key) as [MuscleKey, ...MuscleKey[]]);
 const muscles = z
   .partialRecord(muscleKey, z.union([z.literal(1), z.literal(0.5)]))
   .meta({
@@ -18,11 +18,44 @@ const muscles = z
     example: { pecho: 1, triceps: 0.5, deltFront: 0.5 },
   });
 
+export const goal = z
+  .object({
+    startKg: z.number(),
+    goalLowKg: z.number(),
+    goalHighKg: z.number(),
+    targetRateKgPerWeek: z.number(),
+    phase: z.enum(["CUT", "BULK"]),
+    startedOn: date("Inicio de la meta."),
+  })
+  .meta({ id: "FitnessGoal" });
+
+export const weightEntry = z.object({ date: date("Fecha del registro."), kg: z.number() });
+
+export const walk = z.object({
+  inclinePct: z.number().nullable(),
+  speedKmh: z.number().nullable(),
+  distanceKm: z.number().nullable(),
+  durationMin: z.number().nullable(),
+});
+
+export const readiness = z.object({
+  sleep: z.number().meta({ description: "De 1 a 5; 5 es lo mejor." }),
+  energy: z.number().meta({ description: "De 1 a 5; 5 es lo mejor." }),
+  pain: z.number().meta({ description: "De 1 a 5; 1 es sin dolor." }),
+});
+
+export const suggestionStatus = z
+  .enum(["UP_WEIGHT", "ADD_REP", "HOLD", "DELOAD_LOAD", "STALLED"])
+  .meta({
+    description:
+      "`UP_WEIGHT`: subir peso. `ADD_REP`: una rep más. `HOLD`: repetir. `DELOAD_LOAD`: bajar un 10 %. `STALLED`: sin mejora en 5 sesiones.",
+  });
+
 const progressionSpeed = z.enum(["FAST", "NORMAL", "SLOW", "PROTECTED"]).meta({
   description: "`PROTECTED` cuida el codo: más conservador y con regla de dolor de codo.",
 });
 
-const landmarks = {
+export const landmarks = {
   mev: z.number().meta({ description: "Mínimo efectivo, en series por semana." }),
   mavLow: z.number().meta({ description: "Inicio del rango adaptativo máximo." }),
   mavHigh: z.number().meta({ description: "Fin del rango adaptativo máximo." }),
@@ -70,14 +103,7 @@ export const summaryResponse = z
       currentKg: z.number().nullable(),
       lastEntryDate: date("Fecha del último registro.").nullable(),
     }),
-    goal: z.object({
-      startKg: z.number(),
-      goalLowKg: z.number(),
-      goalHighKg: z.number(),
-      targetRateKgPerWeek: z.number(),
-      phase: z.enum(["CUT", "BULK"]),
-      startedOn: date("Inicio de la meta."),
-    }),
+    goal,
     remainingKg: z.number().nullable().meta({
       description:
         "Kg hasta el borde de la meta (`goalHighKg` en CUT, `goalLowKg` en BULK). `0` si ya está dentro.",
@@ -138,23 +164,11 @@ export const sessionsResponse = z
         cardioDone: z.boolean().meta({
           description: "`true` si se marcó la caminata post-sesión como hecha.",
         }),
-        walk: z
-          .object({
-            inclinePct: z.number().nullable(),
-            speedKmh: z.number().nullable(),
-            distanceKm: z.number().nullable(),
-            durationMin: z.number().nullable(),
-          })
-          .meta({
+        walk: walk.meta({
             description:
               "Métricas de la caminata. Pueden tener valor aunque `cardioDone` sea `false`: se precargan de la última.",
           }),
-        readiness: z
-          .object({
-            sleep: z.number().meta({ description: "De 1 a 5; 5 es lo mejor." }),
-            energy: z.number().meta({ description: "De 1 a 5; 5 es lo mejor." }),
-            pain: z.number().meta({ description: "De 1 a 5; 1 es sin dolor." }),
-          })
+        readiness: readiness
           .nullable()
           .meta({ description: "Check de estado al empezar. `null` si no se registró." }),
         returnSession: z.number().nullable().meta({
@@ -214,7 +228,7 @@ export const bodyWeightResponse = z
     from: date("Inicio del rango."),
     to: date("Fin del rango."),
     entries: z
-      .array(z.object({ date: date("Fecha del registro."), kg: z.number() }))
+      .array(weightEntry)
       .meta({ description: "Orden cronológico, un registro por fecha, hasta 500." }),
   })
   .meta({ id: "FitnessBodyWeight" });
@@ -348,10 +362,7 @@ export const progressionStatusResponse = z
             .meta({ description: "Última sesión terminada con series. `null` si nunca se hizo." }),
           suggestion: z
             .object({
-              status: z.enum(["UP_WEIGHT", "ADD_REP", "HOLD", "DELOAD_LOAD", "STALLED"]).meta({
-                description:
-                  "`UP_WEIGHT`: subir peso. `ADD_REP`: una rep más. `HOLD`: repetir. `DELOAD_LOAD`: bajar un 10 %. `STALLED`: sin mejora en 5 sesiones.",
-              }),
+              status: suggestionStatus,
               sets: z.array(
                 z.object({
                   weightKg: z.number().nullable().meta({

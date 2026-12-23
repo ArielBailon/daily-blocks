@@ -18,8 +18,8 @@ export const json = (description: string, schema: z.ZodType) => ({
   content: { "application/json": { schema } },
 });
 
-export const jsonBody = (schema: z.ZodType, example: unknown) => ({
-  required: true,
+export const jsonBody = (schema: z.ZodType, example: unknown, required = true) => ({
+  required,
   content: { "application/json": { schema, example } },
 });
 

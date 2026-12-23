@@ -15,6 +15,10 @@ import {
   summaryResponse,
   volumeResponse,
 } from "./fitness-v1";
+import { bodyPaths } from "./fitness-body";
+import { historyPaths } from "./fitness-history";
+import { settingsPaths } from "./fitness-settings";
+import { workoutPaths } from "./fitness-workout";
 import { focusPaths } from "./focus";
 import { presetPaths } from "./presets";
 
@@ -64,14 +68,23 @@ const definition: ZodOpenApiObject = {
       "",
       "Los endpoints que empiezan con **Cambia datos reales** guardan lo que envíes, también desde esta página.",
       "",
-      "Todavía faltan `/api/fitness/*`, ajustes, uso y push. Las reglas para la app Android (versión mínima, compatibilidad, modo offline) están en `docs/mobile-api.md`.",
+      "Todavía faltan apariencia, ajustes de notificaciones, uso y push. Las reglas para la app Android (versión mínima, compatibilidad, modo offline) están en `docs/mobile-api.md`.",
     ].join("\n"),
   },
   servers: [{ url: "/" }],
   security: [{ session: [] }, { sessionToken: [] }],
-  tags: ["Auth", "Días", "Plantillas", "Foco", "Winter Arc", "Fitness (lectura)"].map((name) => ({
-    name,
-  })),
+  tags: [
+    "Auth",
+    "Días",
+    "Plantillas",
+    "Foco",
+    "Winter Arc",
+    "Fitness: entreno",
+    "Fitness: historial y progreso",
+    "Fitness: peso, meta y descarga",
+    "Fitness: ajustes",
+    "Fitness (lectura)",
+  ].map((name) => ({ name })),
   components: {
     securitySchemes: {
       session: {
@@ -98,6 +111,15 @@ const definition: ZodOpenApiObject = {
     ...presetPaths,
     ...focusPaths,
     ...arcPaths,
+    ...workoutPaths,
+    ...historyPaths,
+    ...bodyPaths,
+    ...settingsPaths,
+    // Its GET and POST belong to different groups.
+    "/api/fitness/sessions": {
+      ...historyPaths["/api/fitness/sessions"],
+      ...workoutPaths["/api/fitness/sessions"],
+    },
     "/api/v1/fitness/summary": fitnessGet("Resumen", summaryResponse, {
       description: "Estado actual del peso y del entrenamiento.",
     }),
