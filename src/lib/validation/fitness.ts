@@ -44,10 +44,6 @@ const setInput = z.object({
   completedAt: clientTime.optional(),
 });
 
-const checklist = z
-  .array(z.number().int().min(0).max(50), "El checklist debe ser una lista")
-  .max(50);
-
 // Fixed exercise notes (31c): trimmed, at most 500 characters, "" -> null.
 export const NOTES_MAX = 500;
 const fixedNotes = z
@@ -92,8 +88,6 @@ const walkInput = z.object(
 // `sets` replaces the whole set list of that exercise; setNumber is the position + 1.
 export const sessionUpdateInput = z
   .object({
-    warmupChecked: checklist.optional(),
-    cooldownChecked: checklist.optional(),
     cardioDone: z.boolean("El cardio debe ser verdadero o falso").optional(),
     walk: walkInput.optional(),
     exercises: z

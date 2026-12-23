@@ -275,3 +275,11 @@ describe("checklistItemInput (47b)", () => {
     expect(error({ ...item, extra: 1 })).toBe("Campo desconocido");
   });
 });
+
+describe("checklist by position (F-24)", () => {
+  it("is no longer accepted", () => {
+    expect(sessionUpdateInput.safeParse({ warmupChecked: [1] }).success).toBe(false);
+    expect(sessionUpdateInput.safeParse({ cooldownChecked: [0] }).success).toBe(false);
+    expect(sessionUpdateInput.parse({ warmupChecked: [1], cardioDone: true })).toEqual({ cardioDone: true });
+  });
+});

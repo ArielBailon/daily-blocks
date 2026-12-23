@@ -313,7 +313,6 @@ es obligatorio. Solo para sesiones `IN_PROGRESS`.
 | Campo | Tipo | Notas |
 |---|---|---|
 | `exercises` | `[{ id, sets: [Set] }]` | Hasta 40. **Reemplaza todas las series** del slot `id`; 1–30 series. `setNumber` es la posición + 1 |
-| `warmupChecked` / `cooldownChecked` | `int[]` | Índices 0–50, hasta 50. Reemplaza la lista entera; las posiciones fuera de la lista actual se ignoran. Si la lista cambió de orden en el servidor, la marca cae en otro ítem: mejor [`PUT …/checklist`](#put-apifitnesssessionsidchecklist), que marca por id |
 | `cardioDone` | boolean | |
 | `walk` | `{ inclinePct?, speedKmh?, distanceKm?, durationMin? }` | `null` borra un campo. Rangos abajo |
 | `exerciseNotes` | `[{ exerciseId, notes }]` | Notas fijas del ejercicio (no de la sesión); máx. 500 caracteres; `""` o `null` borran |

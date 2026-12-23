@@ -6,7 +6,6 @@ import {
   checklistFor,
   checklistProgress,
   GYM_CHECKLIST,
-  idsAt,
   weekChecks,
 } from "./gym-checklist";
 
@@ -121,17 +120,12 @@ describe("checklistFor", () => {
   });
 });
 
-describe("checkedIndices / idsAt", () => {
+describe("checkedIndices", () => {
   const salida = GYM_CHECKLIST.push.salida;
 
   it("maps ids to ascending positions, ignoring unknown ids", () => {
     expect(checkedIndices(salida, ["triceps-nuca", "viejo", "pectoral"])).toEqual([0, 2]);
     expect(checkedIndices(salida, [])).toEqual([]);
-  });
-
-  it("maps positions to ids in list order, ignoring out-of-range and repeated ones", () => {
-    expect(idsAt(salida, [2, 0, 9, 2])).toEqual(["pectoral", "triceps-nuca"]);
-    expect(idsAt([], [0])).toEqual([]);
   });
 });
 

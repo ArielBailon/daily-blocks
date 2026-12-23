@@ -115,12 +115,6 @@ export function checkedIndices(items: ChecklistItem[], ids: string[]): number[] 
   return items.flatMap((item, i) => (ids.includes(item.id) ? [i] : []));
 }
 
-// Ids at those positions, in list order and without repeats; positions outside
-// the list are ignored (a client may still hold an older version of the list).
-export function idsAt(items: ChecklistItem[], indices: number[]): string[] {
-  return items.filter((_, i) => indices.includes(i)).map((item) => item.id);
-}
-
 export type Progress = { done: number; total: number };
 
 // Checked items over list length, per list. Ids not in the current list, or

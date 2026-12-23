@@ -17,7 +17,7 @@ import type { MuscleKey, MuscleMap } from "./seed-data";
 import { addDays, localDateKey } from "./week";
 import { WALK_SELECT, walkColumns, walkOf, type Walk } from "./walk";
 import { acceptClientTime } from "./client-time";
-import { checkedIndices, checklistFor, idsAt, type ChecklistItem } from "./gym-checklist";
+import { checkedIndices, checklistFor, type ChecklistItem } from "./gym-checklist";
 
 const EXTRA_EXERCISE_TARGET = "3 series · RIR 1–2";
 const EXTRA_EXERCISE_SETS = 3;
@@ -534,12 +534,11 @@ export async function updateDraft(
     await lockSession(tx, id);
     const session = await tx.workoutSession.findUnique({
       where: { id },
-      select: { status: true, startedAt: true, routineDay: { select: { key: true } } },
+      select: { status: true, startedAt: true },
     });
     if (!session) throw new UpdateRejected("not-found");
     if (session.status !== "IN_PROGRESS") throw new UpdateRejected("closed");
     const now = new Date();
-    const checklist = checklistFor(session.routineDay?.key ?? null);
 
     // Fixed notes belong to the Exercise, so only exercises of this session may
     // be edited.
@@ -561,8 +560,6 @@ export async function updateDraft(
     }
 
     if (
-      input.warmupChecked ||
-      input.cooldownChecked ||
       input.cardioDone !== undefined ||
       input.walk !== undefined ||
       input.readiness !== undefined ||
@@ -578,13 +575,6 @@ export async function updateDraft(
           }),
           ...(input.returnSession !== undefined && {
             returnSession: input.returnSession,
-          }),
-          // Positions of the current lists, stored as ids (47).
-          ...(input.warmupChecked && {
-            entryChecked: idsAt(checklist.entrada, input.warmupChecked),
-          }),
-          ...(input.cooldownChecked && {
-            exitChecked: idsAt(checklist.salida, input.cooldownChecked),
           }),
           ...(input.cardioDone !== undefined && {
             cardioDone: input.cardioDone,

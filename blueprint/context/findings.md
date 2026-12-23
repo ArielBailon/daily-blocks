@@ -90,7 +90,7 @@ history by hand.
 **Resolution:** Note 2026-12-17 (F-21): `routine-status.ts` and `session-summary.ts` now also
 carry the mark from the database, with no test either.
 
-### F-24 [P3] open - Editing the checklist order during a session can mark the wrong item
+### F-24 [P3] fixed - Editing the checklist order during a session can mark the wrong item
 
 **File:** src/lib/fitness/sessions.ts:516
 **Found:** 2026-12-17 by /audit (scope: current; lens: quality)
@@ -104,4 +104,4 @@ expects content edits, so this is reachable.
 **Suggested fix:** 47c should make the web client mark items by id through the
 47b endpoint, and the Android app should move to it too. Until then, edit the
 lists between sessions only. Changing a title or description is safe.
-**Resolution:** Partial (47c, 2026-12-18): the web marks items by id through `PUT /api/fitness/sessions/[id]/checklist` and no longer sends positions. Stays open until the Android app does the same.
+**Resolution:** Partial (47c, 2026-12-18): the web marks items by id through `PUT /api/fitness/sessions/[id]/checklist` and no longer sends positions. Stays open until the Android app does the same. Fixed 2026-12-19: Android marks by id since its feature 26, and `PATCH` no longer accepts positions.
