@@ -5,7 +5,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { parseDateKey, toDateKey } from "@/lib/date";
 import { prisma } from "@/lib/prisma";
 import { deloadSignal, nextWeekStart, readinessScore } from "./deload";
-import { loadRoutineStatus } from "./routine-status";
+import { loadRoutineStatus, type RoutineExerciseStatus } from "./routine-status";
 import { addDays, localDateKey } from "./week";
 
 export type DeloadState =
@@ -29,12 +29,12 @@ async function currentWeek(today: string) {
   });
 }
 
-// Routine exercises the engine marks STALLED (shared with progression-status).
-async function stalledRoutineExercises(): Promise<string[]> {
-  return (await loadRoutineStatus()).filter((x) => x.suggestion.status === "STALLED").map((x) => x.name);
-}
-
-export async function loadDeloadState(today = localDateKey()): Promise<DeloadState> {
+// `routineStatus`: pass it when the caller already loads it (progression-status),
+// so it is not read twice.
+export async function loadDeloadState(
+  today = localDateKey(),
+  routineStatus?: Promise<RoutineExerciseStatus[]>
+): Promise<DeloadState> {
   const week = await currentWeek(today);
   if (week) {
     const startDate = toDateKey(week.startDate);
@@ -46,9 +46,9 @@ export async function loadDeloadState(today = localDateKey()): Promise<DeloadSta
     };
   }
 
-  const [weeks, stalled, checked, completed] = await Promise.all([
+  const [weeks, routine, checked, completed] = await Promise.all([
     prisma.deloadWeek.findMany({ select: { startDate: true } }),
-    stalledRoutineExercises(),
+    routineStatus ?? loadRoutineStatus(),
     prisma.workoutSession.findMany({
       where: {
         status: "COMPLETED",
@@ -67,7 +67,7 @@ export async function loadDeloadState(today = localDateKey()): Promise<DeloadSta
   ]);
   return deloadSignal({
     today,
-    stalled,
+    stalled: routine.filter((x) => x.suggestion.status === "STALLED").map((x) => x.name),
     weeks: weeks.map((w) => ({ startDate: toDateKey(w.startDate) })),
     checks: checked.map((s) => ({
       date: toDateKey(s.date),

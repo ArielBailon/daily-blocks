@@ -19,21 +19,6 @@ timeout was not reproduced.
 **Suggested fix:** Pass the same 15 s transaction options here.
 **Resolution:**
 
-### F-15 [P3] unverified - Fitness reads repeat queries per exercise and load the full set history
-
-**File:** src/lib/fitness/sessions.ts:229
-**Found:** 2026-12-17 by /audit (scope: full; lens: performance)
-**Why it matters:** `toDto` runs two queries per exercise every time a workout is
-opened. `loadTopPRs` (`dashboard.ts`), the exercise progress and
-`loadRoutineStatus` read every completed set ever stored, and
-`loadProgressionStatus` (`api-v1.ts`) runs `loadRoutineStatus` twice per request.
-This grows with the training history. There is no profiling evidence, and for one
-user it may stay fast for a long time.
-**Suggested fix:** Reuse the already loaded routine status in
-`loadProgressionStatus`. Leave the rest until a measurement shows it is slow.
-**Resolution:** Note 2026-12-23 (F-20): measured from this PC with 9 exercises, one history query for all of them opened
-a workout in 736 ms instead of 1,044 ms. It reads the whole history of those exercises. The other points are not measured.
-
 ### F-19 [P3] unverified - A save that never answers holds the whole queue
 
 **File:** src/components/fitness/useSessionAutosave.ts:19

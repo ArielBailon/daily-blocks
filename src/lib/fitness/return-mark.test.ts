@@ -5,8 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // stored rows to the suggestion.
 const db = vi.hoisted(() => ({
   session: null as unknown,
-  // Completed entries of the exercise, newest first.
-  entries: [] as unknown[],
+  // Completed entries of every exercise, newest first.
+  entries: [] as { exerciseId: number }[],
   slots: [] as unknown[],
   // Mondays of the deload weeks; the query answers once `weeksReady` resolves.
   weeks: [] as Date[],
@@ -15,6 +15,11 @@ const db = vi.hoisted(() => ({
   reads: [] as string[],
   historyWhere: null as unknown,
 }));
+
+type ExerciseQuery = {
+  where?: { id: { in: number[] } };
+  select: { sessionExercises?: { where: unknown; take: number } };
+};
 
 vi.mock("@/lib/prisma", () => {
   const read = <T>(name: string, result: T) => {
@@ -25,19 +30,34 @@ vi.mock("@/lib/prisma", () => {
     prisma: {
       fitnessSettings: { findUnique: async () => read("settings", null) },
       deloadWeek: {
+        findFirst: async () => null,
         findMany: async () => {
           await db.weeksReady;
           return db.weeks.map((startDate) => ({ startDate }));
         },
       },
-      exercise: { findMany: async () => read("catalog", []) },
-      routineExercise: { findMany: async () => db.slots },
+      exercise: {
+        // Without nested entries it is the catalog; with them, the newest one or
+        // the history of each exercise. The rows come in another order than asked.
+        findMany: async ({ where, select }: ExerciseQuery) => {
+          const nested = select.sessionExercises;
+          if (!where || !nested) return read("catalog", []);
+          if (nested.take > 1) db.historyWhere = nested.where;
+          return read(
+            nested.take > 1 ? "history" : "previous",
+            [...where.id.in].reverse().map((id) => ({
+              id,
+              sessionExercises: db.entries.filter((e) => e.exerciseId === id).slice(0, nested.take),
+            }))
+          );
+        },
+      },
+      routineExercise: { findMany: async () => read("routine", db.slots) },
       sessionExercise: {
         findMany: async ({ where }: { where: unknown }) => {
           db.historyWhere = where;
           return read("history", db.entries);
         },
-        findFirst: async () => read("previous", null),
       },
       workoutSession: {
         findUnique: async () => db.session,
@@ -48,6 +68,8 @@ vi.mock("@/lib/prisma", () => {
   };
 });
 
+import { loadProgressionStatus } from "./api-v1";
+import { loadDeloadState } from "./deload-state";
 import { loadRoutineStatus } from "./routine-status";
 import { loadSessionSummary } from "./session-summary";
 import { loadSessionDto } from "./sessions";
@@ -77,13 +99,23 @@ const setRows = (weightKg: number, reps: number[]) =>
     restSecActual: null,
   }));
 
-const entry = (returnSession: number | null, weightKg: number, reps: number[], date = "2026-12-01") => ({
-  exerciseId: 100,
+const entry = (
+  returnSession: number | null,
+  weightKg: number,
+  reps: number[],
+  date = "2026-12-01",
+  exerciseId = 100
+) => ({
+  exerciseId,
   session: { date: new Date(`${date}T00:00:00Z`), returnSession },
   sets: setRows(weightKg, reps),
 });
 
-const session = (status: "IN_PROGRESS" | "COMPLETED", returnSession: number | null) => ({
+const session = (
+  status: "IN_PROGRESS" | "COMPLETED",
+  returnSession: number | null,
+  exerciseIds = [100]
+) => ({
   id: 1,
   name: "Legs A",
   date: new Date("2026-12-02T00:00:00Z"),
@@ -102,22 +134,20 @@ const session = (status: "IN_PROGRESS" | "COMPLETED", returnSession: number | nu
   readinessSleep: null,
   readinessEnergy: null,
   readinessPain: null,
-  exercises: [
-    {
-      id: 10,
-      exerciseId: 100,
-      order: 1,
-      repMin: 8,
-      repMax: 12,
-      targetRir: 2,
-      isPR: false,
-      bestWeight: null,
-      bestReps: null,
-      replacedFromExerciseId: null,
-      exercise,
-      sets: setRows(60, [10, 9, 8]),
-    },
-  ],
+  exercises: exerciseIds.map((exerciseId, i) => ({
+    id: 10 + i,
+    exerciseId,
+    order: i + 1,
+    repMin: 8,
+    repMax: 12,
+    targetRir: 2,
+    isPR: false,
+    bestWeight: null,
+    bestReps: null,
+    replacedFromExerciseId: null,
+    exercise,
+    sets: setRows(60, [10, 9, 8]),
+  })),
 });
 
 // Five sessions without any gain; `marks` holds the returnSession of each one.
@@ -205,5 +235,54 @@ describe("deload weeks and the history", () => {
     expect(result?.kind === "ok" && result.summary.next[0].reason).toBe(
       "Suma una rep por serie con 60 kg (hasta 12)."
     );
+  });
+});
+
+describe("one read for all the exercises", () => {
+  it("gives each exercise its own previous sets and history", async () => {
+    db.session = session("IN_PROGRESS", null, [100, 101, 102]);
+    db.entries = [
+      entry(null, 80, [8, 8, 8], "2026-12-01", 101),
+      entry(null, 60, [10, 9], "2026-11-24", 100),
+      entry(null, 75, [9, 9, 9], "2026-11-24", 101),
+      entry(null, 55, [9, 9], "2026-11-17", 100),
+    ];
+    const exercises = (await loadSessionDto(1))?.exercises ?? [];
+    expect(exercises.map((e) => e.exerciseId)).toEqual([100, 101, 102]);
+    expect(exercises.map((e) => e.previous)).toEqual([
+      [
+        { setNumber: 1, weightKg: 60, reps: 10 },
+        { setNumber: 2, weightKg: 60, reps: 9 },
+      ],
+      [1, 2, 3].map((setNumber) => ({ setNumber, weightKg: 80, reps: 8 })),
+      [],
+    ]);
+    expect(exercises.map((e) => e.suggestion.reason)).toEqual([
+      "Suma una rep por serie con 60 kg (hasta 12).",
+      "Suma una rep por serie con 80 kg (hasta 12).",
+      "Primera vez: elige un peso que te deje RIR 2.",
+    ]);
+  });
+
+  it("does not read more when the session has more exercises", async () => {
+    db.session = session("IN_PROGRESS", null, [100]);
+    await loadSessionDto(1);
+    const reads = db.reads.length;
+    db.reads = [];
+    db.session = session("IN_PROGRESS", null, [100, 101, 102]);
+    await loadSessionDto(1);
+    expect(db.reads).toHaveLength(reads);
+  });
+});
+
+describe("the routine status in the deload state", () => {
+  it("is loaded once for the progression status", async () => {
+    await loadProgressionStatus();
+    expect(db.reads.filter((name) => name === "routine")).toHaveLength(1);
+  });
+
+  it("is still loaded when the caller does not have it", async () => {
+    await loadDeloadState("2026-12-02");
+    expect(db.reads.filter((name) => name === "routine")).toHaveLength(1);
   });
 });

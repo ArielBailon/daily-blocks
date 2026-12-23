@@ -131,64 +131,81 @@ export function primaryMuscle(muscles: MuscleMap): MuscleKey | null {
   return top ? (top[0] as MuscleKey) : null;
 }
 
-// Sets of the most recent COMPLETED session that included this exercise.
-async function loadPrevious(
-  sessionId: number,
-  exerciseId: number
-): Promise<PreviousSet[]> {
-  const last = await prisma.sessionExercise.findFirst({
-    where: {
-      exerciseId,
-      session: { status: "COMPLETED", id: { not: sessionId } },
-    },
-    orderBy: [{ session: { date: "desc" } }, { session: { startedAt: "desc" } }],
-    include: {
-      sets: {
-        where: { completed: true, reps: { not: null } },
-        orderBy: { setNumber: "asc" },
+// Sets of the most recent COMPLETED session that included each exercise, by
+// exercise id. One read for all of them: `take` counts per exercise.
+async function loadPrevious(sessionId: number, exerciseIds: number[]): Promise<Map<number, PreviousSet[]>> {
+  const rows = await prisma.exercise.findMany({
+    where: { id: { in: exerciseIds } },
+    select: {
+      id: true,
+      sessionExercises: {
+        where: { session: { status: "COMPLETED", id: { not: sessionId } } },
+        orderBy: [{ session: { date: "desc" } }, { session: { startedAt: "desc" } }],
+        take: 1,
+        select: {
+          sets: {
+            where: { completed: true, reps: { not: null } },
+            orderBy: { setNumber: "asc" },
+          },
+        },
       },
     },
   });
-  return (last?.sets ?? []).map((s) => ({
-    setNumber: s.setNumber,
-    weightKg: num(s.weightKg) ?? 0,
-    reps: s.reps ?? 0,
-  }));
+  return new Map(
+    rows.map((x) => [
+      x.id,
+      (x.sessionExercises[0]?.sets ?? []).map((s) => ({
+        setNumber: s.setNumber,
+        weightKg: num(s.weightKg) ?? 0,
+        reps: s.reps ?? 0,
+      })),
+    ])
+  );
 }
 
-// Progression history (32b): the 5 newest COMPLETED sessions whose entry for
-// this exercise has a completed set with reps > 0, same order as loadPrevious.
-// Sessions in a deload week are left out (see inDeloadWeek).
-async function loadHistory(sessionId: number, exerciseId: number, deloadWeeks: { startDate: string }[]) {
+// Progression history (32b) by exercise id: the 5 newest COMPLETED sessions
+// whose entry for the exercise has a completed set with reps > 0, read and
+// ordered like loadPrevious. Sessions in a deload week are left out (see inDeloadWeek).
+async function loadHistory(sessionId: number, exerciseIds: number[], deloadWeeks: { startDate: string }[]) {
   const workingSet = { completed: true, reps: { gt: 0 } };
-  const rows = await prisma.sessionExercise.findMany({
-    where: {
-      exerciseId,
-      session: {
-        status: "COMPLETED",
-        id: { not: sessionId },
-        NOT: deloadWeeks.map(({ startDate }) => ({
-          date: { gte: parseDateKey(startDate)!, lte: parseDateKey(addDays(startDate, 6))! },
-        })),
+  const rows = await prisma.exercise.findMany({
+    where: { id: { in: exerciseIds } },
+    select: {
+      id: true,
+      sessionExercises: {
+        where: {
+          session: {
+            status: "COMPLETED",
+            id: { not: sessionId },
+            NOT: deloadWeeks.map(({ startDate }) => ({
+              date: { gte: parseDateKey(startDate)!, lte: parseDateKey(addDays(startDate, 6))! },
+            })),
+          },
+          sets: { some: workingSet },
+        },
+        orderBy: [{ session: { date: "desc" } }, { session: { startedAt: "desc" } }],
+        take: 5,
+        select: {
+          session: { select: { returnSession: true } },
+          sets: { where: workingSet, orderBy: { setNumber: "asc" } },
+        },
       },
-      sets: { some: workingSet },
-    },
-    orderBy: [{ session: { date: "desc" } }, { session: { startedAt: "desc" } }],
-    take: 5,
-    include: {
-      session: { select: { returnSession: true } },
-      sets: { where: workingSet, orderBy: { setNumber: "asc" } },
     },
   });
-  return rows.map((r) => ({
-    returning: r.session.returnSession !== null,
-    sets: r.sets.map((s) => ({
-      weightKg: num(s.weightKg),
-      reps: s.reps,
-      completed: s.completed,
-      rir: s.rir,
-    })),
-  }));
+  return new Map(
+    rows.map((x) => [
+      x.id,
+      x.sessionExercises.map((r) => ({
+        returning: r.session.returnSession !== null,
+        sets: r.sets.map((s) => ({
+          weightKg: num(s.weightKg),
+          reps: s.reps,
+          completed: s.completed,
+          rir: s.rir,
+        })),
+      })),
+    ])
+  );
 }
 
 // Seconds per completed set (34b) over the last 10 COMPLETED sessions other
@@ -241,14 +258,15 @@ const returnSessionOf = (n: number | null): 1 | 2 | 3 | null =>
   n === 1 || n === 2 || n === 3 ? n : null;
 
 async function toDto(row: SessionRow): Promise<SessionDto> {
+  const inSession = row.exercises.map((e) => e.exerciseId);
   // Only the history needs the deload weeks first; the other reads start with them.
   const weeks = prisma.deloadWeek
     .findMany({ select: { startDate: true } })
     .then((rows) => rows.map((w) => ({ startDate: toDateKey(w.startDate) })));
   const [deloadWeeks, previous, history, settings, elbowPain, allExercises, paceSecPerSet] = await Promise.all([
     weeks,
-    Promise.all(row.exercises.map((e) => loadPrevious(row.id, e.exerciseId))),
-    weeks.then((w) => Promise.all(row.exercises.map((e) => loadHistory(row.id, e.exerciseId, w)))),
+    loadPrevious(row.id, inSession),
+    weeks.then((w) => loadHistory(row.id, inSession, w)),
     getFitnessSettings(),
     loadElbowPain(row.id),
     // Substitute candidates (34a): the whole catalog is small, one query.
@@ -265,7 +283,6 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
     substituteIds: x.substituteIds,
   }));
   const catalogById = new Map(catalog.map((x) => [x.id, x]));
-  const inSession = row.exercises.map((e) => e.exerciseId);
   const readiness = readinessOf(row);
   const returnSession = returnSessionOf(row.returnSession);
   const deload = inDeloadWeek(toDateKey(row.date), deloadWeeks);
@@ -298,7 +315,7 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
     paceSecPerSet,
     sessionWarnMin: settings.sessionWarnMin,
     plates: { barKg: settings.barWeightKg, platesKg: settings.plateSizesKg },
-    exercises: row.exercises.map((e, i) => {
+    exercises: row.exercises.map((e) => {
       const loadStep = loadStepFor(
         { loadStep: num(e.exercise.loadStep), equipment: e.exercise.equipment },
         settings
@@ -308,7 +325,7 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
         exercise: e.exercise,
         loadStep,
         plannedSets: e.sets.length,
-        history: history[i],
+        history: history.get(e.exerciseId) ?? [],
       });
       return {
         id: e.id,
@@ -326,7 +343,7 @@ async function toDto(row: SessionRow): Promise<SessionDto> {
         isPR: e.isPR,
         bestWeight: num(e.bestWeight),
         bestReps: e.bestReps,
-        previous: previous[i],
+        previous: previous.get(e.exerciseId) ?? [],
         protected: e.exercise.progressionSpeed === "PROTECTED",
         barbell: e.exercise.equipment === "BARBELL",
         replacedFrom: (() => {

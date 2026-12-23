@@ -322,7 +322,8 @@ export async function loadRoutine() {
 // routine exercise, without day modifiers, plus the deload week state.
 export async function loadProgressionStatus() {
   const today = localDateKey();
-  const [deload, exercises] = await Promise.all([loadDeloadState(today), loadRoutineStatus()]);
+  const routineStatus = loadRoutineStatus();
+  const [deload, exercises] = await Promise.all([loadDeloadState(today, routineStatus), routineStatus]);
   return {
     asOf: today,
     deload: publicDeload(deload),
