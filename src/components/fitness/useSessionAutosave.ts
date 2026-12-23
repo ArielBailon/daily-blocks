@@ -14,16 +14,21 @@ export function useSessionAutosave(sessionId: number) {
   const [error, setError] = useState<string | null>(null);
 
   const send = useCallback(
-    async (body: object, keepalive = false): Promise<SaveResponse | null> => {
+    async (
+      body: object,
+      keepalive = false,
+      signal?: AbortSignal
+    ): Promise<SaveResponse | null> => {
       try {
         const res = await fetch(url, {
           method: "PATCH",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(body),
           keepalive,
+          signal,
         });
-        const data = await res.json().catch(() => null);
         if (!res.ok) {
+          const data = await res.json().catch(() => null);
           const message: string = data?.error ?? "Error al guardar la sesión";
           setError(
             res.status === 404 || res.status === 409
@@ -32,6 +37,8 @@ export function useSessionAutosave(sessionId: number) {
           );
           return null;
         }
+        // An answer cut halfway is a lost connection too.
+        const data = await res.json();
         setError(null);
         return data;
       } catch {
@@ -44,7 +51,7 @@ export function useSessionAutosave(sessionId: number) {
 
   const [autosave] = useState(() =>
     createAutosave(
-      async (body, keepalive) => (await send(body, keepalive)) !== null,
+      async (body, keepalive, signal) => (await send(body, keepalive, signal)) !== null,
       (next) => {
         setStatus(next);
         // Everything is saved, even if the copy sent on exit failed.

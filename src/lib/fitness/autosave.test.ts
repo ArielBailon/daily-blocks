@@ -9,7 +9,7 @@ type Body = {
 };
 
 // Server double: stores what arrives. Offline requests fail; with `hold` each
-// request waits until the test settles it.
+// request waits until the test settles it or its time limit runs out.
 function setup() {
   const server = {
     online: true,
@@ -26,13 +26,14 @@ function setup() {
     Object.assign(server.walk, body.walk);
     if (body.cardioDone !== undefined) server.cardioDone = body.cardioDone;
   }
-  const send = (body: object, keepalive: boolean) =>
+  const send = (body: object, keepalive: boolean, signal?: AbortSignal) =>
     new Promise<boolean>((resolve) => {
       const settle = (ok: boolean) => {
         if (ok) store(body as Body);
         resolve(ok);
       };
       server.requests.push({ body: body as Body, keepalive, settle });
+      signal?.addEventListener("abort", () => settle(false));
       if (!server.hold) settle(server.online);
     });
   const statuses: SaveStatus[] = [];
@@ -48,8 +49,15 @@ const settle = () => vi.advanceTimersByTimeAsync(0);
 
 beforeEach(() => {
   vi.useFakeTimers();
+  // The real one ignores fake timers.
+  vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(), ms);
+    return controller.signal;
+  });
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -210,6 +218,89 @@ describe("createAutosave", () => {
     expect(await run).toBe(true);
     expect(server.requests).toHaveLength(2);
     expect(server.requests[1].body).toEqual({ exercises: [{ id: 102, sets: sets(2) }] });
+  });
+
+  it("gives up on a save that never answers and sends the newest values next", async () => {
+    const { server, autosave, statuses } = setup();
+    server.hold = true;
+    autosave.queue({ exercises: { 101: sets(1, 40) } });
+    void autosave.flush();
+    autosave.queue({ exercises: { 101: sets(1, 45), 102: sets(2) } });
+    // "Terminar" waits for the same save.
+    const finish = vi.fn();
+    void autosave.flush().then(finish);
+    await vi.advanceTimersByTimeAsync(19_999);
+    expect(finish).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(finish).toHaveBeenCalledWith(false);
+    expect(statuses.at(-1)).toBe("error");
+
+    server.hold = false;
+    expect(await autosave.flush()).toBe(true);
+    expect(server.exercises[101][0].weightKg).toBe(45);
+    expect(server.exercises[102]).toHaveLength(2);
+  });
+
+  it.each([
+    ["the app comes back", (a: ReturnType<typeof createAutosave>) => a.retry()],
+    ["an edit's wait ends", (a: ReturnType<typeof createAutosave>) => a.queue({ cardioDone: true })],
+  ])("tries once more when %s during a save that then fails", async (_, ask) => {
+    const { server, autosave, statuses } = setup();
+    server.hold = true;
+    autosave.queue({ exercises: { 101: sets(1) } });
+    void autosave.flush();
+    await vi.advanceTimersByTimeAsync(9_000);
+    ask(autosave);
+    server.hold = false;
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(server.requests).toHaveLength(2);
+    expect(server.exercises[101]).toHaveLength(1);
+    expect(statuses.at(-1)).toBe("idle");
+  });
+
+  it("stops after that second try fails too", async () => {
+    const { server, autosave, statuses } = setup();
+    server.hold = true;
+    autosave.queue({ exercises: { 101: sets(1) } });
+    void autosave.flush();
+    autosave.retry();
+    server.hold = false;
+    server.online = false;
+    server.requests[0].settle(false);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(server.requests).toHaveLength(2);
+    expect(statuses.at(-1)).toBe("error");
+  });
+
+  it("gives up on an exit copy that never answers, so the queue goes on", async () => {
+    const { server, autosave, statuses } = setup();
+    server.hold = true;
+    autosave.queue({ exercises: { 101: sets(1, 40) } });
+    void autosave.flush();
+    autosave.queue({ exercises: { 101: sets(1, 45) } });
+    autosave.saveOnExit();
+    server.requests[0].settle(true);
+    server.hold = false;
+    await vi.advanceTimersByTimeAsync(19_999);
+    expect(server.requests).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(server.requests).toHaveLength(3);
+    expect(server.exercises[101][0].weightKg).toBe(45);
+    expect(statuses.at(-1)).toBe("idle");
+  });
+
+  it("limits every request to 20 s: saves, exit saves and exit copies", async () => {
+    const { server, autosave } = setup();
+    server.hold = true;
+    autosave.queue({ cardioDone: true });
+    autosave.saveOnExit();
+    autosave.queue({ cardioDone: false });
+    autosave.saveOnExit();
+    server.hold = false;
+    server.requests.forEach((r) => r.settle(true));
+    await settle();
+    expect(server.requests.map((r) => r.keepalive)).toEqual([true, true, true]);
+    expect(vi.mocked(AbortSignal.timeout).mock.calls).toEqual([[20_000], [20_000], [20_000]]);
   });
 
   it("does not bring back an exercise removed during a failed save", async () => {

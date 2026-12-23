@@ -4,6 +4,10 @@ import type { Walk } from "./walk";
 // injects the request, so this runs in tests.
 
 const SAVE_DELAY_MS = 600;
+// A save without an answer fails after this, so it does not hold the ones behind
+// it. Longer than the server's transaction can last (2 s to start plus 15 s, see
+// TX_OPTIONS in sessions.ts): an abandoned save must not land after a newer one.
+const SAVE_TIMEOUT_MS = 20_000;
 
 export type SetPayload = {
   weightKg: number | null;
@@ -85,8 +89,9 @@ function withoutSaved(current: Changes, saved: Changes): Changes {
 // server confirmed that same value, so a failed request loses nothing and the
 // newest value is always the last one written. `unsaved` is never mutated.
 export function createAutosave(
-  // Resolves to whether the server accepted the body; must not reject.
-  send: (body: object, keepalive: boolean) => Promise<boolean>,
+  // Resolves to whether the server accepted the body; must not reject, also when
+  // `signal` aborts it.
+  send: (body: object, keepalive: boolean, signal: AbortSignal) => Promise<boolean>,
   onStatus: (status: SaveStatus) => void
 ) {
   let unsaved: Changes = {};
@@ -99,6 +104,9 @@ export function createAutosave(
   // A copy went out during the current save, so its values may have landed last.
   let copied = false;
 
+  const request = (changes: Changes, keepalive: boolean) =>
+    send(toBody(changes), keepalive, AbortSignal.timeout(SAVE_TIMEOUT_MS));
+
   async function run(keepalive: boolean): Promise<boolean> {
     while (true) {
       while (exitCopy) await exitCopy;
@@ -109,7 +117,7 @@ export function createAutosave(
       const sent = unsaved;
       copied = false;
       onStatus("saving");
-      if (!(await send(toBody(sent), keepalive))) {
+      if (!(await request(sent, keepalive))) {
         onStatus("error");
         return false;
       }
@@ -129,13 +137,22 @@ export function createAutosave(
     return runner;
   }
 
+  // An attempt asked during a running save joins it, so if that save fails it
+  // needs another one.
+  function attempt() {
+    const joined = runner !== null;
+    void flush().then((ok) => {
+      if (joined && !ok) void flush();
+    });
+  }
+
   return {
     flush: () => flush(),
 
     queue(change: Changes) {
       unsaved = merge(unsaved, change);
       if (timer) clearTimeout(timer);
-      timer = setTimeout(() => void flush(), SAVE_DELAY_MS);
+      timer = setTimeout(attempt, SAVE_DELAY_MS);
     },
 
     dropExercise(id: number) {
@@ -154,7 +171,7 @@ export function createAutosave(
         return;
       }
       copied = true;
-      const copy = Promise.all([exitCopy, send(toBody(unsaved), true)]).then(() => {
+      const copy = Promise.all([exitCopy, request(unsaved, true)]).then(() => {
         if (exitCopy === copy) exitCopy = null;
       });
       exitCopy = copy;
@@ -162,7 +179,7 @@ export function createAutosave(
 
     // The app is visible again: send what is left without waiting for an edit.
     retry() {
-      if (!isEmpty(unsaved)) void flush();
+      if (!isEmpty(unsaved)) attempt();
     },
   };
 }

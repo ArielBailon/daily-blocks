@@ -19,17 +19,16 @@ timeout was not reproduced.
 **Suggested fix:** Pass the same 15 s transaction options here.
 **Resolution:**
 
-### F-19 [P3] unverified - A save that never answers holds the whole queue
+### F-29 [P2] open - A removed exercise stays in the workout when the request fails
 
-**File:** src/components/fitness/useSessionAutosave.ts:19
-**Found:** 2026-12-17 by /audit (scope: current; lens: performance)
-**Why it matters:** The autosave `fetch` has no time limit, and saves run one at a
-time. On a very weak signal, or when the phone suspends a request, one hung save
-keeps the next ones, the retry on return and "Terminar" waiting until the browser
-gives up. Nothing is lost, since the values stay queued. Regular saves already
-worked this way; after F-08, saves started on exit wait as well. Not reproduced
-on a phone.
-**Suggested fix:** If it shows up at the gym, pass
-`signal: AbortSignal.timeout(...)` to that `fetch`, so a hung save fails and is
-retried. Do not add it before that.
+**File:** src/components/fitness/ActiveWorkout.tsx:273
+**Found:** 2026-12-23 by /audit (scope: current; lens: quality)
+**Why it matters:** "Quitar ejercicio" takes the card off the screen first and ignores the result of `structural`. With no
+connection, or behind a save that fails, the request is never sent, and nothing sends it later. The notice says the
+changes will be saved on retry, and the next good save clears it. On the server the exercise keeps its saved sets, so it
+is still there after a reload, and in the history and records after "Terminar". Reproduced with the real hook: the
+request was not sent in two minutes, nor with the next save. What the screen shows was only read in the code. It was
+like this before this branch.
+**Suggested fix:** Use the result of `structural`: if it fails, put the card back in its place and queue its sets again,
+since `dropExercise` took them out of the queue.
 **Resolution:**
