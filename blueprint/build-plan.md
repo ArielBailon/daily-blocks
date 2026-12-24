@@ -456,7 +456,7 @@
       fila con guardado automático y eliminar con confirmación. Filas y líneas
       de `DESIGN.md` (mundo A), cómoda en el celular. Cada lista tiene su
       tabla (migración aditiva) y sus endpoints, documentados en `/docs`.
-    - [ ] 54a. Sección y Libros - `/biblioteca` con sus pestañas y la primera
+    - [x] 54a. Sección y Libros - `/biblioteca` con sus pestañas y la primera
           lista: título, autor, leído (checkbox) y rating (entero de 0 a 10,
           puede quedar vacío). Solo el título es obligatorio.
     - [ ] 54b. Entertainment - título, tipo (Serie, Película, Anime, Manga,

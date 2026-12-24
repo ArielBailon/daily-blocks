@@ -18,6 +18,9 @@ const ICONS: Record<TabKey, ReactNode> = {
   fitness: (
     <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
   ),
+  biblioteca: (
+    <path d="M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14C17 4.5 14 5 12 6.5zM12 6.5v14" />
+  ),
   mas: (
     <>
       <circle cx="5.5" cy="12" r="1.25" fill="currentColor" />
@@ -53,7 +56,7 @@ export function NavBar() {
         // Anchored (40): stays still above the screen that slides during a tab change.
         className="fixed inset-x-0 bottom-0 z-30 [view-transition-class:anchored] [view-transition-name:tab-bar] border-t border-muted bg-background pb-[max(22px,env(safe-area-inset-bottom))]"
       >
-        <ul className="mx-auto grid h-[58px] w-full max-w-lg grid-cols-3">
+        <ul className="mx-auto grid h-[58px] w-full max-w-lg grid-cols-4">
           {TABS.map(({ key, href, label }) => {
             const active = key === current;
             const direction = navDirection(TAB_ORDER, routeTab, key);

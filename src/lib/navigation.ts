@@ -1,10 +1,11 @@
 // Bottom tab bar (38b). Kept free of React so the active-tab rule is testable.
 
-export type TabKey = "hoy" | "fitness" | "mas";
+export type TabKey = "hoy" | "fitness" | "biblioteca" | "mas";
 
 export const TABS: ReadonlyArray<{ key: TabKey; href: string; label: string }> = [
   { key: "hoy", href: "/", label: "Hoy" },
   { key: "fitness", href: "/fitness", label: "Fitness" },
+  { key: "biblioteca", href: "/biblioteca", label: "Biblioteca" },
   { key: "mas", href: "/mas", label: "Más" },
 ];
 
@@ -16,6 +17,7 @@ const within = (pathname: string, root: string) =>
 export function activeTab(pathname: string): TabKey | null {
   if (pathname === "/") return "hoy";
   if (within(pathname, "/fitness")) return "fitness";
+  if (within(pathname, "/biblioteca")) return "biblioteca";
   if (["/mas", "/plantillas", "/ajustes"].some((root) => within(pathname, root))) {
     return "mas";
   }
@@ -34,21 +36,28 @@ export function isPlainClick(e: {
   return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 }
 
+export type SectionTab = { href: string; label: string };
+
 // Fitness segmented control (38e), left to right.
-export const FITNESS_TABS: ReadonlyArray<{ href: string; label: string }> = [
+export const FITNESS_TABS: ReadonlyArray<SectionTab> = [
   { href: "/fitness", label: "Resumen" },
   { href: "/fitness/workout", label: "Rutina" },
   { href: "/fitness/history", label: "Historial" },
   { href: "/fitness/progress", label: "Progreso" },
 ];
 
-// The Fitness tab that owns a path: "/fitness" only for itself, the others for
-// their whole subtree. Null outside Fitness.
-export function activeFitnessTab(pathname: string): string | null {
-  if (pathname === "/fitness") return "/fitness";
-  const tab = FITNESS_TABS.find(
-    ({ href }) => href !== "/fitness" && (pathname === href || pathname.startsWith(`${href}/`))
-  );
+// Biblioteca (54), left to right.
+export const LIBRARY_TABS: ReadonlyArray<SectionTab> = [
+  { href: "/biblioteca", label: "Libros" },
+];
+
+// The section tab that owns a path. The first tab is the section root and owns
+// only itself; the others own their whole subtree. Null outside the section.
+export function activeSectionTab(
+  tabs: ReadonlyArray<SectionTab>,
+  pathname: string
+): string | null {
+  const tab = tabs.find(({ href }, i) => (i === 0 ? pathname === href : within(pathname, href)));
   return tab?.href ?? null;
 }
 

@@ -422,3 +422,13 @@ model UsageRules {
   rules     Json     // [{ path: string[], regex, ignoreCase }]
   updatedAt DateTime @updatedAt
 }
+
+// Biblioteca (54a). An empty author means none; a null rating means not rated.
+// Limits (200 characters, rating 0 to 10) are validated in code.
+model Book {
+  id     Int     @id @default(autoincrement())
+  title  String
+  author String  @default("")
+  read   Boolean @default(false)
+  rating Int?
+}

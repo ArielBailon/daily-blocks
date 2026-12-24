@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  activeFitnessTab,
+  activeSectionTab,
   activeTab,
   FITNESS_TABS,
   isPlainClick,
+  LIBRARY_TABS,
   navDirection,
   TABS,
 } from "./navigation";
@@ -15,6 +16,8 @@ describe("activeTab", () => {
     ["/fitness/workout", "fitness"],
     ["/fitness/history/12", "fitness"],
     ["/fitness/progress", "fitness"],
+    ["/biblioteca", "biblioteca"],
+    ["/biblioteca/otra", "biblioteca"],
     ["/mas", "mas"],
     ["/plantillas", "mas"],
     ["/ajustes", "mas"],
@@ -24,6 +27,7 @@ describe("activeTab", () => {
 
   it("does not match a sibling that only shares the prefix", () => {
     expect(activeTab("/fitnessx")).toBeNull();
+    expect(activeTab("/bibliotecax")).toBeNull();
     expect(activeTab("/ajustes-extra")).toBeNull();
   });
 
@@ -34,10 +38,11 @@ describe("activeTab", () => {
     expect(activeTab("/winter-arc")).toBeNull();
   });
 
-  it("lists three tabs in bar order", () => {
+  it("lists four tabs in bar order", () => {
     expect(TABS.map((t) => t.label)).toEqual([
       "Hoy",
       "Fitness",
+      "Biblioteca",
       "Más",
     ]);
   });
@@ -75,7 +80,9 @@ describe("navDirection", () => {
   });
 });
 
-describe("FITNESS_TABS and activeFitnessTab", () => {
+describe("section tabs", () => {
+  const activeFitnessTab = (pathname: string) => activeSectionTab(FITNESS_TABS, pathname);
+
   it("keeps the segmented order left to right", () => {
     expect(FITNESS_TABS.map((t) => t.href)).toEqual([
       "/fitness",
@@ -90,6 +97,11 @@ describe("FITNESS_TABS and activeFitnessTab", () => {
     expect(activeFitnessTab("/fitness/history/12")).toBe("/fitness/history");
     expect(activeFitnessTab("/fitness/progressx")).toBeNull();
     expect(activeFitnessTab("/mas")).toBeNull();
+  });
+  it("opens Biblioteca on Libros", () => {
+    expect(LIBRARY_TABS.map((t) => t.label)).toEqual(["Libros"]);
+    expect(activeSectionTab(LIBRARY_TABS, "/biblioteca")).toBe("/biblioteca");
+    expect(activeSectionTab(LIBRARY_TABS, "/fitness")).toBeNull();
   });
   it("moves forward from Resumen to Progreso", () => {
     const order = FITNESS_TABS.map((t) => t.href);

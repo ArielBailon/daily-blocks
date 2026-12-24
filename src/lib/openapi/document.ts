@@ -19,6 +19,7 @@ import { historyPaths } from "./fitness-history";
 import { settingsPaths } from "./fitness-settings";
 import { workoutPaths } from "./fitness-workout";
 import { focusPaths } from "./focus";
+import { libraryPaths } from "./library";
 import { presetPaths } from "./presets";
 import { pushPaths } from "./push";
 import { appSettingsPaths } from "./settings";
@@ -80,6 +81,7 @@ const definition: ZodOpenApiObject = {
     "Días",
     "Plantillas",
     "Foco",
+    "Biblioteca",
     "Fitness: entreno",
     "Fitness: historial y progreso",
     "Fitness: peso, meta y descarga",
@@ -119,6 +121,7 @@ const definition: ZodOpenApiObject = {
     ...dayPaths,
     ...presetPaths,
     ...focusPaths,
+    ...libraryPaths,
     ...workoutPaths,
     ...historyPaths,
     ...bodyPaths,

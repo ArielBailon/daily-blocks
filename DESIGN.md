@@ -205,7 +205,7 @@ Corners per world via `--r` (C 2 px, B/D 4 px, A/E 6 px) and check corners via `
 - **States:** pending = `--mu` border, empty; done = `--ck` fill, `--ckf` glyph, name in `--donec` with 2 px `--strike` line-through; now = row background `--nowbg`; "Libre" = `--mu` text.
 
 ### Navigation
-Three tabs (Hoy, Fitness, Más), 24 px line icon over 11 px label; inactive `--mu`, active `--navac`; 1 px top border `--ln`. Hidden on Entrar (login).
+Four tabs (Hoy, Fitness, Biblioteca, Más), 24 px line icon over 11 px label; inactive `--mu`, active `--navac`; 1 px top border `--ln`. Hidden on Entrar (login).
 
 ### Inputs
 48 px min height, `--bg` fill, 1 px `--ln` border, `--r` radius, 16 px text. Set-table kg/reps fields are 44 px tall, centered, `--ckr` radius.

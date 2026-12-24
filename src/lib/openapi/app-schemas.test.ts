@@ -5,9 +5,11 @@ import type { POST as generateDay } from "@/app/api/days/[date]/generate/route";
 import type { PATCH as patchBlock } from "@/app/api/days/[date]/blocks/[id]/route";
 import type { DayDto } from "@/lib/day-view";
 import type { CoverageInfo, FocusSessionDto } from "@/lib/focus/types";
+import type { Book } from "@/lib/library/books";
 import type { Preset } from "@/lib/presets";
 import { blockResponse, dayResponse, daysResponse, generateResponse } from "./days";
 import { focusSession, startResponse } from "./focus";
+import { bookResponse } from "./library";
 import { presetResponse } from "./presets";
 import { docExample, type RouteBody, type Same } from "./test-helpers";
 
@@ -17,6 +19,7 @@ const SAME_AS_CODE: {
   days: Same<z.infer<typeof daysResponse>, RouteBody<typeof getDays>>;
   generate: Same<z.infer<typeof generateResponse>, RouteBody<typeof generateDay>>;
   block: Same<z.infer<typeof blockResponse>, RouteBody<typeof patchBlock>>;
+  book: Same<z.infer<typeof bookResponse>, Book>;
   preset: Same<z.infer<typeof presetResponse>, Preset>;
   focus: Same<z.infer<typeof focusSession>, FocusSessionDto>;
   start: Same<z.infer<typeof startResponse>, { session: FocusSessionDto; coverage: CoverageInfo }>;
@@ -25,6 +28,7 @@ const SAME_AS_CODE: {
   days: true,
   generate: true,
   block: true,
+  book: true,
   preset: true,
   focus: true,
   start: true,
