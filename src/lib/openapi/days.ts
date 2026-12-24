@@ -89,7 +89,7 @@ export const dayPaths: ZodOpenApiPathsObject = {
       tag,
       access: "read",
       summary: "Días en un rango",
-      description: "Los días con plan de cualquier rango, pasados o no. Lo usa Historial.",
+      description: "Los días con plan de cualquier rango, pasados o no. Lo usa el Historial de la app Android.",
       requestParams: {
         query: z.object({
           from: date("Obligatorio, una sola vez. No puede ser posterior a `to`."),

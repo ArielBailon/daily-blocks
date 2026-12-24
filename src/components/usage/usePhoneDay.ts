@@ -23,19 +23,18 @@ type State = {
   failed: boolean;
 };
 
-// The phone's day as the server has it, read while `enabled`: today every
-// minute while the page is visible, a past day once.
-export function usePhoneDay(dateKey: string, isToday: boolean, enabled: boolean) {
+// The phone's day as the server has it, read every minute while `enabled` and
+// the page is visible.
+export function usePhoneDay(dateKey: string, enabled: boolean) {
   const [state, setState] = useState<State>({ dateKey, loaded: null, now: 0, failed: false });
   // Null until they are read; they only give each app its color.
   const [rules, setRules] = useState<UsageRule[] | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   const current = state.dateKey === dateKey ? state : null;
-  const active = enabled && (isToday || !current?.loaded);
 
   useEffect(() => {
-    if (!active) return;
+    if (!enabled) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
     let running = false;
     let cancelled = false;
@@ -76,7 +75,7 @@ export function usePhoneDay(dateKey: string, isToday: boolean, enabled: boolean)
       if (timer) clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [active, dateKey, attempt]);
+  }, [enabled, dateKey, attempt]);
 
   const needsRules = enabled && rules === null;
   useEffect(() => {

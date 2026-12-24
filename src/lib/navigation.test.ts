@@ -11,7 +11,6 @@ import {
 describe("activeTab", () => {
   it.each([
     ["/", "hoy"],
-    ["/historial", "historial"],
     ["/winter-arc", "winter-arc"],
     ["/fitness", "fitness"],
     ["/fitness/workout", "fitness"],
@@ -25,7 +24,6 @@ describe("activeTab", () => {
   });
 
   it("does not match a sibling that only shares the prefix", () => {
-    expect(activeTab("/historialx")).toBeNull();
     expect(activeTab("/fitnessx")).toBeNull();
     expect(activeTab("/ajustes-extra")).toBeNull();
   });
@@ -33,12 +31,12 @@ describe("activeTab", () => {
   it("returns null for routes outside the tabs", () => {
     expect(activeTab("/login")).toBeNull();
     expect(activeTab("/otra")).toBeNull();
+    expect(activeTab("/historial")).toBeNull();
   });
 
-  it("lists five tabs in bar order", () => {
+  it("lists four tabs in bar order", () => {
     expect(TABS.map((t) => t.label)).toEqual([
       "Hoy",
-      "Historial",
       "Winter Arc",
       "Fitness",
       "Más",
@@ -66,7 +64,7 @@ describe("navDirection", () => {
     expect(navDirection(order, "hoy", "winter-arc")).toBe("nav-forward");
   });
   it("goes back to a tab on the left", () => {
-    expect(navDirection(order, "mas", "historial")).toBe("nav-back");
+    expect(navDirection(order, "mas", "hoy")).toBe("nav-back");
   });
   it("has no direction for the same tab", () => {
     expect(navDirection(order, "fitness", "fitness")).toBeNull();
@@ -92,7 +90,7 @@ describe("FITNESS_TABS and activeFitnessTab", () => {
     expect(activeFitnessTab("/fitness/workout")).toBe("/fitness/workout");
     expect(activeFitnessTab("/fitness/history/12")).toBe("/fitness/history");
     expect(activeFitnessTab("/fitness/progressx")).toBeNull();
-    expect(activeFitnessTab("/historial")).toBeNull();
+    expect(activeFitnessTab("/mas")).toBeNull();
   });
   it("moves forward from Resumen to Progreso", () => {
     const order = FITNESS_TABS.map((t) => t.href);

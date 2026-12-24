@@ -6,7 +6,7 @@ import { toDayDto, type DayDto } from "@/lib/day-view";
 
 const blocksInOrder = { blocks: { orderBy: { startTime: "asc" as const } } };
 
-export function getDayPlan(date: Date) {
+function getDayPlan(date: Date) {
   return prisma.dailyPlan.findUnique({ where: { date }, include: blocksInOrder });
 }
 

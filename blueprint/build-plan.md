@@ -435,7 +435,7 @@
           de uso" y la carpeta de memoria de Claude Code. Comprobar que Vercel
           sigue conectado al repo y que la subida de uso funciona. La carpeta
           se renombra con el editor y las sesiones cerrados.
-- [ ] 52. Quitar Historial de la web - salen `/historial`, su pestaña y los
+- [x] 52. Quitar Historial de la web - salen `/historial`, su pestaña y los
       componentes que solo usa esa página. Se conservan `GET /api/days`,
       `GET /api/days/[date]`, las métricas de foco que sirven y todos los
       datos; Android los sigue usando. Los días pasados se siguen cerrando

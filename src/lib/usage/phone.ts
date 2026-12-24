@@ -7,13 +7,6 @@ import type { UsageRule } from "@/lib/validation/usage";
 export const USAGE_WINDOW_DAYS = 7;
 
 const MINUTE_MS = 60_000;
-const DAY_MS = 86_400_000;
-
-// `YYYY-MM-DD` keys, both of the server's calendar.
-export function isUsageDay(dateKey: string, todayKey: string): boolean {
-  const days = (Date.parse(todayKey) - Date.parse(dateKey)) / DAY_MS;
-  return days >= 0 && days <= USAGE_WINDOW_DAYS;
-}
 
 // The same texts as the Android app: the age in its largest whole unit.
 export function updatedLabel(ageMs: number): string {

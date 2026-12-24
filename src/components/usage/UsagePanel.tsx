@@ -3,7 +3,7 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { formatDuration } from "@/lib/activitywatch/day";
 import type { PeriodSummary } from "@/lib/activitywatch/summary";
-import { categorizeName, isUsageDay, unlocksLabel, updatedLabel } from "@/lib/usage/phone";
+import { categorizeName, unlocksLabel, updatedLabel } from "@/lib/usage/phone";
 import { useActivityWatch, type AwStatus } from "@/components/activitywatch/ActivityWatchProvider";
 import { useDaySummary } from "@/components/activitywatch/useDaySummary";
 import { AppsSection, CategorySection } from "./UsageSections";
@@ -42,15 +42,10 @@ function PcUsage({ status, summary }: { status: AwStatus; summary: PeriodSummary
 
 // How the phone was used, as its app uploaded it.
 function PhoneUsage({
-  inRange,
   day: { loaded, failed, phone, ageMs, rules, retry },
 }: {
-  inRange: boolean;
   day: ReturnType<typeof usePhoneDay>;
 }) {
-  if (!inRange) {
-    return <Note>El uso del celular solo se ve de hoy y los 7 días anteriores.</Note>;
-  }
   if (!loaded && failed) {
     return (
       <div role="alert" className="flex flex-col items-start gap-2">
@@ -93,19 +88,17 @@ function PhoneUsage({
 }
 
 // Tiempo de uso: what the PC and the phone were used for on the page's day,
-// each on its own. Both keys are the server's dates. Desktop only.
-export function UsagePanel({ dateKey, todayKey }: { dateKey: string; todayKey: string }) {
+// each on its own. The key is the server's date. Desktop only.
+export function UsagePanel({ dateKey }: { dateKey: string }) {
   const [device, setDevice] = useState<Device>("pc");
   const id = useId();
   const tabs = useRef<Partial<Record<Device, HTMLButtonElement | null>>>({});
 
   const { status } = useActivityWatch();
   const summary = useDaySummary(dateKey);
-  const inRange = isUsageDay(dateKey, todayKey);
-  const phoneDay = usePhoneDay(dateKey, dateKey === todayKey, device === "phone" && inRange);
+  const phoneDay = usePhoneDay(dateKey, device === "phone");
 
-  const seconds =
-    device === "pc" ? summary?.activeSeconds : inRange ? phoneDay.phone?.totalSeconds : 0;
+  const seconds = device === "pc" ? summary?.activeSeconds : phoneDay.phone?.totalSeconds;
 
   function onKeyDown(event: KeyboardEvent) {
     const index = TABS.findIndex((t) => t.device === device);
@@ -179,7 +172,7 @@ export function UsagePanel({ dateKey, todayKey }: { dateKey: string; todayKey: s
         {device === "pc" ? (
           <PcUsage status={status} summary={summary} />
         ) : (
-          <PhoneUsage inRange={inRange} day={phoneDay} />
+          <PhoneUsage day={phoneDay} />
         )}
       </div>
     </section>

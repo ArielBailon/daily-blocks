@@ -15,12 +15,6 @@ const ICONS: Record<TabKey, ReactNode> = {
       <path d="M3.5 9.5h17M8 2.5v4M16 2.5v4M8.5 14.5l2.5 2.5 4.5-4.5" />
     </>
   ),
-  historial: (
-    <>
-      <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5" />
-      <path d="M3.5 3.5v5h5M12 7.5V12l3 2" />
-    </>
-  ),
   "winter-arc": (
     <path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5" />
   ),
@@ -62,7 +56,7 @@ export function NavBar() {
         // Anchored (40): stays still above the screen that slides during a tab change.
         className="fixed inset-x-0 bottom-0 z-30 [view-transition-class:anchored] [view-transition-name:tab-bar] border-t border-muted bg-background pb-[max(22px,env(safe-area-inset-bottom))]"
       >
-        <ul className="mx-auto grid h-[58px] w-full max-w-lg grid-cols-5">
+        <ul className="mx-auto grid h-[58px] w-full max-w-lg grid-cols-4">
           {TABS.map(({ key, href, label }) => {
             const active = key === current;
             const direction = navDirection(TAB_ORDER, routeTab, key);

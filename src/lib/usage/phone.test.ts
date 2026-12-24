@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categorizeName, isUsageDay, unlocksLabel, updatedLabel } from "./phone";
+import { categorizeName, unlocksLabel, updatedLabel } from "./phone";
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -25,18 +25,6 @@ describe("unlocksLabel", () => {
     expect(unlocksLabel(0)).toBe("0 desbloqueos");
     expect(unlocksLabel(1)).toBe("1 desbloqueo");
     expect(unlocksLabel(47)).toBe("47 desbloqueos");
-  });
-});
-
-describe("isUsageDay", () => {
-  it.each([
-    ["2026-01-05", true],
-    ["2026-01-04", true],
-    ["2025-12-29", true],
-    ["2025-12-28", false],
-    ["2026-01-06", false],
-  ])("%s on 2026-01-05 is %s", (dateKey, expected) => {
-    expect(isUsageDay(dateKey, "2026-01-05")).toBe(expected);
   });
 });
 

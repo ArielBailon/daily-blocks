@@ -26,7 +26,7 @@ export default async function HoyPage({
   let date = today;
   if (fecha !== undefined) {
     const parsed = typeof fecha === "string" ? parseDateKey(fecha) : null;
-    // "/" is the only URL for today; past days belong to history.
+    // "/" is the only URL for today; past days are not shown.
     if (!parsed || parsed.getTime() <= today.getTime()) {
       redirect("/");
     }
@@ -84,7 +84,7 @@ export default async function HoyPage({
 
           <div className="flex flex-col gap-6 md:flex-row-reverse md:items-start">
             <div className="flex flex-col gap-6 md:w-72 md:shrink-0 md:empty:hidden">
-              {!isFuture && <UsagePanel dateKey={dateKey} todayKey={day.today} />}
+              {!isFuture && <UsagePanel dateKey={dateKey} />}
             </div>
             <div className="min-w-0 flex-1">
               {blocks.length === 0 ? (
