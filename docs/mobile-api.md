@@ -20,7 +20,8 @@ endpoint cambia, este documento cambia en el mismo commit.
 - [Hoy](#hoy)
 - [Plantillas](#plantillas)
 - [Foco](#foco)
-- [Historial](#historial)
+- [Biblioteca](#biblioteca)
+- [Días pasados](#días-pasados)
 - [Ajustes](#ajustes)
 - [Tiempo de uso](#tiempo-de-uso)
 
@@ -963,11 +964,180 @@ Cuerpo: `{ "action": "pause" | "resume" | "finish" | "abandon" | "skipBreak" }`.
 | 409 | `Solo se puede pausar mientras se trabaja`, `La sesión no está en pausa`, `Solo se puede terminar mientras se trabaja`, `Solo se puede abandonar mientras se trabaja`, `La sesión no está en descanso`, `La sesión ya terminó` |
 | 500 | `Error al actualizar la sesión de foco` |
 
-## Historial
+## Biblioteca
+
+Tres listas independientes: libros, entertainment y resources. Las tres
+funcionan igual:
+
+- `GET` devuelve la lista completa, de la fila más antigua a la más nueva.
+- `POST` responde `201` con la fila creada. Repetirlo crea otra fila: no hay
+  control de duplicados.
+- `PATCH` acepta cualquier subconjunto de los campos, al menos uno, y responde
+  `200` con la fila completa. Se puede repetir sin riesgo.
+- `DELETE` responde `200 { "ok": true }`. Repetirlo es `404`.
+- `rating` es un entero de 0 a 10, o `null` si no tiene. Mandar `null` lo quita.
+- A los textos se les recortan los espacios de los extremos.
+
+`type` es una clave; el nombre en pantalla lo pone la app:
+
+| Lista | `type` | Nombre |
+|---|---|---|
+| Entertainment | `SERIES` | Serie |
+| Entertainment | `MOVIE` | Película |
+| Entertainment | `ANIME` | Anime |
+| Entertainment | `MANGA` | Manga |
+| Entertainment | `OTHER` | Otro |
+| Resources | `STUDY` | Estudio |
+| Resources | `GUIDE` | Guía |
+| Resources | `ARTICLE` | Artículo |
+| Resources | `OTHER` | Otro |
+
+### `GET /api/library/books`
+
+```json
+{
+  "books": [
+    { "id": 3, "title": "Deep Work", "author": "Cal Newport", "read": true, "rating": 8 }
+  ]
+}
+```
+
+`author` es `""` si no se anotó. Error: `500 Error al leer los libros`.
+
+### `POST /api/library/books`
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `title` | string | Obligatorio, 1–200 caracteres |
+| `author` | string | Opcional, hasta 200 caracteres; por defecto `""` |
+| `read` | boolean | Opcional; por defecto `false` |
+| `rating` | int o `null` | Opcional; por defecto `null` |
+
+`201` + el libro.
+
+| Status | `error` |
+|---|---|
+| 400 | `El título debe ser texto`, `El título no puede estar vacío`, `El título no puede superar 200 caracteres`, `El autor debe ser texto`, `El autor no puede superar 200 caracteres`, `Leído debe ser verdadero o falso`, `El rating debe ser un entero de 0 a 10`, `JSON inválido` |
+| 500 | `Error al añadir el libro` |
+
+### `PATCH /api/library/books/[id]`
+
+Los campos de `POST`, todos opcionales. `200` + el libro.
+
+| Status | `error` |
+|---|---|
+| 400 | `No hay cambios que guardar`, los de `POST`, `JSON inválido` |
+| 404 | `Libro no encontrado` |
+| 500 | `Error al guardar el libro` |
+
+### `DELETE /api/library/books/[id]`
+
+| Status | `error` |
+|---|---|
+| 404 | `Libro no encontrado` |
+| 500 | `Error al eliminar el libro` |
+
+### `GET /api/library/entertainment`
+
+```json
+{
+  "entertainment": [
+    {
+      "id": 4, "title": "Dark", "type": "SERIES", "watched": true, "rating": 9,
+      "opinion": "Buenísima.\nVerla dos veces."
+    }
+  ]
+}
+```
+
+`opinion` conserva sus saltos de línea y es `""` si no hay. Error:
+`500 Error al leer la lista`.
+
+### `POST /api/library/entertainment`
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `title` | string | Obligatorio, 1–200 caracteres |
+| `type` | clave | Obligatorio: `SERIES`, `MOVIE`, `ANIME`, `MANGA`, `OTHER` |
+| `watched` | boolean | Opcional; por defecto `false` |
+| `rating` | int o `null` | Opcional; por defecto `null` |
+| `opinion` | string | Opcional, hasta 2000 caracteres; por defecto `""` |
+
+`201` + la fila.
+
+| Status | `error` |
+|---|---|
+| 400 | `El título debe ser texto`, `El título no puede estar vacío`, `El título no puede superar 200 caracteres`, `Tipo inválido`, `Vista debe ser verdadero o falso`, `El rating debe ser un entero de 0 a 10`, `La opinión debe ser texto`, `La opinión no puede superar 2000 caracteres`, `JSON inválido` |
+| 500 | `Error al añadir el título` |
+
+### `PATCH /api/library/entertainment/[id]`
+
+Los campos de `POST`, todos opcionales. `200` + la fila.
+
+| Status | `error` |
+|---|---|
+| 400 | `No hay cambios que guardar`, los de `POST`, `JSON inválido` |
+| 404 | `Título no encontrado` |
+| 500 | `Error al guardar el título` |
+
+### `DELETE /api/library/entertainment/[id]`
+
+| Status | `error` |
+|---|---|
+| 404 | `Título no encontrado` |
+| 500 | `Error al eliminar el título` |
+
+### `GET /api/library/resources`
+
+```json
+{
+  "resources": [
+    { "id": 3, "link": "https://nextjs.org/docs", "type": "GUIDE" }
+  ]
+}
+```
+
+Error: `500 Error al leer los links`.
+
+### `POST /api/library/resources`
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `link` | string | Obligatorio, hasta 2048 caracteres, sin espacios |
+| `type` | clave | Obligatorio: `STUDY`, `GUIDE`, `ARTICLE`, `OTHER` |
+
+`201` + la fila. Un link sin `http://` o `https://` se rechaza, no se
+completa. Se permiten links repetidos.
+
+| Status | `error` |
+|---|---|
+| 400 | `El link debe ser texto`, `El link no puede estar vacío`, `El link no puede superar 2048 caracteres`, `El link debe ser una dirección http:// o https://`, `Tipo inválido`, `JSON inválido` |
+| 500 | `Error al añadir el link` |
+
+### `PATCH /api/library/resources/[id]`
+
+Los campos de `POST`, todos opcionales. `200` + la fila.
+
+| Status | `error` |
+|---|---|
+| 400 | `No hay cambios que guardar`, los de `POST`, `JSON inválido` |
+| 404 | `Link no encontrado` |
+| 500 | `Error al guardar el link` |
+
+### `DELETE /api/library/resources/[id]`
+
+| Status | `error` |
+|---|---|
+| 404 | `Link no encontrado` |
+| 500 | `Error al eliminar el link` |
+
+## Días pasados
 
 ### `GET /api/days`
 
-Días pasados (y cualquier rango) para Historial.
+Los días con plan de cualquier rango, pasados o no. La app Android no usa
+esta ruta desde la versión 1.5, que quitó la pantalla Historial; queda aquí
+como referencia. La usan el foco de la web y los clientes con `API_READ_TOKEN`.
 
 | Parámetro | Notas |
 |---|---|
