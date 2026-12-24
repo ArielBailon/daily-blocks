@@ -449,7 +449,7 @@
       las usan Hoy, el foco y los avisos. Android tiene una pestaña Winter Arc
       que lee ese endpoint: se quita en `kairos-android` y se instala esa
       versión antes del push de este repo.
-- [ ] 54. Biblioteca - sección nueva en la barra inferior, que queda en Hoy ·
+- [x] 54. Biblioteca - sección nueva en la barra inferior, que queda en Hoy ·
       Fitness · Biblioteca · Más. Base de conocimiento con tres pestañas
       arriba, como Fitness: Libros, Entertainment y Resources. Cada una es una
       lista con CRUD completo: fila para añadir al final, edición en la misma
@@ -462,7 +462,7 @@
     - [x] 54b. Entertainment - título, tipo (Serie, Película, Anime, Manga,
           Otro), vista (checkbox), rating (como en Libros) y opinión (texto
           libre). Título y tipo son obligatorios.
-    - [ ] 54c. Resources - link y tipo (Estudio, Guía, Artículo, Otro), los dos
+    - [x] 54c. Resources - link y tipo (Estudio, Guía, Artículo, Otro), los dos
           obligatorios. Pensada para guardar rápido: pegar el link, elegir
           tipo y listo. Solo acepta links `http` y `https`, y se abren en una
           pestaña nueva.

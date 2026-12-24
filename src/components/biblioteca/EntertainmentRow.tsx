@@ -8,7 +8,7 @@ import {
   type EntertainmentType,
 } from "@/lib/library/entertainment-types";
 import { CELL_AREA, CheckCell, RatingCell, SelectCell } from "./cells";
-import { DeleteButton, ListRow, TitleField, useListRow } from "./ListRow";
+import { DeleteButton, ListRow, TitleField, titleError, useListRow } from "./ListRow";
 
 export const TYPE_OPTIONS = ENTERTAINMENT_TYPES.map((value) => ({
   value,
@@ -27,7 +27,9 @@ export function EntertainmentRow({
 }) {
   const row = useListRow<Omit<Entertainment, "id">>({
     url: `/api/library/entertainment/${item.id}`,
-    initialTitle: item.title,
+    field: "title",
+    initialText: item.title,
+    textError: titleError,
     saveFailed: "Error al guardar el título",
     deleteFailed: "Error al eliminar el título",
     onDeleted,

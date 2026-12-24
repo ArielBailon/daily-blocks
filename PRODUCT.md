@@ -17,7 +17,7 @@ The project is open source, one instance per user, but the design target is this
 
 ## Product Purpose
 
-Kairos replaces rewriting a Deep-Work-style time-block schedule by hand every day, and keeps an immutable record of how much of each day's plan actually got done. On top of the planner it tracks gym workouts with progression and Pomodoro focus sessions. Success: planning and ticking a day takes seconds, logging a set never slows the workout, and the history honestly shows progress.
+Kairos replaces rewriting a Deep-Work-style time-block schedule by hand every day, and keeps an immutable record of how much of each day's plan actually got done. On top of the planner it tracks gym workouts with progression and Pomodoro focus sessions, and Biblioteca keeps the user's books, entertainment and links. Success: planning and ticking a day takes seconds, logging a set never slows the workout, and the history honestly shows progress.
 
 ## Positioning
 
@@ -28,6 +28,7 @@ Workout progression advice comes only from the user's own logged sessions. Nothi
 - Day: 30-minute blocks from a start to an end time (only :00/:30), free-text activity, optional tag (Deep, Gym, Caminata, Job Hunting, Pantallas), auto-saved checkbox. Future days can be planned but not checked; past days are read-only snapshots.
 - Templates load into empty blocks when generating a day.
 - Fitness: a weekly routine (Push, Pull, Legs A, Upper, Legs B, rest days with a walk), active session with sets, rest timer, substitutes, elbow-pain check and a post-session walk; history, per-session summary with next-session recommendations, weekly sets per muscle and per-exercise progress.
+- Biblioteca: three lists edited in place, Libros, Entertainment (series, films, anime, manga) and Resources (links that open in a new tab).
 - Block-change push notifications, configurable per tag.
 
 ## Capabilities and Constraints

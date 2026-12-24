@@ -123,7 +123,11 @@ describe("decideAccess: API_READ_TOKEN (agent)", () => {
     expect(decide({ pathname: "/api/arc/stats", authorization: bearer(READ_TOKEN) })).toBe(
       "unauthorized"
     );
-    for (const pathname of ["/api/library/books", "/api/library/entertainment"]) {
+    for (const pathname of [
+      "/api/library/books",
+      "/api/library/entertainment",
+      "/api/library/resources",
+    ]) {
       expect(decide({ pathname, authorization: bearer(READ_TOKEN) })).toBe("unauthorized");
     }
     expect(decide({ pathname: "/fitness", authorization: bearer(READ_TOKEN) })).toBe("login");

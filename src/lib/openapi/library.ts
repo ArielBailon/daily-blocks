@@ -1,11 +1,14 @@
 import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { ENTERTAINMENT_TYPES } from "@/lib/library/entertainment-types";
+import { RESOURCE_TYPES } from "@/lib/library/resource-types";
 import {
   createBookInput,
   createEntertainmentInput,
+  createResourceInput,
   updateBookInput,
   updateEntertainmentInput,
+  updateResourceInput,
 } from "@/lib/validation/library";
 import { json, jsonBody, operation } from "./common";
 
@@ -34,14 +37,28 @@ export const entertainmentResponse = z
   })
   .meta({ id: "Entertainment" });
 
+export const resourceResponse = z
+  .object({
+    id: z.number(),
+    link: z.string().meta({ description: "Dirección `http` o `https`." }),
+    type: z.enum(RESOURCE_TYPES).meta({
+      description: "Estudio, Guía, Artículo u Otro, en ese orden.",
+    }),
+  })
+  .meta({ id: "Resource" });
+
 const idParam = {
   path: z.object({ id: z.int().positive().meta({ description: "Id del libro." }) }),
 };
 const entertainmentIdParam = {
   path: z.object({ id: z.int().positive().meta({ description: "Id del título." }) }),
 };
+const resourceIdParam = {
+  path: z.object({ id: z.int().positive().meta({ description: "Id del link." }) }),
+};
 const NOT_FOUND = "Libro no encontrado";
 const ENTERTAINMENT_NOT_FOUND = "Título no encontrado";
+const RESOURCE_NOT_FOUND = "Link no encontrado";
 
 export const libraryPaths: ZodOpenApiPathsObject = {
   "/api/library/books": {
@@ -148,6 +165,64 @@ export const libraryPaths: ZodOpenApiPathsObject = {
       responses: {
         "200": json("OK", z.object({ ok: z.literal(true) })),
         "404": ENTERTAINMENT_NOT_FOUND,
+        "500": "Error inesperado",
+      },
+    }),
+  },
+  "/api/library/resources": {
+    get: operation({
+      tag,
+      access: "session",
+      summary: "Listar resources",
+      description: "Del más antiguo al más nuevo.",
+      responses: {
+        "200": json("OK", z.object({ resources: z.array(resourceResponse) })),
+        "500": "Error inesperado",
+      },
+    }),
+    post: operation({
+      tag,
+      access: "session",
+      writes: true,
+      summary: "Añadir a resources",
+      description:
+        "`link` y `type` son obligatorios. Solo acepta links `http` y `https`, de hasta 2048 caracteres.",
+      requestBody: jsonBody(createResourceInput, {
+        link: "https://nextjs.org/docs",
+        type: "GUIDE",
+      }),
+      responses: {
+        "201": json("Link añadido", resourceResponse),
+        "400": "Cuerpo inválido",
+        "500": "Error inesperado",
+      },
+    }),
+  },
+  "/api/library/resources/{id}": {
+    patch: operation({
+      tag,
+      access: "session",
+      writes: true,
+      summary: "Editar resource",
+      description: "Manda al menos un campo.",
+      requestParams: resourceIdParam,
+      requestBody: jsonBody(updateResourceInput, { type: "ARTICLE" }),
+      responses: {
+        "200": json("OK", resourceResponse),
+        "400": "Cuerpo inválido o sin cambios",
+        "404": RESOURCE_NOT_FOUND,
+        "500": "Error inesperado",
+      },
+    }),
+    delete: operation({
+      tag,
+      access: "session",
+      writes: true,
+      summary: "Eliminar de resources",
+      requestParams: resourceIdParam,
+      responses: {
+        "200": json("OK", z.object({ ok: z.literal(true) })),
+        "404": RESOURCE_NOT_FOUND,
         "500": "Error inesperado",
       },
     }),

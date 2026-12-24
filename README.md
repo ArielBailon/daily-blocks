@@ -4,7 +4,9 @@ Planificador personal de un solo usuario. Divide el día en bloques de 30
 minutos, cada uno con una actividad, una etiqueta opcional y una casilla de
 hecho, y guarda un historial de cada día que ya no se puede editar. Encima
 añade el registro de entrenos con un motor de progresión, sesiones de foco
-Pomodoro, notificaciones y el tiempo de uso de ActivityWatch.
+Pomodoro, notificaciones y el tiempo de uso de ActivityWatch. La sección
+Biblioteca guarda tres listas: Libros, Entertainment (series, películas, anime y
+manga) y Resources (links).
 
 Una contraseña protege todo. El mismo backend sirve esta web y la app Android
 nativa (repo aparte `kairos-android`); el contrato entre los dos está en

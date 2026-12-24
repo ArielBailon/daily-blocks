@@ -3,9 +3,11 @@ import type { z } from "zod";
 import {
   createBookInput,
   createEntertainmentInput,
+  createResourceInput,
   parseRowId,
   updateBookInput,
   updateEntertainmentInput,
+  updateResourceInput,
 } from "./library";
 
 function message(schema: z.ZodType, input: unknown): string | null {
@@ -145,6 +147,42 @@ describe("updateEntertainmentInput", () => {
       expect(message(updateEntertainmentInput, input)).toBe("No hay cambios que guardar");
     }
     expect(message(updateEntertainmentInput, { type: null })).toBe("Tipo inválido");
+  });
+});
+
+describe("createResourceInput", () => {
+  const guide = { link: "https://nextjs.org/docs", type: "GUIDE" };
+
+  it("needs a link and a type, and trims the link", () => {
+    expect(createResourceInput.parse({ ...guide, link: ` ${guide.link}\n` })).toEqual(guide);
+    expect(message(createResourceInput, { type: "GUIDE" })).toBe("El link debe ser texto");
+    expect(message(createResourceInput, { ...guide, link: " " })).toBe(
+      "El link no puede estar vacío"
+    );
+    for (const type of [undefined, null, "", "Guía", "VIDEO"]) {
+      expect(message(createResourceInput, { ...guide, type })).toBe("Tipo inválido");
+    }
+  });
+
+  it("rejects a link that is not http or https", () => {
+    expect(message(createResourceInput, { ...guide, link: "javascript:alert(1)" })).toBe(
+      "El link debe ser una dirección http:// o https://"
+    );
+  });
+});
+
+describe("updateResourceInput", () => {
+  it("accepts each field on its own", () => {
+    for (const input of [{ link: "http://a.com" }, { type: "OTHER" }]) {
+      expect(updateResourceInput.parse(input)).toEqual(input);
+    }
+  });
+
+  it("rejects a body without known fields, and a bad link", () => {
+    for (const input of [{}, { title: "A" }]) {
+      expect(message(updateResourceInput, input)).toBe("No hay cambios que guardar");
+    }
+    expect(message(updateResourceInput, { link: "" })).toBe("El link no puede estar vacío");
   });
 });
 

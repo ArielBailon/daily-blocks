@@ -7,10 +7,11 @@ import type { DayDto } from "@/lib/day-view";
 import type { CoverageInfo, FocusSessionDto } from "@/lib/focus/types";
 import type { Book } from "@/lib/library/books";
 import type { Entertainment } from "@/lib/library/entertainment";
+import type { Resource } from "@/lib/library/resources";
 import type { Preset } from "@/lib/presets";
 import { blockResponse, dayResponse, daysResponse, generateResponse } from "./days";
 import { focusSession, startResponse } from "./focus";
-import { bookResponse, entertainmentResponse } from "./library";
+import { bookResponse, entertainmentResponse, resourceResponse } from "./library";
 import { presetResponse } from "./presets";
 import { docExample, type RouteBody, type Same } from "./test-helpers";
 
@@ -22,6 +23,7 @@ const SAME_AS_CODE: {
   block: Same<z.infer<typeof blockResponse>, RouteBody<typeof patchBlock>>;
   book: Same<z.infer<typeof bookResponse>, Book>;
   entertainment: Same<z.infer<typeof entertainmentResponse>, Entertainment>;
+  resource: Same<z.infer<typeof resourceResponse>, Resource>;
   preset: Same<z.infer<typeof presetResponse>, Preset>;
   focus: Same<z.infer<typeof focusSession>, FocusSessionDto>;
   start: Same<z.infer<typeof startResponse>, { session: FocusSessionDto; coverage: CoverageInfo }>;
@@ -32,6 +34,7 @@ const SAME_AS_CODE: {
   block: true,
   book: true,
   entertainment: true,
+  resource: true,
   preset: true,
   focus: true,
   start: true,

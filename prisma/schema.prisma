@@ -451,3 +451,17 @@ model Entertainment {
   rating  Int?
   opinion String            @default("")
 }
+
+enum ResourceType {
+  STUDY
+  GUIDE
+  ARTICLE
+  OTHER
+}
+
+// Resources (54c). The link is checked by src/lib/library/link.ts.
+model Resource {
+  id   Int          @id @default(autoincrement())
+  link String
+  type ResourceType
+}

@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { ENTERTAINMENT_TYPES } from "@/lib/library/entertainment-types";
+import { linkError } from "@/lib/library/link";
+import { RESOURCE_TYPES } from "@/lib/library/resource-types";
 
 export const MAX_TEXT = 200;
 export const MAX_RATING = 10;
@@ -58,6 +60,22 @@ export const updateEntertainmentInput = createEntertainmentInput
 
 export type CreateEntertainmentInput = z.infer<typeof createEntertainmentInput>;
 export type UpdateEntertainmentInput = z.infer<typeof updateEntertainmentInput>;
+
+export const createResourceInput = z.object({
+  link: z
+    .string("El link debe ser texto")
+    .trim()
+    .superRefine((text, ctx) => {
+      const message = linkError(text);
+      if (message) ctx.addIssue({ code: "custom", message });
+    }),
+  type: z.enum(RESOURCE_TYPES, "Tipo inválido"),
+});
+
+export const updateResourceInput = createResourceInput.partial().refine(hasChanges, NO_CHANGES);
+
+export type CreateResourceInput = z.infer<typeof createResourceInput>;
+export type UpdateResourceInput = z.infer<typeof updateResourceInput>;
 
 const MAX_INT4 = 2_147_483_647;
 

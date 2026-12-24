@@ -7,6 +7,7 @@ import { createRowSaver, type SaveError } from "@/lib/library/row-saver";
 import { CELL_FIELD } from "./cells";
 
 export const BLANK_TITLE = "El título no puede estar vacío";
+export const titleError = (text: string) => (text.trim() === "" ? BLANK_TITLE : null);
 
 async function saveRow(url: string, fields: object, failed: string): Promise<SaveError | null> {
   try {
@@ -27,24 +28,31 @@ async function saveRow(url: string, fields: object, failed: string): Promise<Sav
   }
 }
 
-// What every row of a Biblioteca list does: save its edits, keep a blank title
-// from being sent, and delete itself after a confirmation.
-export function useListRow<T extends { title: string }>({
+// What every row of a Biblioteca list does: save its edits, keep its main text
+// (the title or the link) from being sent while it is wrong, and delete itself
+// after a confirmation.
+export function useListRow<T extends object>({
   url,
-  initialTitle,
+  field,
+  initialText,
+  textError,
   saveFailed,
   deleteFailed,
   onDeleted,
 }: {
   url: string;
-  initialTitle: string;
+  // The field that holds the main text.
+  field: keyof T;
+  initialText: string;
+  // Why a main text cannot be saved, or null when it can.
+  textError: (text: string) => string | null;
   saveFailed: string;
   deleteFailed: string;
   onDeleted: () => void;
 }) {
   const router = useRouter();
-  const blankId = useId();
-  const [title, setTitle] = useState(initialTitle);
+  const errorId = useId();
+  const [text, setText] = useState(initialText);
   const [saveError, setSaveError] = useState<SaveError | null>(null);
   const [saver] = useState(() =>
     createRowSaver<T>(async (fields) => {
@@ -62,12 +70,12 @@ export function useListRow<T extends { title: string }>({
 
   useEffect(() => () => void saver.flush(), [saver]);
 
-  const isBlank = title.trim() === "";
+  const error = textError(text);
 
-  function changeTitle(value: string) {
-    setTitle(value);
-    if (value.trim() === "") saver.drop("title");
-    else saver.queue({ title: value } as Partial<T>);
+  function changeText(value: string) {
+    setText(value);
+    if (textError(value)) saver.drop(field);
+    else saver.queue({ [field]: value } as Partial<T>);
   }
 
   function askDelete() {
@@ -105,12 +113,12 @@ export function useListRow<T extends { title: string }>({
   return {
     saver,
     flush: () => void saver.flush(),
-    title,
-    changeTitle,
+    text,
+    changeText,
     // How the labels call this row.
-    name: isBlank ? initialTitle : title.trim(),
-    isBlank,
-    blankId,
+    name: error ? initialText : text.trim(),
+    error,
+    errorId,
     saveError,
     confirming,
     refocusDelete,
@@ -153,9 +161,9 @@ export function ListRow({ row, children }: { row: Row; children: ReactNode }) {
       ) : (
         children
       )}
-      {row.isBlank && (
-        <p id={row.blankId} role="alert" className="px-2 pb-2 pl-[52px] text-sm text-status-red">
-          {BLANK_TITLE}
+      {row.error && (
+        <p id={row.errorId} role="alert" className="px-2 pb-2 pl-[52px] text-sm text-status-red">
+          {row.error}
         </p>
       )}
       {row.saveError && (
@@ -188,12 +196,12 @@ export function TitleField({ row }: { row: Row }) {
     <input
       type="text"
       maxLength={200}
-      value={row.title}
+      value={row.text}
       placeholder="Título"
       aria-label={`Título: ${row.name}`}
-      aria-invalid={row.isBlank}
-      aria-describedby={row.isBlank ? row.blankId : undefined}
-      onChange={(e) => row.changeTitle(e.target.value)}
+      aria-invalid={row.error !== null}
+      aria-describedby={row.error ? row.errorId : undefined}
+      onChange={(e) => row.changeText(e.target.value)}
       onBlur={row.flush}
       className={CELL_FIELD}
     />

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Book } from "@/lib/library/books";
 import { CELL_FIELD, CheckCell, RatingCell } from "./cells";
-import { DeleteButton, ListRow, TitleField, useListRow } from "./ListRow";
+import { DeleteButton, ListRow, TitleField, titleError, useListRow } from "./ListRow";
 
 export function BookRow({
   book,
@@ -17,7 +17,9 @@ export function BookRow({
 }) {
   const row = useListRow<Omit<Book, "id">>({
     url: `/api/library/books/${book.id}`,
-    initialTitle: book.title,
+    field: "title",
+    initialText: book.title,
+    textError: titleError,
     saveFailed: "Error al guardar el libro",
     deleteFailed: "Error al eliminar el libro",
     onDeleted,
