@@ -17,11 +17,11 @@ The project is open source, one instance per user, but the design target is this
 
 ## Product Purpose
 
-Kairos replaces rewriting a Deep-Work-style time-block schedule by hand every day, and keeps an immutable record of how much of each day's plan actually got done. On top of the planner it tracks a 90-day Winter Arc challenge, gym workouts with progression, and Pomodoro focus sessions. Success: planning and ticking a day takes seconds, logging a set never slows the workout, and the history honestly shows progress.
+Kairos replaces rewriting a Deep-Work-style time-block schedule by hand every day, and keeps an immutable record of how much of each day's plan actually got done. On top of the planner it tracks gym workouts with progression and Pomodoro focus sessions. Success: planning and ticking a day takes seconds, logging a set never slows the workout, and the history honestly shows progress.
 
 ## Positioning
 
-The Winter Arc is measured only from the day's own blocks (tags and checks), and workout progression advice comes from the user's own logged sessions. Nothing is entered twice.
+Workout progression advice comes only from the user's own logged sessions. Nothing is entered twice.
 
 ## Operating Context
 
@@ -44,7 +44,7 @@ The Winter Arc is measured only from the day's own blocks (tags and checks), and
 
 ## Evidence on Hand
 
-Real data in the user's database: day blocks and tags, 62 days of Winter Arc statuses, 12+ workout sessions with PRs, weekly sets per muscle. Screenshots of every current view: `.playwright-mcp/shots/`. No testimonials or third-party claims exist; none should be invented.
+Real data in the user's database: day blocks and tags, 12+ workout sessions with PRs, weekly sets per muscle. Screenshots of every current view: `.playwright-mcp/shots/`. No testimonials or third-party claims exist; none should be invented.
 
 ## Product Principles
 

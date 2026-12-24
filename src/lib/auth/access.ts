@@ -18,11 +18,7 @@ const PUBLIC_PREFIXES = ["/icon/", "/apple-icon"];
 
 // Read API reachable with `Authorization: Bearer <API_READ_TOKEN>` (GET only).
 function isReadApi(pathname: string): boolean {
-  return (
-    pathname.startsWith("/api/v1/fitness/") ||
-    pathname === "/api/days" ||
-    pathname === "/api/arc/stats"
-  );
+  return pathname.startsWith("/api/v1/fitness/") || pathname === "/api/days";
 }
 
 export function classifyRequest(method: string, pathname: string): Access {

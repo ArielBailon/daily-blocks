@@ -1,10 +1,9 @@
 // Bottom tab bar (38b). Kept free of React so the active-tab rule is testable.
 
-export type TabKey = "hoy" | "winter-arc" | "fitness" | "mas";
+export type TabKey = "hoy" | "fitness" | "mas";
 
 export const TABS: ReadonlyArray<{ key: TabKey; href: string; label: string }> = [
   { key: "hoy", href: "/", label: "Hoy" },
-  { key: "winter-arc", href: "/winter-arc", label: "Winter Arc" },
   { key: "fitness", href: "/fitness", label: "Fitness" },
   { key: "mas", href: "/mas", label: "Más" },
 ];
@@ -16,7 +15,6 @@ const within = (pathname: string, root: string) =>
 
 export function activeTab(pathname: string): TabKey | null {
   if (pathname === "/") return "hoy";
-  if (within(pathname, "/winter-arc")) return "winter-arc";
   if (within(pathname, "/fitness")) return "fitness";
   if (["/mas", "/plantillas", "/ajustes"].some((root) => within(pathname, root))) {
     return "mas";

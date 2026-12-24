@@ -76,7 +76,7 @@ describe("openApiDocument", () => {
   // The table in src/lib/auth/gate.ts: login and deliver are public, API_READ_TOKEN opens
   // only the read API, and a session opens everything.
   it("says what opens each endpoint", () => {
-    const READ = [...V1, "/api/days", "/api/arc/stats"];
+    const READ = [...V1, "/api/days"];
     // QStash signs its calls to deliver; the PC token only uploads usage.
     const PUBLIC = ["/api/auth/login", "/api/push/deliver"];
     const PC = ["put /api/usage/rules", "put /api/usage/days/{date}/{device}"];

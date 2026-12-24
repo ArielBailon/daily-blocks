@@ -9,8 +9,6 @@ colors:
   a-mu: "#99999c"
   a-ln: "#2f2f31"
   a-acf: "#000000"
-  a-arc-partial: "#365289"
-  a-arc-miss: "#1b2436"
   # B · Partitura
   b-lacquer: "#0d0c0b"
   b-surface: "#171513"
@@ -19,7 +17,6 @@ colors:
   b-line: "#2c2925"
   b-felt-red: "#c8323a"
   b-brass: "#c9a227"
-  b-arc-miss: "#3a3631"
   # C · Aeropuerto amarillo
   c-black: "#111111"
   c-surface: "#1b1b1b"
@@ -27,7 +24,6 @@ colors:
   c-muted: "#b4b4ad"
   c-line: "#2f2f2f"
   c-signal-yellow: "#ffcc00"
-  c-arc-partial: "#8a8a84"
   # D · Cuaderno Deep Work
   d-paper: "#ffffff"
   d-graphite: "#2a2a2a"
@@ -49,7 +45,6 @@ colors:
   e-rule: "#e3ebf4"
   e-stripe-red: "#d7262e"
   e-pencil: "#4a4a50"
-  e-arc-partial: "#8e9bbd"
 typography:
   display:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
@@ -151,12 +146,12 @@ Every world fills the same role names; values differ per world (frontmatter is n
 - `--ac` / `--acf` primary action fill and its text. `--ck` / `--ckf` checked-box fill and glyph (defaults to `--ac` / `--acf`; C overrides to off-white/black so yellow stays reserved; D overrides to graphite/white so checks pass 3:1 on paper).
 - `--nowbg` current-block row tint (default `--ac` at 16 %; D uses marker yellow at 80 %).
 - `--donec` text of done items (default `--mu`; E uses blue ink). `--pending` text of not-yet items (default `--fg`; E uses pencil grey). `--strike` line-through color for done.
-- `--ok` / `--wa` / `--bad` Winter Arc cumplido / parcial / no; `--okText` readable form of ok; `--t1..--t3` tag (Deep / Gym / Pantallas) colors.
+- `--t1..--t3` tag (Deep / Gym / Pantallas) colors.
 - `--nav` / `--navac` tab bar fill and active tab. `--paper` / `--papersz` list texture, `--screenpaper` full-screen texture, `--stripe` 10 px top band (transparent unless the world owns one).
 
 ### Candidate worlds
-- **A · Esencial (pinned):** user picks Fondo, Texto, Acento freely (presets Grafito, Papel, Bosque, Ámbar, Rosa). Derived: `--sf = --bg`; `--mu` = fg→bg mix stepped until ≥ 4.5:1; `--ln` = 14 % fg into bg; `--acf` = black or white, whichever contrasts more with the accent; arc states are accent intensities (100 / 50 / 15 %). A live contrast readout (AA / solo grande / falla) sits in Ajustes.
-- **B · Partitura:** piano lacquer, ivory text, felt red as action, playhead, strike and check; brass for records and partial days.
+- **A · Esencial (pinned):** user picks Fondo, Texto, Acento freely (presets Grafito, Papel, Bosque, Ámbar, Rosa). Derived: `--sf = --bg`; `--mu` = fg→bg mix stepped until ≥ 4.5:1; `--ln` = 14 % fg into bg; `--acf` = black or white, whichever contrasts more with the accent. A live contrast readout (AA / solo grande / falla) sits in Ajustes.
+- **B · Partitura:** piano lacquer, ivory text, felt red as action, playhead, strike and check; brass for records.
 - **C · Aeropuerto amarillo:** black and off-white only; signal yellow is reserved for now/next and the primary action.
 - **D · Cuaderno Deep Work:** white paper with an 11 px pale-blue grid, graphite text, fluorescent marker for now, red pen circling records.
 - **E · Mixtape:** ruled white card (rule every 44 px), blue ballpoint ink for text and done, pencil grey for pending, red brand stripe on top and on the active tab.
@@ -210,15 +205,15 @@ Corners per world via `--r` (C 2 px, B/D 4 px, A/E 6 px) and check corners via `
 - **States:** pending = `--mu` border, empty; done = `--ck` fill, `--ckf` glyph, name in `--donec` with 2 px `--strike` line-through; now = row background `--nowbg`; "Libre" = `--mu` text.
 
 ### Navigation
-Four tabs (Hoy, Winter Arc, Fitness, Más), 24 px line icon over 11 px label; inactive `--mu`, active `--navac`; 1 px top border `--ln`. Hidden on Entrar (login).
+Three tabs (Hoy, Fitness, Más), 24 px line icon over 11 px label; inactive `--mu`, active `--navac`; 1 px top border `--ln`. Hidden on Entrar (login).
 
 ### Inputs
 48 px min height, `--bg` fill, 1 px `--ln` border, `--r` radius, 16 px text. Set-table kg/reps fields are 44 px tall, centered, `--ckr` radius.
 
 ### Signature moves (one per world)
 - **A:** palette panel in Ajustes: three swatches with hex and live contrast ratio badge.
-- **B:** day staff above the list: one measure per hour, notes on their tag's line, filled = done, hollow = partial, red playhead at now; Winter Arc as 90 measures.
-- **C:** fixed yellow signage band: black pictogram tile, current block in 30 px, time in 64 px, next block under a 3 px black rule; reused on Arc, Fitness, Rutina, Entreno.
+- **B:** day staff above the list: one measure per hour, notes on their tag's line, filled = done, hollow = partial, red playhead at now.
+- **C:** fixed yellow signage band: black pictogram tile, current block in 30 px, time in 64 px, next block under a 3 px black rule; reused on Fitness, Rutina, Entreno.
 - **D:** tramos on graph paper with hand-written names, left brackets, marker band on now, pencil strike on done; records circled in 2 px red pen.
 - **E:** Cara A / Cara B switch (56 px, total duration each, active side gets a 2 px accent border) over a ruled tracklist with hand times right-aligned and "· suena" on the playing track.
 

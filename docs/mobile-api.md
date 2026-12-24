@@ -21,7 +21,6 @@ endpoint cambia, este documento cambia en el mismo commit.
 - [Plantillas](#plantillas)
 - [Foco](#foco)
 - [Historial](#historial)
-- [Winter Arc](#winter-arc)
 - [Ajustes](#ajustes)
 - [Tiempo de uso](#tiempo-de-uso)
 
@@ -1000,58 +999,6 @@ Solo aparecen los días con plan, del más viejo al más nuevo.
 |---|---|
 | 400 | `Indica una sola fecha en from y en to`, `Las fechas deben tener el formato AAAA-MM-DD`, `from no puede ser posterior a to`, `El rango no puede superar 120 días` |
 | 500 | `Error al leer los días` |
-
-## Winter Arc
-
-### `GET /api/arc/stats`
-
-```json
-{
-  "today": "2026-12-10",
-  "progress": { "kind": "during", "day": 69 },
-  "summary": {
-    "days": [
-      {
-        "date": "2026-10-03",
-        "dayNumber": 1,
-        "status": "green",
-        "hasPlan": true,
-        "rules": {
-          "DEEP": { "applicable": true, "passed": true, "value": 7, "target": 7 },
-          "SCREENS_OFF": { "applicable": true, "passed": true, "value": 2, "target": 2 }
-        }
-      }
-    ],
-    "weeks": [
-      {
-        "weekStart": "2026-09-29",
-        "evaluable": true,
-        "rules": {
-          "GYM": { "count": 5, "target": 5, "passed": true },
-          "WALK": { "count": 2, "target": 2, "passed": true },
-          "JOB_HUNTING": { "count": 4, "target": 4, "passed": true }
-        }
-      }
-    ],
-    "streak": { "current": 12, "best": 20 },
-    "rules": {
-      "DEEP": { "passed": 50, "total": 60 },
-      "SCREENS_OFF": { "passed": 55, "total": 60 },
-      "GYM": { "passed": 8, "total": 9 },
-      "WALK": { "passed": 9, "total": 9 },
-      "JOB_HUNTING": { "passed": 7, "total": 9 }
-    }
-  }
-}
-```
-
-- `progress`: `{ "kind": "before" }`, `{ "kind": "during", "day": N }` o
-  `{ "kind": "after" }`.
-- `days`: los 90 días del arco; `status` `green`, `yellow`, `red` o `gray`
-  (hoy, futuro).
-- `weeks[].rules[].passed`: `null` mientras la semana no se puede evaluar.
-
-Error: `500 Error al calcular el Winter Arc`.
 
 ## Ajustes
 

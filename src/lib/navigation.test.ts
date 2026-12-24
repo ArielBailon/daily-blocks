@@ -11,7 +11,6 @@ import {
 describe("activeTab", () => {
   it.each([
     ["/", "hoy"],
-    ["/winter-arc", "winter-arc"],
     ["/fitness", "fitness"],
     ["/fitness/workout", "fitness"],
     ["/fitness/history/12", "fitness"],
@@ -32,12 +31,12 @@ describe("activeTab", () => {
     expect(activeTab("/login")).toBeNull();
     expect(activeTab("/otra")).toBeNull();
     expect(activeTab("/historial")).toBeNull();
+    expect(activeTab("/winter-arc")).toBeNull();
   });
 
-  it("lists four tabs in bar order", () => {
+  it("lists three tabs in bar order", () => {
     expect(TABS.map((t) => t.label)).toEqual([
       "Hoy",
-      "Winter Arc",
       "Fitness",
       "Más",
     ]);
@@ -61,7 +60,7 @@ describe("isPlainClick", () => {
 describe("navDirection", () => {
   const order = TABS.map((t) => t.key);
   it("goes forward to a tab on the right", () => {
-    expect(navDirection(order, "hoy", "winter-arc")).toBe("nav-forward");
+    expect(navDirection(order, "hoy", "fitness")).toBe("nav-forward");
   });
   it("goes back to a tab on the left", () => {
     expect(navDirection(order, "mas", "hoy")).toBe("nav-back");

@@ -2,7 +2,6 @@ import { z } from "zod";
 import { createDocument, type ZodOpenApiObject, type ZodOpenApiOperationObject } from "zod-openapi";
 import { SESSION_COOKIE } from "@/lib/auth/session";
 import { v1ProgressionQuery, v1RangeQuery, v1WeekQuery } from "@/lib/validation/fitness";
-import { arcPaths } from "./arc";
 import { authPaths } from "./auth";
 import { json, operation } from "./common";
 import { dayPaths } from "./days";
@@ -81,7 +80,6 @@ const definition: ZodOpenApiObject = {
     "Días",
     "Plantillas",
     "Foco",
-    "Winter Arc",
     "Fitness: entreno",
     "Fitness: historial y progreso",
     "Fitness: peso, meta y descarga",
@@ -121,7 +119,6 @@ const definition: ZodOpenApiObject = {
     ...dayPaths,
     ...presetPaths,
     ...focusPaths,
-    ...arcPaths,
     ...workoutPaths,
     ...historyPaths,
     ...bodyPaths,

@@ -12,7 +12,7 @@ analice los datos).
   entorno de la app; si no está definida, el acceso por token está apagado). En
   el navegador también vale la sesión de `/login`. Sin credenciales válidas
   responde `401 { "error": "No autorizado" }`. El token solo sirve para `GET`
-  aquí y en `GET /api/days` y `GET /api/arc/stats`; con él no se puede escribir.
+  aquí y en `GET /api/days`; con él no se puede escribir.
 - No se envían cabeceras CORS, así que los navegadores de otros orígenes no
   pueden leerla; se consume desde un servidor o un cliente HTTP.
 

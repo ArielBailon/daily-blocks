@@ -44,7 +44,7 @@ describe("classifyRequest", () => {
     expect(classifyRequest("GET", path)).toBe("public");
   });
 
-  it.each(["/api/v1/fitness/summary", "/api/v1/fitness/sessions", "/api/days", "/api/arc/stats"])(
+  it.each(["/api/v1/fitness/summary", "/api/v1/fitness/sessions", "/api/days"])(
     "GET %s is the read API",
     (path) => {
       expect(classifyRequest("GET", path)).toBe("readApi");
@@ -60,6 +60,7 @@ describe("classifyRequest", () => {
     ["DELETE", "/api/days"],
     ["POST", "/api/auth/logout"],
     ["GET", "/api/fitness/sessions"],
+    ["GET", "/api/arc/stats"],
     ["GET", "/loginx"],
   ])("%s %s is protected", (method, path) => {
     expect(classifyRequest(method, path)).toBe("protected");

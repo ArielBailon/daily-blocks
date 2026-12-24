@@ -79,10 +79,7 @@ export type ThemeTokens = Record<
   | "--muted"
   | "--muted-foreground"
   | "--accent"
-  | "--accent-foreground"
-  | "--arc-partial"
-  | "--arc-partial-foreground"
-  | "--arc-missed",
+  | "--accent-foreground",
   string
 >;
 
@@ -99,11 +96,6 @@ export function deriveTokens({ background: bg, foreground: fg, accent: ac }: App
     "--muted-foreground": mutedForeground(bg, fg),
     "--accent": ac,
     "--accent-foreground": onColor(ac),
-    // Winter Arc day states as accent intensities (38d): cumplido is the
-    // accent itself, parcial 50 %, no cumplido 15 %.
-    "--arc-partial": mix(bg, ac, 0.5),
-    "--arc-partial-foreground": onColor(mix(bg, ac, 0.5)),
-    "--arc-missed": mix(bg, ac, 0.15),
   };
 }
 

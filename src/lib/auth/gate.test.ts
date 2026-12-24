@@ -110,7 +110,7 @@ describe("decideAccess: API_READ_TOKEN (agent)", () => {
     expect(decide({ pathname: "/api/v1/fitness/sessions", authorization: bearer(READ_TOKEN) })).toBe(
       "allow"
     );
-    expect(decide({ pathname: "/api/arc/stats", authorization: bearer(READ_TOKEN) })).toBe("allow");
+    expect(decide({ pathname: "/api/days", authorization: bearer(READ_TOKEN) })).toBe("allow");
   });
 
   it("rejects writes and non-read routes", () => {
@@ -118,6 +118,9 @@ describe("decideAccess: API_READ_TOKEN (agent)", () => {
       decide({ method: "POST", pathname: "/api/days", authorization: bearer(READ_TOKEN) })
     ).toBe("unauthorized");
     expect(decide({ pathname: "/api/presets", authorization: bearer(READ_TOKEN) })).toBe(
+      "unauthorized"
+    );
+    expect(decide({ pathname: "/api/arc/stats", authorization: bearer(READ_TOKEN) })).toBe(
       "unauthorized"
     );
     expect(decide({ pathname: "/fitness", authorization: bearer(READ_TOKEN) })).toBe("login");

@@ -101,38 +101,6 @@
           "oklch(95% 0 0)"
         ]
       },
-      "a-arc-partial": {
-        "role": "secondary",
-        "displayName": "A Arc Partial",
-        "canonical": "#365289",
-        "world": "A",
-        "tonalRamp": [
-          "oklch(15% 0.029 262.688)",
-          "oklch(26% 0.05 262.688)",
-          "oklch(37% 0.072 262.688)",
-          "oklch(48% 0.093 262.688)",
-          "oklch(60% 0.078 262.688)",
-          "oklch(72% 0.054 262.688)",
-          "oklch(84% 0.031 262.688)",
-          "oklch(95% 0.024 262.688)"
-        ]
-      },
-      "a-arc-miss": {
-        "role": "secondary",
-        "displayName": "A Arc Miss",
-        "canonical": "#1b2436",
-        "world": "A",
-        "tonalRamp": [
-          "oklch(15% 0.011 263.634)",
-          "oklch(26% 0.019 263.634)",
-          "oklch(37% 0.027 263.634)",
-          "oklch(48% 0.035 263.634)",
-          "oklch(60% 0.029 263.634)",
-          "oklch(72% 0.02 263.634)",
-          "oklch(84% 0.012 263.634)",
-          "oklch(95% 0.009 263.634)"
-        ]
-      },
       "b-lacquer": {
         "role": "neutral",
         "displayName": "B Lacquer",
@@ -245,22 +213,6 @@
           "oklch(95% 0.034 89.726)"
         ]
       },
-      "b-arc-miss": {
-        "role": "secondary",
-        "displayName": "B Arc Miss",
-        "canonical": "#3a3631",
-        "world": "B",
-        "tonalRamp": [
-          "oklch(15% 0.003 73.558)",
-          "oklch(26% 0.005 73.558)",
-          "oklch(37% 0.008 73.558)",
-          "oklch(48% 0.01 73.558)",
-          "oklch(60% 0.008 73.558)",
-          "oklch(72% 0.006 73.558)",
-          "oklch(84% 0.003 73.558)",
-          "oklch(95% 0.003 73.558)"
-        ]
-      },
       "c-black": {
         "role": "neutral",
         "displayName": "C Black",
@@ -355,22 +307,6 @@
           "oklch(72% 0.099 90.382)",
           "oklch(84% 0.057 90.382)",
           "oklch(95% 0.044 90.382)"
-        ]
-      },
-      "c-arc-partial": {
-        "role": "secondary",
-        "displayName": "C Arc Partial",
-        "canonical": "#8a8a84",
-        "world": "C",
-        "tonalRamp": [
-          "oklch(15% 0.003 106.649)",
-          "oklch(26% 0.005 106.649)",
-          "oklch(37% 0.007 106.649)",
-          "oklch(48% 0.008 106.649)",
-          "oklch(60% 0.007 106.649)",
-          "oklch(72% 0.005 106.649)",
-          "oklch(84% 0.003 106.649)",
-          "oklch(95% 0.002 106.649)"
         ]
       },
       "d-paper": {
@@ -676,22 +612,6 @@
           "oklch(84% 0.003 285.956)",
           "oklch(95% 0.002 285.956)"
         ]
-      },
-      "e-arc-partial": {
-        "role": "secondary",
-        "displayName": "E Arc Partial",
-        "canonical": "#8e9bbd",
-        "world": "E",
-        "tonalRamp": [
-          "oklch(15% 0.016 268.605)",
-          "oklch(26% 0.027 268.605)",
-          "oklch(37% 0.039 268.605)",
-          "oklch(48% 0.05 268.605)",
-          "oklch(60% 0.042 268.605)",
-          "oklch(72% 0.029 268.605)",
-          "oklch(84% 0.017 268.605)",
-          "oklch(95% 0.013 268.605)"
-        ]
       }
     },
     "typographyMeta": {
@@ -764,7 +684,7 @@
             "#d6336c"
           ]
         },
-        "signature": "Palette panel with live contrast ratio badges; Winter Arc states as accent intensities."
+        "signature": "Palette panel with live contrast ratio badges."
       },
       "B": {
         "name": "Partitura",
@@ -777,7 +697,7 @@
           "--itemfs": "15px",
           "--strike": "#c8323a"
         },
-        "signature": "Day staff: one measure per hour, notes on the tag's line, filled=done, hollow=partial, red playhead at now; Winter Arc as 90 measures."
+        "signature": "Day staff: one measure per hour, notes on the tag's line, filled=done, hollow=partial, red playhead at now."
       },
       "C": {
         "name": "Aeropuerto amarillo",
@@ -870,9 +790,9 @@
       "name": "Bottom Navigation",
       "kind": "nav",
       "refersTo": "nav-tab",
-      "description": "Fixed four-tab bar.",
-      "html": "<nav class=\"ds-nav\" aria-label=\"Principal\"><a href=\"#\" class=\"ds-tab ds-on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M8 9h8M8 13h8M8 17h5\"/></svg><span>Hoy</span></a><a href=\"#\" class=\"ds-tab\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M12 3v18M4 7.5l16 9M20 7.5l-16 9\"/></svg><span>Winter Arc</span></a><a href=\"#\" class=\"ds-tab\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11\"/></svg><span>Fitness</span></a><a href=\"#\" class=\"ds-tab\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"5\" cy=\"12\" r=\"1.8\"/><circle cx=\"12\" cy=\"12\" r=\"1.8\"/><circle cx=\"19\" cy=\"12\" r=\"1.8\"/></svg><span>Más</span></a></nav>",
-      "css": ".ds-nav{height:80px;box-sizing:border-box;padding:6px 6px 22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--nav,#101012);border-top:1px solid var(--ln,#2f2f31);font-family:system-ui,-apple-system,'Segoe UI',sans-serif}.ds-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;text-decoration:none;font-size:11px;font-weight:600;color:var(--mu,#99999c)}.ds-tab.ds-on{color:var(--navac,#5b93ff)}.ds-tab:hover{opacity:.85}.ds-tab:focus-visible{outline:2px solid var(--ac,#5b93ff);outline-offset:-2px}"
+      "description": "Fixed three-tab bar.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Principal\"><a href=\"#\" class=\"ds-tab ds-on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M8 9h8M8 13h8M8 17h5\"/></svg><span>Hoy</span></a><a href=\"#\" class=\"ds-tab\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11\"/></svg><span>Fitness</span></a><a href=\"#\" class=\"ds-tab\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"5\" cy=\"12\" r=\"1.8\"/><circle cx=\"12\" cy=\"12\" r=\"1.8\"/><circle cx=\"19\" cy=\"12\" r=\"1.8\"/></svg><span>Más</span></a></nav>",
+      "css": ".ds-nav{height:80px;box-sizing:border-box;padding:6px 6px 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--nav,#101012);border-top:1px solid var(--ln,#2f2f31);font-family:system-ui,-apple-system,'Segoe UI',sans-serif}.ds-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;text-decoration:none;font-size:11px;font-weight:600;color:var(--mu,#99999c)}.ds-tab.ds-on{color:var(--navac,#5b93ff)}.ds-tab:hover{opacity:.85}.ds-tab:focus-visible{outline:2px solid var(--ac,#5b93ff);outline-offset:-2px}"
     },
     {
       "name": "Segmented Tabs",

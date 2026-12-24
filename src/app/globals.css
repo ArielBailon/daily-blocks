@@ -12,16 +12,12 @@
   --muted-foreground: #9e9fa1;
   --accent: #38bdf8;
   --accent-foreground: #000000;
-  /* Winter Arc day status fills; dark text (accent-foreground) sits on top. */
+  /* Alerts, states and usage categories; dark text (accent-foreground) sits on fills. */
   --status-green: #7bb58a;
   --status-yellow: #d9b44a;
   --status-red: #d9776b;
   /* Personal records (trophy pills, PR highlights); dark text sits on top. */
   --pr-gold: #e6b422;
-  /* Winter Arc parcial / no cumplido: accent at 50 % and 15 % (38d, derived). */
-  --arc-partial: #216482;
-  --arc-partial-foreground: #ffffff;
-  --arc-missed: #11252f;
   /* Bottom tab bar (38b): 58 px of tabs plus at least 22 px of bottom safe area.
      FocusBar and RestTimerBar sit on top of it. */
   --nav-h: calc(58px + max(22px, env(safe-area-inset-bottom)));
@@ -52,9 +48,6 @@
   --color-status-yellow: var(--status-yellow);
   --color-status-red: var(--status-red);
   --color-pr-gold: var(--pr-gold);
-  --color-arc-partial: var(--arc-partial);
-  --color-arc-partial-foreground: var(--arc-partial-foreground);
-  --color-arc-missed: var(--arc-missed);
 }
 
 body {

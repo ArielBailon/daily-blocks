@@ -440,7 +440,7 @@
       `GET /api/days/[date]`, las métricas de foco que sirven y todos los
       datos; Android los sigue usando. Los días pasados se siguen cerrando
       solos al abrir Hoy. El Historial de entrenos dentro de Fitness no cambia.
-- [ ] 53. Quitar Winter Arc por completo - salen `/winter-arc`, su pestaña, sus
+- [x] 53. Quitar Winter Arc por completo - salen `/winter-arc`, su pestaña, sus
       componentes, `src/lib/arc/`, `GET /api/arc/stats` con su permiso para
       `API_READ_TOKEN`, sus tests, su parte de `/docs` y `docs/mobile-api.md`,
       y las métricas de foco y los colores que solo usaba esa vista. No tiene
