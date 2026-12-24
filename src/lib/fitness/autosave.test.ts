@@ -462,6 +462,36 @@ describe("createAutosave", () => {
     expect(server.notes).toEqual({ 7: "asiento 5" });
   });
 
+  it("remembers a note confirmed since the watch began, after its card is removed", async () => {
+    const { autosave } = setup();
+    autosave.setCards(cards.slice(0, 2));
+    autosave.queue({ exerciseNotes: { 8: "banco 2" } });
+    await autosave.flush();
+    const confirmed = autosave.watchNotes();
+    autosave.queue({ exerciseNotes: { 7: "asiento 3" } });
+    await autosave.flush();
+    const { removal, answer } = remove(autosave, 101);
+    answer(true);
+    await removal;
+    // Not the one of exercise 8: it was confirmed before.
+    expect(confirmed()).toEqual(new Map([[7, "asiento 3"]]));
+  });
+
+  it("remembers the confirmed note, not a later one that is discarded or fails", async () => {
+    const { server, autosave } = setup();
+    autosave.setCards(cards.slice(0, 2));
+    const confirmed = autosave.watchNotes();
+    autosave.queue({ exerciseNotes: { 7: "asiento 3" } });
+    await autosave.flush();
+    server.online = false;
+    autosave.queue({ exerciseNotes: { 7: "asiento 5", 8: "banco 2" } });
+    expect(await autosave.flush()).toBe(false);
+    const { removal, answer } = remove(autosave, 101);
+    answer(true);
+    await removal;
+    expect(confirmed()).toEqual(new Map([[7, "asiento 3"]]));
+  });
+
   // Same exercise on 101 and 103: 103 is being substituted when 101 is edited and removed.
   async function noteWaiting() {
     const { server, autosave, statuses } = setup();

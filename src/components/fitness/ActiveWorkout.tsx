@@ -205,7 +205,7 @@ export function ActiveWorkout({
   const router = useRouter();
   const [exercises, setExercises] = useState(() => initial.exercises.map(toDraft));
   const autosave = useSessionAutosave(initial.id, exercises);
-  const { queue, flush, structural } = autosave;
+  const { queue, flush, watchNotes, structural } = autosave;
   // This screen only exists while the session is IN_PROGRESS: keep it lit.
   useWakeLock();
 
@@ -315,16 +315,18 @@ export function ActiveWorkout({
   async function addExercise(exerciseId: number) {
     setAdding(true);
     const known = new Set(exercises.map((e) => e.id));
+    const watched = watchNotes();
     const session = await structural({ addExercise: { exerciseId } });
     setAdding(false);
     if (!session) return;
+    const confirmed = watched();
     // Only the new exercise is taken from the response, so in-flight edits are not overwritten.
     const created = (session.exercises ?? []).filter((e) => !known.has(e.id));
     // Substitute candidates (34a) exclude exercises in the session: refresh them.
     const subs = new Map((session.exercises ?? []).map((e) => [e.id, e.substitutes]));
     setExercises((prev) => [
       ...prev.map((e) => ({ ...e, substitutes: subs.get(e.id) ?? e.substitutes })),
-      ...created.map((e) => withShownNote(toDraft(e), prev)),
+      ...created.map((e) => withShownNote(toDraft(e), prev, confirmed)),
     ]);
     setSheetOpen(false);
   }
@@ -398,7 +400,9 @@ export function ActiveWorkout({
   // attempt may have reached the server, so only its answer unlocks the card.
   async function replaceExercise(slotId: number, exerciseId: number, repeat: boolean) {
     setReplacement(slotId, { exerciseId, sending: true, failure: repeat ? "unknown" : null });
+    const watched = watchNotes();
     const result = await autosave.replaceExercise(slotId, exerciseId, repeat);
+    const confirmed = watched();
     const fresh = new Map(
       (typeof result === "string" ? [] : (result?.exercises ?? [])).map((e) => [e.id, e])
     );
@@ -409,7 +413,9 @@ export function ActiveWorkout({
         prev.map((e) => {
           const f = fresh.get(e.id);
           if (!f) return e;
-          return e.id === slotId ? withShownNote(toDraft(f), prev) : { ...e, substitutes: f.substitutes };
+          return e.id === slotId
+            ? withShownNote(toDraft(f), prev, confirmed)
+            : { ...e, substitutes: f.substitutes };
         })
       );
     }

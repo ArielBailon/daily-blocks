@@ -115,6 +115,8 @@ export function createAutosave(
   // Cards that may already have another exercise on the server: what only they show
   // waits in the queue.
   const replacingIds = new Set<number>();
+  // Every note the server confirmed, in order: exerciseId and text.
+  const confirmedNotes: [number, string | null][] = [];
 
   const request = (changes: Changes, keepalive: boolean) =>
     send(toBody(changes), keepalive, AbortSignal.timeout(SAVE_TIMEOUT_MS));
@@ -136,6 +138,9 @@ export function createAutosave(
         if (removalsStarted !== removalsBefore) continue;
         onStatus("error");
         return false;
+      }
+      for (const [id, notes] of Object.entries(sent.exerciseNotes ?? {})) {
+        confirmedNotes.push([Number(id), notes]);
       }
       if (!copied) unsaved = withoutSaved(unsaved, sent);
     }
@@ -183,6 +188,14 @@ export function createAutosave(
 
   return {
     flush: () => flush(),
+
+    // For a request whose answer brings a card: gives the last note confirmed for each
+    // exercise since this call. That answer may be older, and the card that showed the
+    // note may be gone. Earlier ones do not count: the answer already has them.
+    watchNotes() {
+      const from = confirmedNotes.length;
+      return () => new Map(confirmedNotes.slice(from));
+    },
 
     // The cards on screen now, removed ones included until they leave it.
     setCards(next: Card[]) {

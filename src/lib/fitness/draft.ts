@@ -137,13 +137,16 @@ export function removeLastSet(sets: DraftSet[]): DraftSet[] {
 }
 
 // Every card of an exercise shows the same fixed note. The one on screen may be newer
-// than the answer that brings another card of it.
+// than the answer that brings another card of it, and so may one that was confirmed
+// while that answer was awaited (by exerciseId).
 export function withShownNote<T extends { id: number; exerciseId: number; fixedNotes: string | null }>(
   card: T,
-  shown: T[]
+  shown: T[],
+  confirmed: Map<number, string | null> = new Map()
 ): T {
   const same = shown.find((c) => c.id !== card.id && c.exerciseId === card.exerciseId);
-  return same ? { ...card, fixedNotes: same.fixedNotes } : card;
+  const newer = same ? same.fixedNotes : confirmed.get(card.exerciseId);
+  return newer === undefined ? card : { ...card, fixedNotes: newer };
 }
 
 export function normalizeSearch(text: string): string {

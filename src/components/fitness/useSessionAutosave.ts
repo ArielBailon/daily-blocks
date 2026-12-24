@@ -66,7 +66,7 @@ export function useSessionAutosave(sessionId: number, cards: Card[]) {
       }
     )
   );
-  const { flush, queue } = autosave;
+  const { flush, queue, watchNotes } = autosave;
 
   useEffect(() => autosave.setCards(cards), [autosave, cards]);
 
@@ -135,5 +135,5 @@ export function useSessionAutosave(sessionId: number, cards: Card[]) {
     };
   }, [autosave]);
 
-  return { status, error, queue, flush, structural, replaceExercise, removeExercise };
+  return { status, error, queue, flush, watchNotes, structural, replaceExercise, removeExercise };
 }

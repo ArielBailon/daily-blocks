@@ -228,6 +228,17 @@ describe("withShownNote", () => {
     ];
     expect(withShownNote(card, shown)).toBe(card);
   });
+
+  it("without another card, takes the note confirmed while it was awaited, also an empty one", () => {
+    expect(withShownNote(card, [], new Map([[7, "nueva"]])).fixedNotes).toBe("nueva");
+    expect(withShownNote(card, [], new Map([[7, null]])).fixedNotes).toBeNull();
+    expect(withShownNote(card, [], new Map([[8, "otra"]]))).toBe(card);
+  });
+
+  it("takes the note on screen before the confirmed one", () => {
+    const shown = [{ id: 1, exerciseId: 7, fixedNotes: "sin guardar" }];
+    expect(withShownNote(card, shown, new Map([[7, "nueva"]])).fixedNotes).toBe("sin guardar");
+  });
 });
 
 describe("reprefillSets", () => {
