@@ -1,7 +1,9 @@
 import { z } from "zod";
+import { ENTERTAINMENT_TYPES } from "@/lib/library/entertainment-types";
 
 export const MAX_TEXT = 200;
 export const MAX_RATING = 10;
+export const MAX_OPINION = 2000;
 
 const title = z
   .string("El título debe ser texto")
@@ -30,14 +32,32 @@ export const createBookInput = z.object({
   rating: rating.optional(),
 });
 
-export const updateBookInput = createBookInput
-  .partial()
-  .refine((v) => Object.values(v).some((field) => field !== undefined), {
-    message: "No hay cambios que guardar",
-  });
+const hasChanges = (input: object) => Object.values(input).some((field) => field !== undefined);
+const NO_CHANGES = { message: "No hay cambios que guardar" };
+
+export const updateBookInput = createBookInput.partial().refine(hasChanges, NO_CHANGES);
 
 export type CreateBookInput = z.infer<typeof createBookInput>;
 export type UpdateBookInput = z.infer<typeof updateBookInput>;
+
+export const createEntertainmentInput = z.object({
+  title,
+  type: z.enum(ENTERTAINMENT_TYPES, "Tipo inválido"),
+  watched: z.boolean("Vista debe ser verdadero o falso").optional(),
+  rating: rating.optional(),
+  opinion: z
+    .string("La opinión debe ser texto")
+    .trim()
+    .max(MAX_OPINION, `La opinión no puede superar ${MAX_OPINION} caracteres`)
+    .optional(),
+});
+
+export const updateEntertainmentInput = createEntertainmentInput
+  .partial()
+  .refine(hasChanges, NO_CHANGES);
+
+export type CreateEntertainmentInput = z.infer<typeof createEntertainmentInput>;
+export type UpdateEntertainmentInput = z.infer<typeof updateEntertainmentInput>;
 
 const MAX_INT4 = 2_147_483_647;
 

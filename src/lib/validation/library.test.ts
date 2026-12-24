@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { createBookInput, parseRowId, updateBookInput } from "./library";
+import {
+  createBookInput,
+  createEntertainmentInput,
+  parseRowId,
+  updateBookInput,
+  updateEntertainmentInput,
+} from "./library";
 
 function message(schema: z.ZodType, input: unknown): string | null {
   const parsed = schema.safeParse(input);
@@ -73,6 +79,72 @@ describe("updateBookInput", () => {
 
   it("does not blank the title", () => {
     expect(message(updateBookInput, { title: " " })).toBe("El título no puede estar vacío");
+  });
+});
+
+describe("createEntertainmentInput", () => {
+  const dark = { title: "Dark", type: "SERIES" };
+
+  it("needs a title and a type", () => {
+    expect(createEntertainmentInput.parse(dark)).toEqual(dark);
+    expect(message(createEntertainmentInput, { type: "SERIES" })).toBe("El título debe ser texto");
+    expect(message(createEntertainmentInput, { ...dark, title: " " })).toBe(
+      "El título no puede estar vacío"
+    );
+    for (const type of [undefined, null, "", "Serie", "PODCAST"]) {
+      expect(message(createEntertainmentInput, { ...dark, type })).toBe("Tipo inválido");
+    }
+  });
+
+  it("measures the 2000 characters of the opinion after trimming, and keeps its lines", () => {
+    const opinion = `Buena.\n\n${"a".repeat(1992)}`;
+    expect(createEntertainmentInput.parse({ ...dark, opinion: ` ${opinion}\n` })).toEqual({
+      ...dark,
+      opinion,
+    });
+    expect(message(createEntertainmentInput, { ...dark, opinion: `${opinion}a` })).toBe(
+      "La opinión no puede superar 2000 caracteres"
+    );
+    expect(message(createEntertainmentInput, { ...dark, opinion: null })).toBe(
+      "La opinión debe ser texto"
+    );
+  });
+
+  it.each([0, 10, null])("accepts the rating %s", (rating) => {
+    expect(createEntertainmentInput.parse({ ...dark, rating })).toEqual({ ...dark, rating });
+  });
+
+  it.each([11, 7.5])("rejects the rating %s", (rating) => {
+    expect(message(createEntertainmentInput, { ...dark, rating })).toBe(
+      "El rating debe ser un entero de 0 a 10"
+    );
+  });
+
+  it("rejects a watched mark that is not a boolean", () => {
+    expect(message(createEntertainmentInput, { ...dark, watched: 1 })).toBe(
+      "Vista debe ser verdadero o falso"
+    );
+  });
+});
+
+describe("updateEntertainmentInput", () => {
+  it("accepts each field on its own", () => {
+    for (const input of [
+      { title: "Dark" },
+      { type: "ANIME" },
+      { watched: false },
+      { rating: null },
+      { opinion: "" },
+    ]) {
+      expect(updateEntertainmentInput.parse(input)).toEqual(input);
+    }
+  });
+
+  it("rejects a body without known fields, and an empty type", () => {
+    for (const input of [{}, { author: "A" }]) {
+      expect(message(updateEntertainmentInput, input)).toBe("No hay cambios que guardar");
+    }
+    expect(message(updateEntertainmentInput, { type: null })).toBe("Tipo inválido");
   });
 });
 

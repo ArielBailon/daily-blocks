@@ -432,3 +432,22 @@ model Book {
   read   Boolean @default(false)
   rating Int?
 }
+
+enum EntertainmentType {
+  SERIES
+  MOVIE
+  ANIME
+  MANGA
+  OTHER
+}
+
+// Entertainment (54b). An empty opinion means none. Same limits as Book, with
+// 2000 characters for the opinion.
+model Entertainment {
+  id      Int               @id @default(autoincrement())
+  title   String
+  type    EntertainmentType
+  watched Boolean           @default(false)
+  rating  Int?
+  opinion String            @default("")
+}

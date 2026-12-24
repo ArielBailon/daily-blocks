@@ -1,6 +1,6 @@
-import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { CreateBookInput, UpdateBookInput } from "@/lib/validation/library";
+import { isMissingRow } from "./missing-row";
 
 export type Book = {
   id: number;
@@ -18,9 +18,6 @@ export function listBooks(): Promise<Book[]> {
 export function createBook(input: CreateBookInput): Promise<Book> {
   return prisma.book.create({ data: input });
 }
-
-const isMissingRow = (error: unknown) =>
-  error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025";
 
 // Null when the book no longer exists.
 export async function updateBook(id: number, input: UpdateBookInput): Promise<Book | null> {

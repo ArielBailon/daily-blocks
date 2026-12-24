@@ -49,6 +49,7 @@ export const FITNESS_TABS: ReadonlyArray<SectionTab> = [
 // Biblioteca (54), left to right.
 export const LIBRARY_TABS: ReadonlyArray<SectionTab> = [
   { href: "/biblioteca", label: "Libros" },
+  { href: "/biblioteca/entertainment", label: "Entertainment" },
 ];
 
 // The section tab that owns a path. The first tab is the section root and owns

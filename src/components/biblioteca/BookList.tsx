@@ -2,12 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
-import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { SECONDARY_BUTTON } from "@/components/layout/sections";
 import type { Book } from "@/lib/library/books";
-import { BLANK_TITLE, BookRow, CELL_FIELD } from "./BookRow";
-
-const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+import { BookRow } from "./BookRow";
+import { CELL_FIELD } from "./cells";
+import { BLANK_TITLE } from "./ListRow";
+import { count, ListScreen } from "./ListScreen";
 
 export function BookList({ initialBooks }: { initialBooks: Book[] }) {
   const [books, setBooks] = useState(initialBooks);
@@ -15,39 +15,27 @@ export function BookList({ initialBooks }: { initialBooks: Book[] }) {
   const readCount = books.filter((b) => b.read).length;
 
   return (
-    <>
-      <ScreenHeader
-        title="Libros"
-        status={`${count(books.length, "libro", "libros")} · ${count(readCount, "leído", "leídos")}`}
-      />
-      <div className="border-t border-muted">
-        {/* Takes the focus when the row that had it is deleted. */}
-        <section ref={listRef} tabIndex={-1} aria-label="Lista de libros" className="outline-none">
-          {books.length === 0 ? (
-            <p className="border-b border-muted py-3 text-[15px] text-muted-foreground">
-              Todavía no hay libros. Añade el primero.
-            </p>
-          ) : (
-            <ul>
-              {books.map((book) => (
-                <BookRow
-                  key={book.id}
-                  book={book}
-                  onReadChange={(read) =>
-                    setBooks((prev) => prev.map((b) => (b.id === book.id ? { ...b, read } : b)))
-                  }
-                  onDeleted={() => {
-                    setBooks((prev) => prev.filter((b) => b.id !== book.id));
-                    listRef.current?.focus({ preventScroll: true });
-                  }}
-                />
-              ))}
-            </ul>
-          )}
-        </section>
-        <AddBook onAdded={(book) => setBooks((prev) => [...prev, book])} />
-      </div>
-    </>
+    <ListScreen
+      title="Libros"
+      status={`${count(books.length, "libro", "libros")} · ${count(readCount, "leído", "leídos")}`}
+      label="Lista de libros"
+      emptyText="Todavía no hay libros. Añade el primero."
+      listRef={listRef}
+      rows={books.map((book) => (
+        <BookRow
+          key={book.id}
+          book={book}
+          onReadChange={(read) =>
+            setBooks((prev) => prev.map((b) => (b.id === book.id ? { ...b, read } : b)))
+          }
+          onDeleted={() => {
+            setBooks((prev) => prev.filter((b) => b.id !== book.id));
+            listRef.current?.focus({ preventScroll: true });
+          }}
+        />
+      ))}
+      addRow={<AddBook onAdded={(book) => setBooks((prev) => [...prev, book])} />}
+    />
   );
 }
 

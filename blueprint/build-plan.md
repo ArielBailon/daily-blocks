@@ -459,7 +459,7 @@
     - [x] 54a. Sección y Libros - `/biblioteca` con sus pestañas y la primera
           lista: título, autor, leído (checkbox) y rating (entero de 0 a 10,
           puede quedar vacío). Solo el título es obligatorio.
-    - [ ] 54b. Entertainment - título, tipo (Serie, Película, Anime, Manga,
+    - [x] 54b. Entertainment - título, tipo (Serie, Película, Anime, Manga,
           Otro), vista (checkbox), rating (como en Libros) y opinión (texto
           libre). Título y tipo son obligatorios.
     - [ ] 54c. Resources - link y tipo (Estudio, Guía, Artículo, Otro), los dos

@@ -17,7 +17,7 @@ describe("activeTab", () => {
     ["/fitness/history/12", "fitness"],
     ["/fitness/progress", "fitness"],
     ["/biblioteca", "biblioteca"],
-    ["/biblioteca/otra", "biblioteca"],
+    ["/biblioteca/entertainment", "biblioteca"],
     ["/mas", "mas"],
     ["/plantillas", "mas"],
     ["/ajustes", "mas"],
@@ -98,9 +98,12 @@ describe("section tabs", () => {
     expect(activeFitnessTab("/fitness/progressx")).toBeNull();
     expect(activeFitnessTab("/mas")).toBeNull();
   });
-  it("opens Biblioteca on Libros", () => {
-    expect(LIBRARY_TABS.map((t) => t.label)).toEqual(["Libros"]);
+  it("opens Biblioteca on Libros, next to Entertainment", () => {
+    expect(LIBRARY_TABS.map((t) => t.label)).toEqual(["Libros", "Entertainment"]);
     expect(activeSectionTab(LIBRARY_TABS, "/biblioteca")).toBe("/biblioteca");
+    expect(activeSectionTab(LIBRARY_TABS, "/biblioteca/entertainment")).toBe(
+      "/biblioteca/entertainment"
+    );
     expect(activeSectionTab(LIBRARY_TABS, "/fitness")).toBeNull();
   });
   it("moves forward from Resumen to Progreso", () => {
