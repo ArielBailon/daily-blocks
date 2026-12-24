@@ -1,4 +1,4 @@
-# daily-blocks - Project Overview
+# Kairos - Project Overview
 
 <!-- blueprint:source-hash f23eaea233e1f6a36f6bfe6eccf90b3548956f74c7cc8c084bf574313ba12b19 -->
 

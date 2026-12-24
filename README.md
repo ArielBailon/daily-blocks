@@ -1,4 +1,4 @@
-# Kairos (daily-blocks)
+# Kairos
 
 Planificador personal de un solo usuario. Divide el día en bloques de 30
 minutos, cada uno con una actividad, una etiqueta opcional y una casilla de

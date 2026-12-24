@@ -10,7 +10,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Kairos",
   description: "Planificación diaria por bloques de tiempo",
-  // ?v=2: the K replaced the Depth30 D under the same paths, and browsers
+  // ?v=2: the K replaced the old D under the same paths, and browsers
   // cache favicons by URL; a new query makes them fetch the K.
   icons: {
     icon: [

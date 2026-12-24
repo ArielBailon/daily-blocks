@@ -53,3 +53,4 @@
 - [53] La app Android no puede quedar inhabilitada: «no quiero que mi version mobile quede inhabilitada» (2026-12-23).
 - [31c] Nota fija sin guardar al quitar su ejercicio de la sesión: «descarta la nota sin guardar» (2026-12-23).
 - [51, 52, 53, 54] Excepción a no hacer push hasta terminar: el arreglo de «Quitar ejercicio» (F-29 a F-37) se publica al cerrarlo: «haz push al cerrarlo» (2026-12-23).
+- [51] Logo antiguo `assets/brand/depth30-official.png`, sin uso desde la 45: «borra el logo antiguo» (2026-12-23).

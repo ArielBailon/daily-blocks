@@ -1,5 +1,5 @@
 ---
-name: Depth30
+name: Kairos
 description: Mobile day-planner in 30-minute blocks plus a gym log; exploration of five candidate worlds on one shared skeleton, pending choice.
 colors:
   # A · Esencial (pinned). bg/fg/ac are user-chosen; values below are the shipped default ("Grafito"). The rest is derived.
@@ -125,7 +125,7 @@ components:
     textColor: "var(--navac)"
 ---
 
-# Design System: Depth30
+# Design System: Kairos
 
 > **Exploration — pending choice.** Five candidate worlds (A Esencial, B Partitura, C Aeropuerto amarillo, D Cuaderno Deep Work, E Mixtape) are built on one shared skeleton across 12 views each. A is pinned by the user; none is chosen. The shared skeleton and state rules below are normative for any direction; the per-world values are candidates. Source: `.playwright-mcp/d30/project/NuevaA–E.dc.html`.
 

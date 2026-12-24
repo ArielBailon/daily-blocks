@@ -11,7 +11,7 @@ import { useFocus } from "./FocusProvider";
 
 type Choice = FixedPresetKey | "CUSTOM";
 
-const STORAGE_KEY = "daily-blocks:focus-custom";
+const STORAGE_KEY = "kairos:focus-custom";
 const FIXED_KEYS = Object.keys(FIXED_PRESETS) as FixedPresetKey[];
 const INPUT_CLASS =
   "w-24 rounded-lg border border-muted bg-background px-3 py-2 tabular-nums outline-none focus:border-accent aria-invalid:border-accent";

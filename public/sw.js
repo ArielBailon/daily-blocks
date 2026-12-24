@@ -2,7 +2,7 @@
 // a page navigation fails for lack of network, and displays Web Push
 // notifications (payload shape in src/lib/notifications/payload.ts).
 // Bump CACHE to replace the cached offline page.
-const CACHE = "daily-blocks-offline-v2";
+const CACHE = "kairos-offline-v2";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {

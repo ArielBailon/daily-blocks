@@ -17,7 +17,7 @@ The project is open source, one instance per user, but the design target is this
 
 ## Product Purpose
 
-Depth30 replaces rewriting a Deep-Work-style time-block schedule by hand every day, and keeps an immutable record of how much of each day's plan actually got done. On top of the planner it tracks a 90-day Winter Arc challenge, gym workouts with progression, and Pomodoro focus sessions. Success: planning and ticking a day takes seconds, logging a set never slows the workout, and the history honestly shows progress.
+Kairos replaces rewriting a Deep-Work-style time-block schedule by hand every day, and keeps an immutable record of how much of each day's plan actually got done. On top of the planner it tracks a 90-day Winter Arc challenge, gym workouts with progression, and Pomodoro focus sessions. Success: planning and ticking a day takes seconds, logging a set never slows the workout, and the history honestly shows progress.
 
 ## Positioning
 
@@ -39,7 +39,7 @@ The Winter Arc is measured only from the day's own blocks (tags and checks), and
 
 ## Brand Commitments
 
-- Name: Depth30. Interface language: Spanish.
+- Name: Kairos. Interface language: Spanish.
 - A user-chosen colour palette is a wanted capability for the minimalist direction: the user picks background, text and accent freely, and the app only warns when contrast fails.
 
 ## Evidence on Hand

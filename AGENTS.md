@@ -13,7 +13,7 @@ for optional tool settings.
 
 ## What this is
 
-Kairos (repo `daily-blocks`) is a personal, single-user day planner. It splits
+Kairos (repo `kairos-web`) is a personal, single-user day planner. It splits
 the day into 30-minute blocks with a free-text activity, an optional tag and a
 completion checkbox, and keeps an immutable, browsable history of each day. On
 top it adds the Winter Arc challenge, workout tracking with a progression

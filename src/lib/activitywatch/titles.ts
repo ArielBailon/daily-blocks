@@ -9,7 +9,7 @@ export type TitleTime = {
 export type DetailTime = { label: string; category: string; seconds: number };
 
 // Sites and editors put their name last: "Feed | LinkedIn", "setsuko - Twitch",
-// "Inicio / X", "file - daily-blocks - Visual Studio Code".
+// "Inicio / X", "file - kairos-web - Visual Studio Code".
 const SEPARATOR = / (?:-|–|—|\||\/|·) /;
 
 function segments(title: string): string[] {

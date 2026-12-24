@@ -420,7 +420,7 @@
 - [ ] 51. Kairos como único nombre - "daily-blocks" y "Depth30" desaparecen del
       código, los documentos vivos, GitHub y la carpeta local. El repo pasa a
       llamarse `kairos-web`, la pareja de `kairos-android`.
-    - [ ] 51a. Nombre dentro del repo - `package.json` y su lock, README,
+    - [x] 51a. Nombre dentro del repo - `package.json` y su lock, README,
           AGENTS.md, CLAUDE.md, `project-overview.md`, DESIGN.md, PRODUCT.md,
           `docs/`, la caché de `sw.js`, la clave de `localStorage` del preset
           de foco Personalizado (vuelve una vez a 25/5), el link a la guía de

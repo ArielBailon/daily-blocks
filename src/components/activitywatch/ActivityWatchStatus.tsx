@@ -3,7 +3,7 @@
 import { useActivityWatch } from "./ActivityWatchProvider";
 
 const GUIDE_URL =
-  "https://github.com/ArielBailon/daily-blocks/blob/master/docs/activitywatch.md";
+  "https://github.com/ArielBailon/kairos-web/blob/master/docs/activitywatch.md";
 
 // Desktop only: hidden below the `md` breakpoint, like the rest of the
 // ActivityWatch integration.

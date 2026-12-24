@@ -5,7 +5,7 @@ primary_target: "design/mobile-directions"
 related_targets: []
 ---
 
-Scope: exploración de 5 direcciones visuales para toda la app móvil Depth30 (12 vistas), modo Operate. Uso: un usuario, móvil, marcar bloques en segundos y registrar series entre descansos con una mano. Salida: canvas de diseño, no código de producción.
+Scope: exploración de 5 direcciones visuales para toda la app móvil Kairos (12 vistas), modo Operate. Uso: un usuario, móvil, marcar bloques en segundos y registrar series entre descansos con una mano. Salida: canvas de diseño, no código de producción.
 
 ## Direction contract
 

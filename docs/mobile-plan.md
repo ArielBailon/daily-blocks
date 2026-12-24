@@ -1,7 +1,7 @@
 # Kairos para Android: plan
 
 > Estado: decisiones tomadas, features 41–45 en el build-plan · 2026-12-10
-> Alcance: la app Android nativa de Kairos (hoy daily-blocks / "Depth30"), los
+> Alcance: la app Android nativa de Kairos, los
 > cambios que necesita el backend de este repo y la identidad visual nueva.
 
 ## 1. Decisiones tomadas
@@ -72,8 +72,6 @@ las rutas solo orquestan. Hay tres huecos:
   todas las suscripciones. Con la app Android, el PWA del teléfono se
   desinstala (o se desactivan sus notificaciones) para no recibir dos veces
   cada aviso. La PC puede seguir con Web Push.
-- **Nombre:** "Depth30" aparece en `src/app/manifest.ts`, `src/app/layout.tsx`
-  y en el título por defecto de las notificaciones (`public/sw.js`).
 
 ## 3. Arquitectura
 
@@ -374,8 +372,6 @@ personalización del sistema sin configuración extra.
 
 ## 9. Preguntas abiertas
 
-- **¿Renombrar también este repo?** (`daily-blocks` → `kairos`). Es opcional y
-  no bloquea nada.
 - **¿Preset "Kairos" como paleta predeterminada** en la web, o solo como un
   preset más?
 - **Feature 36 (open source)** está cancelada por ahora (ver
