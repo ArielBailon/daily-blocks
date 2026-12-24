@@ -417,7 +417,7 @@
 > El entorno local usa la misma base de datos que producción: las migraciones
 > de 54 solo añaden tablas y cada una se aplica con un sí del usuario.
 
-- [ ] 51. Kairos como único nombre - "daily-blocks" y "Depth30" desaparecen del
+- [x] 51. Kairos como único nombre - "daily-blocks" y "Depth30" desaparecen del
       código, los documentos vivos, GitHub y la carpeta local. El repo pasa a
       llamarse `kairos-web`, la pareja de `kairos-android`.
     - [x] 51a. Nombre dentro del repo - `package.json` y su lock, README,
@@ -428,7 +428,7 @@
           y las citas de `decisions.md` (son registro), la regla que reconoce
           "Depth30" en títulos viejos de ActivityWatch, ni la cookie
           `db_session` (renombrarla cierra la sesión de la web).
-    - [ ] 51b. GitHub y carpeta local - renombrar el repo en GitHub (el link
+    - [x] 51b. GitHub y carpeta local - renombrar el repo en GitHub (el link
           viejo redirige), su descripción y su web
           (`https://kairos.arielbailon.dev`), la URL de `origin` y la carpeta
           local. Con la carpeta cambian la ruta de la tarea de Windows "Subida

@@ -56,3 +56,4 @@
 - [51] Logo antiguo `assets/brand/depth30-official.png`, sin uso desde la 45: «borra el logo antiguo» (2026-12-23).
 - [54b] Opinión de Entertainment: hasta 2000 caracteres y siempre visible completa en la lista. Propuesta de la spec, aprobada al ejecutar `/implement` sin cambios (2026-12-23).
 - [54c] Resources, propuestas de la spec, aprobadas al ejecutar `/implement` sin cambios: se guarda con el botón «Añadir», no al elegir el tipo; un link sin `http://` o `https://` se rechaza, no se completa; hasta 2048 caracteres; se permiten links repetidos (2026-12-24).
+- [51b] Propuestas de la spec, aprobadas al ejecutar `/implement` sin cambios: la descripción del repo en GitHub es «Planificador personal por bloques de 30 minutos, con entrenos, foco y biblioteca» y la carpeta local se llama `kairos-web`, igual que el repo (2026-12-24).
