@@ -112,6 +112,9 @@ export function createAutosave(
   // Cards whose removal waits for the server: their changes wait in the queue.
   const removingIds = new Set<number>();
   let removalsStarted = 0;
+  // Cards that may already have another exercise on the server: what only they show
+  // waits in the queue.
+  const replacingIds = new Set<number>();
 
   const request = (changes: Changes, keepalive: boolean) =>
     send(toBody(changes), keepalive, AbortSignal.timeout(SAVE_TIMEOUT_MS));
@@ -159,12 +162,6 @@ export function createAutosave(
     });
   }
 
-  function dropExercise(id: number) {
-    const exercises = { ...unsaved.exercises };
-    delete exercises[id];
-    unsaved = pruneEmpty({ ...unsaved, exercises });
-  }
-
   // `unsaved` without the sets of those cards, nor the notes of exercises that
   // only they show: the server rejects a whole save that has either.
   function withoutCards(ids: Set<number>): Changes {
@@ -182,7 +179,7 @@ export function createAutosave(
   }
 
   // What a save can carry now: a card may be gone before its removal answers.
-  const sendable = () => withoutCards(new Set([...removedIds, ...removingIds]));
+  const sendable = () => withoutCards(new Set([...removedIds, ...removingIds, ...replacingIds]));
 
   return {
     flush: () => flush(),
@@ -197,8 +194,6 @@ export function createAutosave(
       if (timer) clearTimeout(timer);
       timer = setTimeout(attempt, SAVE_DELAY_MS);
     },
-
-    dropExercise,
 
     // `request` resolves to whether the server removed it, as this does. It must not
     // wait for the queue: a save with sets of a removed exercise is rejected whole.
@@ -218,6 +213,24 @@ export function createAutosave(
       // Not with an empty queue after a failure: it would clear the shown error.
       if (removed || !isEmpty(unsaved)) attempt();
       return removed;
+    },
+
+    // From the request of a substitution until the server state is known.
+    startReplace(id: number) {
+      replacingIds.add(id);
+    },
+
+    // `exerciseId`: the exercise the card has now, or null if it was not substituted.
+    // The screen shows it later, so the card changes here before sending what is left.
+    endReplace(id: number, exerciseId: number | null) {
+      replacingIds.delete(id);
+      exitSent = null; // An exit save may have left a note out: the next one sends it.
+      if (exerciseId !== null) {
+        cards = cards.map((c) => (c.id === id ? { ...c, exerciseId } : c));
+        // A removed exercise may have been kept only for this card.
+        unsaved = withoutCards(removedIds);
+      }
+      if (!isEmpty(unsaved)) attempt();
     },
 
     // Last chance to save: the request leaves at once and may outlive the page.

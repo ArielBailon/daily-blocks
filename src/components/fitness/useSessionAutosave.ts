@@ -66,7 +66,7 @@ export function useSessionAutosave(sessionId: number, cards: Card[]) {
       }
     )
   );
-  const { flush, queue, dropExercise } = autosave;
+  const { flush, queue } = autosave;
 
   useEffect(() => autosave.setCards(cards), [autosave, cards]);
 
@@ -97,27 +97,25 @@ export function useSessionAutosave(sessionId: number, cards: Card[]) {
     [autosave, send]
   );
 
-  // The first attempt drops the card's unsaved sets and waits for the other edits: a
-  // note of the old exercise is rejected once it is gone. A repeat goes straight out:
-  // nothing of that card was queued since, and a failing save must not hold it. Both
-  // have a time limit, because repeating a substitution is harmless.
+  // The first attempt waits for pending edits: the server rejects it while it has a
+  // completed set, and rejects a note of the old exercise once it is gone. A repeat goes
+  // straight out: nothing of that card was queued since, and a failing save must not hold
+  // it. Both have a time limit, because repeating a substitution is harmless.
   const replaceExercise = useCallback(
     async (id: number, exerciseId: number, repeat: boolean): Promise<SaveResponse | SaveFailure> => {
-      if (!repeat) {
-        dropExercise(id);
-        if (!(await flush()) || !navigator.onLine) return "not-done";
-      }
+      if (!repeat && (!(await flush()) || !navigator.onLine)) return "not-done";
+      autosave.startReplace(id);
       const result = await send(
         { replaceExercise: { id, exerciseId } },
         false,
         AbortSignal.timeout(SAVE_TIMEOUT_MS),
         true
       );
-      // It cleared the shown error, so what is still unsaved is sent now.
-      if (typeof result !== "string") autosave.retry();
+      // It sends what is still unsaved: a good answer cleared the shown error.
+      if (result !== "unknown") autosave.endReplace(id, result === "not-done" ? null : exerciseId);
       return result;
     },
-    [autosave, dropExercise, flush, send]
+    [autosave, flush, send]
   );
 
   // Save on tab close or when the app goes to the background, and send what is

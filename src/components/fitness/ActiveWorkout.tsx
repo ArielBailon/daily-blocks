@@ -8,6 +8,7 @@ import {
   prefillSets,
   reprefillSets,
   toPayload,
+  withShownNote,
   type DraftSet,
 } from "@/lib/fitness/draft";
 import type { Readiness } from "@/lib/fitness/modifiers";
@@ -323,7 +324,7 @@ export function ActiveWorkout({
     const subs = new Map((session.exercises ?? []).map((e) => [e.id, e.substitutes]));
     setExercises((prev) => [
       ...prev.map((e) => ({ ...e, substitutes: subs.get(e.id) ?? e.substitutes })),
-      ...created.map(toDraft),
+      ...created.map((e) => withShownNote(toDraft(e), prev)),
     ]);
     setSheetOpen(false);
   }
@@ -349,7 +350,7 @@ export function ActiveWorkout({
       setExercises((prev) =>
         prev.map((e) => {
           const f = fresh.get(e.id);
-          // A late answer may describe the exercise that a substitution replaced.
+          // The server may already have the substitute of a locked card.
           if (!f || f.exerciseId !== e.exerciseId) return e;
           const sets = reprefillSets(e.sets, e.suggestion.sets, f.suggestion.sets);
           const differs = sets.some((s, i) => s.weight !== e.sets[i].weight || s.reps !== e.sets[i].reps);
@@ -408,7 +409,7 @@ export function ActiveWorkout({
         prev.map((e) => {
           const f = fresh.get(e.id);
           if (!f) return e;
-          return e.id === slotId ? toDraft(f) : { ...e, substitutes: f.substitutes };
+          return e.id === slotId ? withShownNote(toDraft(f), prev) : { ...e, substitutes: f.substitutes };
         })
       );
     }

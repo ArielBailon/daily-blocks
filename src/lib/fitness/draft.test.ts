@@ -15,6 +15,7 @@ import {
   reprefillSets,
   setLastRir,
   showRirChips,
+  withShownNote,
   type DraftSet,
 } from "./draft";
 
@@ -209,6 +210,23 @@ describe("prefillSets", () => {
   it("keeps extra draft sets empty when fewer sets are suggested", () => {
     const out = prefillSets([empty, empty, empty], sug);
     expect(out[2]).toEqual(empty);
+  });
+});
+
+describe("withShownNote", () => {
+  const card = { id: 2, exerciseId: 7, fixedNotes: "vieja" as string | null };
+
+  it("takes the note of another card with the same exercise, also an empty one", () => {
+    expect(withShownNote(card, [{ id: 1, exerciseId: 7, fixedNotes: "nueva" }]).fixedNotes).toBe("nueva");
+    expect(withShownNote(card, [{ id: 1, exerciseId: 7, fixedNotes: null }]).fixedNotes).toBeNull();
+  });
+
+  it("keeps its own when no other card has the exercise", () => {
+    const shown = [
+      { id: 1, exerciseId: 8, fixedNotes: "otra" },
+      { id: 2, exerciseId: 7, fixedNotes: "de esta tarjeta" },
+    ];
+    expect(withShownNote(card, shown)).toBe(card);
   });
 });
 

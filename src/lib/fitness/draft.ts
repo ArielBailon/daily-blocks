@@ -136,6 +136,16 @@ export function removeLastSet(sets: DraftSet[]): DraftSet[] {
   return sets.length > 1 ? sets.slice(0, -1) : sets;
 }
 
+// Every card of an exercise shows the same fixed note. The one on screen may be newer
+// than the answer that brings another card of it.
+export function withShownNote<T extends { id: number; exerciseId: number; fixedNotes: string | null }>(
+  card: T,
+  shown: T[]
+): T {
+  const same = shown.find((c) => c.id !== card.id && c.exerciseId === card.exerciseId);
+  return same ? { ...card, fixedNotes: same.fixedNotes } : card;
+}
+
 export function normalizeSearch(text: string): string {
   return text
     .normalize("NFD")

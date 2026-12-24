@@ -303,20 +303,6 @@ describe("createAutosave", () => {
     expect(vi.mocked(AbortSignal.timeout).mock.calls).toEqual([[20_000], [20_000], [20_000]]);
   });
 
-  it("does not bring back an exercise removed during a failed save", async () => {
-    const { server, autosave } = setup();
-    server.hold = true;
-    autosave.queue({ exercises: { 101: sets(1), 102: sets(1) } });
-    const run = autosave.flush();
-    autosave.dropExercise(101);
-    server.requests[0].settle(false);
-    expect(await run).toBe(false);
-
-    server.hold = false;
-    await autosave.flush();
-    expect(server.requests[1].body.exercises?.map((e) => e.id)).toEqual([102]);
-  });
-
   // A removal whose answer the test gives.
   function remove(autosave: ReturnType<typeof createAutosave>, id: number) {
     let answer!: (ok: boolean) => void;
@@ -474,6 +460,67 @@ describe("createAutosave", () => {
     autosave.queue({ exerciseNotes: { 7: "asiento 5" } });
     await vi.advanceTimersByTimeAsync(600);
     expect(server.notes).toEqual({ 7: "asiento 5" });
+  });
+
+  // Same exercise on 101 and 103: 103 is being substituted when 101 is edited and removed.
+  async function noteWaiting() {
+    const { server, autosave, statuses } = setup();
+    autosave.setCards(cards);
+    autosave.startReplace(103);
+    autosave.queue({ exercises: { 102: sets(1) }, exerciseNotes: { 7: "asiento 3" } });
+    const { removal, answer } = remove(autosave, 101);
+    answer(true);
+    await removal;
+    await settle();
+    autosave.setCards(cards.slice(1));
+    return { server, autosave, statuses };
+  }
+
+  it("holds the note that only a card being substituted shows, and saves the rest", async () => {
+    const { server, autosave, statuses } = await noteWaiting();
+    expect(await autosave.flush()).toBe(true);
+    autosave.saveOnExit();
+    await settle();
+    expect(server.exercises[102]).toHaveLength(1);
+    expect(server.requests.some((r) => r.body.exerciseNotes)).toBe(false);
+    expect(statuses.at(-1)).toBe("idle");
+  });
+
+  it("discards that note once the card is substituted, also if the exercise is added again", async () => {
+    const { server, autosave } = await noteWaiting();
+    autosave.endReplace(103, 9);
+    await settle();
+    // The new card reaches the screen later, and then the exercise is added again.
+    autosave.setCards([cards[1], { id: 103, exerciseId: 9 }, { id: 104, exerciseId: 7 }]);
+    autosave.queue({ cardioDone: true });
+    expect(await autosave.flush()).toBe(true);
+    expect(server.cardioDone).toBe(true);
+    expect(server.requests.some((r) => r.body.exerciseNotes)).toBe(false);
+  });
+
+  it("saves that note if another card has the exercise when the card is substituted", async () => {
+    const { server, autosave } = await noteWaiting();
+    autosave.setCards([...cards.slice(1), { id: 104, exerciseId: 7 }]);
+    autosave.endReplace(103, 9);
+    await settle();
+    expect(server.notes).toEqual({ 7: "asiento 3" });
+  });
+
+  it("saves that note without another edit if the substitution is rejected", async () => {
+    const { server, autosave } = await noteWaiting();
+    autosave.saveOnExit();
+    autosave.endReplace(103, null);
+    await settle();
+    expect(server.notes).toEqual({ 7: "asiento 3" });
+  });
+
+  it("saves the note at once while a card that is not being substituted has the exercise", async () => {
+    const { server, autosave } = setup();
+    autosave.setCards(cards);
+    autosave.startReplace(103);
+    autosave.queue({ exerciseNotes: { 7: "asiento 3" } });
+    expect(await autosave.flush()).toBe(true);
+    expect(server.notes).toEqual({ 7: "asiento 3" });
   });
 
   it("leaves an exercise being removed out of the exit save", async () => {

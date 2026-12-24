@@ -19,36 +19,15 @@ timeout was not reproduced.
 **Suggested fix:** Pass the same 15 s transaction options here.
 **Resolution:**
 
-### F-43 [P3] open - With the same exercise twice, a note can block saves until the next edit
+### F-46 [P3] open - A new card shows the old note if the card where it was edited is removed before the answer
 
-**File:** src/components/fitness/useSessionAutosave.ts:117
+**File:** src/components/fitness/ActiveWorkout.tsx:327
 **Found:** 2026-12-23 by /audit (scope: current; lens: quality)
-**Why it matters:** It was like this before this branch: the base commit gives the same results. The session has the same exercise on
-two cards. While one copy is being substituted, you edit the note of the other copy and remove it. The waiting card still shows the
-old exercise, so its note stays in the queue, but the server no longer has it and rejects every save with "Ejercicio inválido para
-esta sesión". When the substitution answers, `replaceExercise` retries before the new card is on the screen, so that save is rejected
-too. Reproduced with the real screen and route on a throwaway database, on a good network. Nothing is lost: the next edit, finishing
-the session or coming back to the app saves everything.
-**Suggested fix:** Retry after the cards on the screen are updated.
-**Resolution:**
-
-### F-44 [P3] open - A note edited while its exercise is being added or substituted in shows the old text on the new card
-
-**File:** src/components/fitness/ActiveWorkout.tsx:326
-**Found:** 2026-12-23 by /audit (scope: current; lens: quality)
-**Why it matters:** It was like this before this branch: the base commit gives the same results. You add an exercise that is already
-in the session, or substitute another one for it, and edit its note before the answer arrives. The new card takes the note of the
-answer, which is older: one card shows the new text, the other the old one, and the server has the new one. Editing the old text
-later replaces the new note. Reloading shows the right one. Reproduced with the real screen and route on a throwaway database.
-**Suggested fix:** When the new card enters the screen, take the note of another card with the same exercise if there is one.
-**Resolution:**
-
-### F-45 [P3] open - A comment in applyDayState describes a case that can no longer happen
-
-**File:** src/components/fitness/ActiveWorkout.tsx:352
-**Found:** 2026-12-23 by /audit (scope: current; lens: quality)
-**Why it matters:** This branch introduces it. The comment says that a late answer may describe the exercise that a substitution
-replaced, but a substitution can no longer start while the day state is being saved. The check is still needed for the opposite case:
-a locked card whose substitution did reach the server. A wrong reason can make someone delete a check that is needed.
-**Suggested fix:** Say in the comment that the server may already have the substitute of a locked card.
+**Why it matters:** It was like this before this branch: the base commit gives the same result. You add an exercise that is already in
+the session, or substitute another one for it. Before the answer arrives, you edit its note, the note is saved and you remove the card
+where you wrote it. The answer brings the older note and no other card has the new one, so the new card shows the old text while the
+server has the new one. Editing it replaces the new note. Reloading shows the right one. It needs an answer slower than a save and a
+removal together. Reproduced with the real screen and route on a throwaway database.
+**Suggested fix:** Remember the last note saved for each exercise in this session and use it when no other card shows the exercise. A
+note discarded by a removal must not come back (31c).
 **Resolution:**
