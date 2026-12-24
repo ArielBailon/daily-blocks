@@ -1,11 +1,12 @@
 # Kairos - Project Overview
 
-<!-- blueprint:source-hash f23eaea233e1f6a36f6bfe6eccf90b3548956f74c7cc8c084bf574313ba12b19 -->
+<!-- blueprint:source-hash f5de7757961d23c7d6d80b01df66c07995f89b036780feed80806b6dd8a5e8ca -->
 
 > A personal day planner that splits the day into 30-minute blocks, each with
 > a free-text activity, an optional tag and a completion checkbox, keeps an
-> immutable, browsable history of each day, and adds a Winter Arc challenge,
-> workout tracking and Pomodoro focus sessions on top.
+> immutable record of each day, and adds workout tracking, Pomodoro focus
+> sessions and usage time on top. The Winter Arc challenge leaves in 53 and a
+> personal library arrives in 54.
 
 ## Problem
 
@@ -42,59 +43,43 @@ view and the gym.
 - Out of scope: iOS, automatic warm-up sets, Firebase SDK or accounts,
   local-first/Capacitor, an in-app routine editor (on hold). The Android app
   itself is planned and built in its own repo.
+- Restructuring (51-54): no push to `origin` until all four are finished and
+  the user approves; each closes with a local merge to `master`. Local
+  development uses the production database: 54's migrations only add tables
+  and each one is applied after the user says yes.
 
 ## Features
 
-Features 1-49 are built (no 36 or 39); 50 (API docs) is planned. 30-35 are
-the Workout Engine master plan. 1-10 were the original template-based checklist;
-11-16 moved the app to the block planner and retired the template model. The
-headline is **"Hoy" as block planning (13)**. 17 made the app installable.
-18-21 add the **Winter Arc**: a 90-day challenge measured only from block tags
-and checks. 22 adds **Fitness**. 23-26 add the **Pomodoro**: focus sessions
-that live inside the blocks and mark them done automatically. 27-29 add
-**ActivityWatch**, read by the browser straight from the local ActivityWatch
-server; from 46 only its daily totals per app and category are stored.
+Features 1-50 (no 36 or 39) and 51a are built; 51b-54 are the restructuring
+planned on 2026-12-23. The headline is **"Hoy" as block planning (13)**.
 
-The 2026-11-25 fix retired 14 and 25, turned 28 into a whole-day panel and
-removed the Ahora half of 29.
-
-1-2. **Layout and Prisma schema** - app shell and original models.
-3-7, 9, 10. Template CRUD, weekday recurrence, default template, automatic
-   generation, checklist view, manual edit, history view - *retired in 16 or
-   replaced by 13/15.*
+1-7, 9-11. Original template-based checklist and first dark theme - *retired
+   by 16 or replaced by 13, 15 and 38.*
 8. **Day close-out** - past days become an immutable snapshot and can't be
-   edited. *Still applies.*
-11. **Global dark theme** - *superseded by 38.*
-12. **Block day model** - `DailyPlan` gains start/end time and a misc-tasks
-    list; new `Block` model. Additive migration.
+   edited.
+12. **Block day model** - `DailyPlan` start/end time and the `Block` model.
 13. **Block planning in "Hoy"** *(headline)* - date (today or future) and
     start/end (`:00`/`:30`). "Generar día" builds 30-minute blocks, both
     ends included, keeping what's written and confirming before deleting
     blocks with text outside the range; "Vaciar" clears after confirmation.
     Free-text activity and auto-saved checkbox, disabled on future days.
-14. **Tareas varias** - *retired 2026-11-25.* No panel or save route; the
-    `miscTasks` column and its field in `GET /api/days` stay.
+14. **Tareas varias** - *retired 2026-11-25.* The `miscTasks` column and its
+    field in `GET /api/days` stay.
 15. **History by date** - pick a past date and see its blocks and checks
-    read-only.
-16. **Retire templates and the old model** - dropped Template, TemplateTask,
-    TemplateRecurrence and DailyTask with their data.
-17. **Installable app (PWA)** - `src/app/manifest.ts` (`standalone`) and a
-    minimal `public/sw.js` that only serves `/offline.html` when a
-    navigation fails. No offline reading or editing.
-18. **Etiquetas de bloque** - optional tag per block, chosen in "Hoy" with a
-    compact auto-saved selector; read-only in Historial.
+    read-only. *Leaves the web in 52.*
+16. **Retire templates** - dropped the old template tables with their data.
+17. **Installable app (PWA)** - `src/app/manifest.ts` and a minimal
+    `public/sw.js` that only serves `/offline.html` when a navigation fails.
+18. **Etiquetas de bloque** - optional auto-saved tag per block in "Hoy".
 19. **Bloques por defecto al generar el día** - "Generar día" preloads a
     routine by weekday only into empty blocks inside the range. Default range
     06:30-23:30 every day.
-20. **Motor de reglas y vista Winter Arc** - 20a: tag and routine adjustments
-    (APPLY -> JOB_HUNTING; INTERVIEW, LINKEDIN, BED removed). 20b: pure rule
-    engine. Daily: DEEP (Mon-Sat, 8 checked blocks in runs of 2+) and
-    SCREENS_OFF (every day, 2+ checked blocks). Weekly, full Mon-Sun weeks
-    only: GYM (5 days), WALK (2 days), JOB_HUNTING (4+ blocks). Day status
-    green/yellow/red/gray, "never fail twice in a row" streak, arc start
-    2026-10-03, 90 days. 20c: the `/winter-arc` view.
+20. **Motor de reglas y vista Winter Arc** - *leaves in 53.* Pure rule engine
+    over tags and checks (daily DEEP and SCREENS_OFF; weekly GYM, WALK and
+    JOB_HUNTING), 90 days from 2026-10-03, and the `/winter-arc` view.
 21. **API de lectura** - read-only `GET /api/days?from&to` (days with blocks,
-    tags and misc tasks, max 120 days) and `GET /api/arc/stats`.
+    tags, misc tasks and focus sessions, max 120 days) and
+    `GET /api/arc/stats` (*leaves in 53*).
 22. **Fitness** - `/fitness` (Dashboard, Workout, History, Progress), 22a-22h:
     schema and idempotent seed (`npm run db:seed`), pure tested logic (e1RM,
     PRs, weekly volume, streak, projection), internal API with zod,
@@ -110,22 +95,17 @@ removed the Ahora half of 29.
 24. **Timer de foco en Hoy** - play button per block of today with a preset
     picker, fixed timer bar, remaining time as `workEndsAt - now`,
     full-screen break, sound and vibration only while the app is open.
-25. **Modo "Ahora"** - *retired 2026-11-25:* no `/ahora`, no NavBar entry, no
-    Screen Wake Lock.
-26. **Metricas de foco** - Historial shows per day real focus minutes,
-    completed/abandoned sessions and skipped breaks; `/winter-arc` shows focus
-    minutes per day and the week total; `GET /api/days` includes sessions.
-27. **Cliente de ActivityWatch y estado de conexion** - the PC browser calls
-    `aw-server` (`http://localhost:5600`); config in
-    `src/lib/activitywatch/config.ts` (`NEXT_PUBLIC_AW_URL`, distraction
-    categories, 5-minute alert); ~2 s timeout, NavBar status. Desktop only.
-28. **Plan vs. realidad** - *replaced 2026-11-25:* instead of per-block bars,
-    Hoy and Historial show an "Actividad en la PC" panel for the whole day
-    (total active time, bar by category, top apps with per-app detail), desktop
-    only, with a muted note while ActivityWatch is unavailable.
-29. **Alerta de distraccion** - a dismissible banner in Hoy when the active
+25. **Modo "Ahora"** - *retired 2026-11-25.*
+26. **Métricas de foco** - real focus minutes, completed/abandoned sessions
+    and skipped breaks per day in Historial, `/winter-arc` and
+    `GET /api/days`. After 52-53 only the API serves them.
+27. **Cliente de ActivityWatch** - the PC browser calls `aw-server`
+    (`http://localhost:5600`); config in `src/lib/activitywatch/config.ts`;
+    ~2 s timeout, NavBar status. Desktop only.
+28. **Actividad en la PC** - whole-day panel (total active time, bar by
+    category, top apps with detail) in Hoy and, until 52, Historial.
+29. **Alerta de distracción** - a dismissible banner in Hoy when the active
     focus session or the current DEEP block passes the distraction threshold.
-    The `/ahora` live view of the original item is *retired.*
 30. **Base técnica** - 30a single-user auth (`APP_PASSWORD_HASH`, `/login`,
     cookie signed with `SESSION_SECRET`, `proxy.ts`, lockout after 5
     failures, Bearer `API_READ_TOKEN` on the read API). 30b Web Push with
@@ -147,19 +127,16 @@ removed the Ahora half of 29.
 35. **Notificaciones de bloques** - 35a pure transitions (tag, else text);
     35b scheduling on generate/edit (`block:<date>:<startTime>`), lead time,
     muted tags, notification-only time zone.
-37. **Métricas de la caminata post-sesión** - the post-session walk keeps
-    its done check and adds optional incline (0–30 %), speed (0.5–20 km/h),
-    distance (0–50 km) and duration (min), prefilled from the last walk done,
-    autosaved, shown in History detail and in the v1 API.
-38. **Rediseño Esencial (opción A)** - system font, no cards or shadows,
-    44 px rows with hairlines (`DESIGN.md` world A). 38a free palette in
-    `AppearanceSettings` (rest derived, applied server-side with no flash,
-    contrast meter warns but never blocks); 38b bottom nav and one-line
-    headers; 38c-38g restyle Hoy, Historial, Winter Arc, Plantillas, Fitness,
-    Entreno, Login and Ajustes.
-40. **Transiciones y movimiento ligero** - 150–200 ms fades and slides on
-    tab changes, sheets and fixed bars; CSS and `<ViewTransition>` only,
-    `transform`/`opacity`, none under reduced motion; never delays a tap.
+37. **Métricas de la caminata post-sesión** - optional incline (0–30 %), speed
+    (0.5–20 km/h), distance (0–50 km) and duration (min), prefilled from the
+    last walk done, autosaved, shown in History detail and in the v1 API.
+38. **Rediseño Esencial** - `DESIGN.md` world A: system font, no cards or
+    shadows, 44 px rows with hairlines, bottom nav and one-line headers. Free
+    palette in `AppearanceSettings` (rest derived, applied server-side with no
+    flash; the contrast meter warns but never blocks).
+40. **Transiciones y movimiento ligero** - 150–200 ms, CSS and
+    `<ViewTransition>` only, `transform`/`opacity`, none under reduced motion;
+    never delays a tap.
 41. **Token de sesión para clientes nativos** - `POST /api/auth/login` with
     `{ password, client: "native" }` returns `{ token, expiresAt }` (same
     signed format, lockout and ~30-day life as the cookie); `proxy.ts` also
@@ -174,9 +151,8 @@ removed the Ahora half of 29.
 44. **Contrato `docs/mobile-api.md`** - every mobile endpoint with request,
     response, errors and examples; `X-Client: android/<versionCode>` and 426
     for too-old versions. Source of the Android repo's types.
-45. **Kairos en la web** - "Kairos" in `manifest.ts`, `layout.tsx` and the
-    default `sw.js` title; PWA icons from `docs/brand/`; "Kairos" palette
-    preset (`#0A0A0C` / `#F8FAFC` / `#38BDF8`). Independent of 41-44.
+45. **Kairos en la web** - name, PWA icons from `docs/brand/` and the "Kairos"
+    palette preset.
 46. **Tiempo de uso celular + PC** - daily totals per device, app and
     category (today and the 7 previous days), no titles or URLs. 46a
     `UsageDay`, `UsageRules`, `PUT /api/usage/days/[date]/[device]`,
@@ -184,10 +160,9 @@ removed the Ahora half of 29.
     `USAGE_PC_TOKEN`. 46b `scripts/usage-upload.ts` uploads from
     ActivityWatch every 3 min (`docs/activitywatch.md`).
 47. **Checklist de entrada y salida en el gym** - per session type, an
-    "Entrada" and a "Salida" list in a repo file (stable ids). 47a checks by
-    id (`SessionDto`/`PATCH` keep their fields for Android). 47b `GET`/`PUT
-    /api/fitness/sessions/[id]/checklist`. 47c Workout blocks. 47d History
-    detail plus a weekly "X/Y checks" indicator.
+    "Entrada" and a "Salida" list in a repo file (stable ids), checked in
+    Workout through `GET`/`PUT /api/fitness/sessions/[id]/checklist`; History
+    shows completion and a weekly "X/Y checks" indicator.
 48. **Categorías de uso** - Kairos' own rules in a repo file on top of
     ActivityWatch's: games, YouTube, X, Twitch… as "Games / Distract"; Code,
     Claude, Warp, work and study sites and learning videos (by title) as Work.
@@ -196,9 +171,29 @@ removed the Ahora half of 29.
     Celular reads `GET /api/usage/days/[date]` every minute, without
     ActivityWatch.
 50. **Documentación de la API** - interactive `/docs` behind the login:
-    OpenAPI 3.1 from the Zod schemas (`zod-openapi`), shown with Scalar. 50a
-    base, `/api/v1/fitness/*`, coverage test (built). 50b auth, days, presets,
-    focus, arc. 50c Fitness. 50d settings, usage, push.
+    OpenAPI 3.1 from the Zod schemas (`zod-openapi`), shown with Scalar. A
+    test fails for any route that is not documented.
+51. **Kairos como único nombre** - the two old names disappear; the repo is
+    `kairos-web`. 51a inside the repo (built). 51b rename on GitHub
+    (description, website, `origin`) and the local folder, with the path of
+    the Windows task "Subida de uso" and Claude Code's memory folder; check
+    that Vercel stays connected and the usage upload works.
+52. **Quitar Historial de la web** - `/historial`, its tab and the components
+    only that page uses. `GET /api/days`, `GET /api/days/[date]`, the focus
+    metrics they serve and all data stay: Android uses them. Past days still
+    close when Hoy opens. The workout history in Fitness does not change.
+53. **Quitar Winter Arc por completo** - `/winter-arc`, its tab and
+    components, `src/lib/arc/`, `GET /api/arc/stats` with its
+    `API_READ_TOKEN` permission, its tests, its part of `/docs` and
+    `docs/mobile-api.md`, and the focus metrics and colors only that view
+    used. No tables, so no migration or data loss. Block tags stay (Hoy,
+    focus and notifications use them). Android drops its Winter Arc tab, and
+    that version is installed, before this repo is pushed.
+54. **Biblioteca** - knowledge base with three tabs on top, like Fitness:
+    54a the section and Libros, 54b Entertainment, 54c Resources (paste the
+    link, pick a type, done). Each is a list with full CRUD: a row to add at
+    the end, inline auto-saved editing, delete with confirmation. One table
+    and its endpoints per list, documented in `/docs`.
 
 ## Data model
 
@@ -272,20 +267,30 @@ removed the Ahora half of 29.
 - Single row: `rules` (JSON list of the PC's ActivityWatch category rules).
   No row means the default rules.
 
+### Biblioteca (54, planned)
+
+One table per list, additive migrations; each spec fixes the final names.
+
+- Libros (54a) - title (required), author, read (bool), rating (int 0-10,
+  nullable).
+- Entertainment (54b) - title (required), type (required: Serie, Película,
+  Anime, Manga, Otro), watched (bool), rating (as in Libros), opinion (text).
+- Resources (54c) - link (required, only `http`/`https`, opens in a new tab),
+  type (required: Estudio, Guía, Artículo, Otro).
+
 > The routine and catalog live in `src/lib/fitness/seed-data.ts`; the seed
 > upserts exercises by slug and replaces each day's routine wholesale.
 >
-> The Winter Arc adds no tables; ActivityWatch data is stored only as 46's
-> daily totals. `DailyPlan` and `Block` are the
-> day's source of truth; once `closed` they are an immutable snapshot read by
-> Historial, the Winter Arc and the read API.
+> `DailyPlan` and `Block` are the day's source of truth; once `closed` they
+> are an immutable snapshot. The Winter Arc has no tables. ActivityWatch data
+> is stored only as 46's daily totals.
 
 ## Tech stack
 
 - **Next.js (App Router, TypeScript, Tailwind, `src/`)** - frontend and app
   shell.
 - **Next.js Route Handlers (`src/app/api/**`)** - backend in the same project.
-- **Prisma** - ORM for all database access.
+- **Prisma** - ORM.
 - **PostgreSQL on Prisma Postgres, free tier** - provisioned from Vercel
   Storage; reachable from desktop and mobile.
 - **Vitest** - unit tests next to source (`src/**/*.test.ts`).
@@ -300,8 +305,7 @@ Not applicable - personal-use tool.
 ## UI/UX
 
 Esencial direction (38, `DESIGN.md` world A): system font, no cards or
-shadows, 44 px rows with hairlines, user-chosen palette. It replaced the
-original terracotta dark theme and serif headings. Must work well on a narrow
+shadows, 44 px rows with hairlines, user-chosen palette. Must work well on a narrow
 mobile viewport. From 45 the web app is named **Kairos** (icons from
 `docs/brand/`). Original layout reference:
 `blueprint/reference/planificacion-por-bloques.png`.
@@ -310,20 +314,20 @@ mobile viewport. From 45 the web app is named **Kairos** (icons from
   block with 24-hour time (on-the-hour bold, half-hours muted), activity, tag
   selector, checkbox and focus play button; side panel "Actividad en la PC"
   (desktop only); footer "Se guarda automáticamente".
-- `/historial` - pick a past date and see that day read-only, with focus
-  metrics and the PC activity panel.
-- `/winter-arc` - "Día X de 90", streaks, current week, 90-day grid, % per rule.
+- `/historial` - *leaves in 52.* Pick a past date and see that day read-only.
+- `/winter-arc` - *leaves in 53.* Streaks, current week, 90-day grid.
 - `/fitness` - Dashboard, Workout, History, Progress; Workout shows Entrada
   first and Salida after the walk (47c).
-- `/login` (30a) and `/ajustes` (30b: notifications, later fitness and
-  block-notification settings).
+- `/biblioteca` (54) - tabs Libros, Entertainment and Resources; rows and
+  hairlines of `DESIGN.md` world A, comfortable on a phone.
+- `/login`, `/ajustes` and `/docs`.
 - Navigation: fixed bottom bar Hoy · Historial · Winter Arc · Fitness · Más
-  (Más = Plantillas + Ajustes).
+  (Más = Plantillas + Ajustes). After 52-54: Hoy · Fitness · Biblioteca · Más.
 - Installable as a PWA; offline shows only a "Sin conexión" screen.
 
 ## Deployment
 
-- **Host:** Vercel.
+- **Host:** Vercel, at `https://kairos.arielbailon.dev`.
 - **Database:** Prisma Postgres, free tier, via Vercel Storage, `DATABASE_URL`.
 - **Env vars:** `DATABASE_URL`; optional `NEXT_PUBLIC_AW_URL` (defaults to
   `http://localhost:5600`). From 30 on: `APP_PASSWORD_HASH`,
@@ -333,28 +337,25 @@ mobile viewport. From 45 the web app is named **Kairos** (icons from
 - **Scheduling:** Vercel Hobby cron runs once a day, so timed pushes go
   through QStash, which must reach `APP_BASE_URL` (not localhost).
 - **ActivityWatch:** runs only on the PC; its `cors_origins` must include the
-  Vercel URL and `http://localhost:3000`, per `docs/activitywatch.md`.
+  production URL and `http://localhost:3000`, per `docs/activitywatch.md`.
 - **Build:** `npm run vercel-build` (`prisma migrate deploy`, then
   `next build`).
-- **PWA:** installation requires HTTPS, which the Vercel URL provides.
 
-> TODO: health checks and domain are not decided in the plans.
+> TODO: health checks are not decided in the plans.
 
 ## Open questions
 
 > Resolve these in the plans, then re-run /overview.
 
-- `project-plan.md` never mentions the Winter Arc, tags, default blocks, the
-  read API, Fitness, the Pomodoro or ActivityWatch (18-29 exist only in
-  `build-plan.md`). Its §7 "Navegación: Hoy e Historial" line predates 38b.
-- §8 of `project-plan.md` does not list `USAGE_PC_TOKEN` (46a) among the
-  env vars.
-- Done item 27 says nothing from ActivityWatch is stored; 46 now stores its
-  daily totals.
-- The code makes the "Kairos" preset the default palette (45), but
-  `project-plan.md` §4 still says that without a row the Grafito palette is
-  used, and `docs/mobile-plan.md` §9 still leaves it open.
+- `project-plan.md` does not know the restructuring: §3 and §7 still have
+  Historial (52), §7's bar still has Winter Arc (53), and Biblioteca (54) is
+  missing from §3, §4 and §7.
+- `project-plan.md` never describes tags, default blocks, the read API,
+  Fitness, the Pomodoro or ActivityWatch (18-29 exist only in
+  `build-plan.md`).
+- §8 of `project-plan.md` does not list `USAGE_PC_TOKEN` (46a).
+- `project-plan.md` §4 says that without a row the Grafito palette is used;
+  the code uses the Kairos preset since 45.
 - `/plantillas` (routine presets for "Generar día", model `RoutinePreset`)
-  exists in the code and the NavBar, but neither plan describes it; feature 19
-  still says the default blocks are a code constant and that templates do not
-  return.
+  exists in the code, but neither plan describes it; feature 19 still says
+  that templates do not return.
