@@ -4,6 +4,9 @@ import { buildBlockTimes } from "@/lib/blocks";
 import { planDefaultContent, type Routine } from "@/lib/default-blocks";
 import { toDayDto, type DayDto } from "@/lib/day-view";
 
+// The database is remote, so the default 5 s interactive transaction limit is tight.
+const TX_OPTIONS = { timeout: 15_000 };
+
 const blocksInOrder = { blocks: { orderBy: { startTime: "asc" as const } } };
 
 function getDayPlan(date: Date) {
@@ -70,8 +73,12 @@ export async function generateDay(input: {
         data: create.map((b) => ({ ...b, dailyPlanId: plan.id })),
         skipDuplicates: true,
       });
+      // Only if still empty: it may have been edited since the plan was read.
       for (const { id, activity, tag } of fill) {
-        await tx.block.update({ where: { id }, data: { activity, tag } });
+        await tx.block.updateMany({
+          where: { id, activity: "", tag: null, completed: false },
+          data: { activity, tag },
+        });
       }
       const updated = await tx.dailyPlan.update({
         where: { id: plan.id },
@@ -79,7 +86,7 @@ export async function generateDay(input: {
         include: blocksInOrder,
       });
       return { kind: "ok", plan: updated };
-    });
+    }, TX_OPTIONS);
 
   try {
     return await run();
